@@ -1,702 +1,305 @@
-// ============================================================
-// CONFIGURACION
-// ============================================================
-const MAX_EVIDENCIAS = 20;
-const MAX_MB_EVIDENCIA = 5;
+// Este archivo coordina las vistas del perfil mecánico y sus llamadas a la API.
+// La navegación monta cada plantilla en el contenedor central; cada módulo gestiona sus propios eventos y datos.
 
-// --- Validaciones ---
-const REGEX_CORREO = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
-const REGEX_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]+$/;
-
-// --- Paginación dinámica ---
-const OPCIONES_POR_PAGINA = [5, 10, 25, 50, 100];
-const DEFAULT_POR_PAGINA  = 5;
-
-// Creación de fragmento para optimizar manipulaciones del DOM
+// Crear un fragmento reutilizable para insertar varias filas al DOM en una sola operación.
 const fragmento = document.createDocumentFragment();
 
-// Capturar los templates de las secciones
-const templateDashboard              = document.querySelector('#templateDashboardMecanico').content;
-const templateContenedorMiAvance     = document.querySelector('#templateContenedorMiAvance').content;
-const templateContenedorOrdenes      = document.querySelector('#templateContenedorOrdenes').content;
-const templateContenedorAgenda       = document.querySelector('#templateContenedorAgenda').content;
-const templateContenedorCotizaciones = document.querySelector('#templateContenedorCotizaciones').content;
-const templateContenedorCitas        = document.querySelector('#templateContenedorCitas').content;
-const templateContenedorClientes     = document.querySelector('#templateContenedorClientes').content;
+// Capturar los accesos del menú que abren cada vista del perfil mecánico.
+let btnMenuInicio = document.querySelector('#btnMenuInicio');
+let btnMenuOrdenes = document.querySelector('#btnMenuOrdenes');
+let btnMenuAvance = document.querySelector('#btnMenuAvance');
+let btnMenuAgenda = document.querySelector('#btnMenuAgenda');
+let btnMenuCotizaciones = document.querySelector('#btnMenuCotizaciones');
+let btnMenuCitas = document.querySelector('#btnMenuCitas');
+let btnMenuClientes = document.querySelector('#btnMenuClientes');
 
-// Capturar referencia al contenedor principal de renderizado
+// Contenedor donde se monta y desmonta la vista activa.
 let contenedorReactivo = document.querySelector('#contenedorReactivo');
 
-// ============================================================
-// VARIABLES GLOBALES
-// ============================================================
-let listadoGeneralPersonas       = [];
-let listadoGeneralVehiculos      = [];
-let listadoGeneralOrdenes        = [];
-let listadoGeneralCotizaciones   = [];
-let listadoGeneralCitas          = [];
-let listadoGeneralProductos      = [];
-let listadoGeneralServicios      = [];
-let listadoGeneralMecanicos      = [];
-let listadoGeneralInformes       = [];
-let listadoGeneralSucursales     = [];
-let listadoCitasSinOrden         = [];
+// Plantillas HTML reutilizables para vistas, filas de tabla e ítems de formularios.
+const templateDashboard = document.querySelector('#templateDashboardMecanico').content;
+const templateContenedorOrdenes = document.querySelector('#templateContenedorOrdenes').content;
+const templateContenedorAvance = document.querySelector('#templateContenedorMiAvance').content;
+const templateContenedorAgenda = document.querySelector('#templateContenedorAgenda').content;
+const templateContenedorCotizaciones = document.querySelector('#templateContenedorCotizaciones').content;
+const templateContenedorCitas = document.querySelector('#templateContenedorCitas').content;
+const templateContenedorClientes = document.querySelector('#templateContenedorClientes').content;
+const templateFilaOrdenesDashboard = document.querySelector('#templateFilaOrdenesDashboard').content;
+const templateFilaOrdenListado = document.querySelector('#templateFilaOrdenListado').content;
+const templateFilaCotizacionListado = document.querySelector('#templateFilaCotizacionListado').content;
+const templateFilaCliente = document.querySelector('#templateFilaCliente').content;
+const templateFilaVehiculoCliente = document.querySelector('#templateFilaVehiculoCliente').content;
+const templateFilaCita = document.querySelector('#templateFilaCita').content;
+const templateFilaItemCotizacion = document.querySelector('#templateFilaItemCotizacion').content;
+const templateItemServicioDisponible = document.querySelector('#templateItemServicioDisponible').content;
+const templateItemProductoDisponible = document.querySelector('#templateItemProductoDisponible').content;
+const templateOptionPersona = document.querySelector('#templateOptionPersona').content;
+const templateOptionVehiculo = document.querySelector('#templateOptionVehiculo').content;
 
-// Contexto
-let perfilActual   = null;
-let mecanicoActual = null;
-let sucursalActual = { id_sucursal: 1, nombre: 'Taller Central', igv: 18.00 };
-
-let ordenActual              = null;
-let vehiculoBuscadoOT         = null;
-let cotizacionActual         = null;
-let citaActual               = null;
-let clienteActual            = null;
-let vehiculoActualCotizacion = null;
-let vehiculosClienteActual   = [];
-
-let itemsCotizacion              = [];
-let itemsOT                      = [];
-let evidenciasGuardadas          = [];
-let evidenciasPendientes         = [];
-let archivosEvidenciaPendientes  = [];
-let idInformeActual              = null;
-let ticketPDFActualURL           = null;
-let ticketPDFActualNombre        = 'ticket-ot.pdf';
-let ticketPDFActualComprobante   = null;
-let ticketPDFActualTipo          = 'general';
-let ticketPDFActualFormato       = '80mm';
-let ticketPDFCargando            = false;
-let detallesTicketHistorial      = [];
-let tipoComprobanteVisualActual = 'BOLETA';
-let ordenHistorialActual = null;
-let tipoTicketHistorialActual    = 'general';
-
-// Búsqueda local de servicios / productos
+// Estado compartido en memoria mientras el mecánico usa esta página.
+// Los módulos lo actualizan al cargar datos o seleccionar una orden, cita, cotización o cliente.
+let listadoGeneralPersonas = [];
+let listadoGeneralOrdenes = [];
+let listadoGeneralCotizaciones = [];
+let listadoGeneralCitas = [];
+let listadoGeneralProductos = [];
+let listadoGeneralServicios = [];
+let itemsCotizacion = [];
+let cotizacionActual = null;
+let cotizacionEnEdicion = null;
+let clienteCotizacionActual = null;
+let vehiculoCotizacionActual = null;
 let busquedaServicioCotizacion = '';
 let busquedaProductoCotizacion = '';
-let busquedaServicioOT         = '';
-let busquedaProductoOT         = '';
-
-
-// Paginación / filtros de órdenes
-let porPaginaOrdenes     = leerPreferencia('porPaginaOrdenes', DEFAULT_POR_PAGINA);
-let paginaOrdenesActual  = 1;
-let filtroOrdenActual    = 'todas';
+let enviandoCotizacion = false;
+let enviandoKilometrajeCotizacion = false;
+let ordenActual = null;
+let clienteActual = null;
+let vehiculosClienteActual = [];
+let itemsOT = [];
+let perfilActual = null;
+let mecanicoActual = null;
+let sucursalActual = null;
+let filtroOrdenActual = 'todas';
 let busquedaOrdenListadoActual = '';
+let filtroCotizacionActual = 'todas';
+let busquedaCotizacionListadoActual = '';
+let busquedaCitasListadoActual = '';
+let enviandoCita = false;
+let cerrandoSesion = false;
+let busquedaClientesListadoActual = '';
+let busquedaServicioOT = '';
+let busquedaProductoOT = '';
+// Estado del consumo y kilometraje de la OT activa.
+let consumoPendienteDeSincronizar = false;
+let sincronizandoConsumo = false;
+let enviandoKilometrajeOrden = false;
+let consumoServidorSerializado = null;
+let evidenciasGuardadas = [];
+let evidenciasPendientes = [];
+let idInformeOrdenActual = null;
+let enviandoEvidencias = false;
+let ordenHistorialActual = null;
+let detallesTicketHistorial = [];
+let tipoTicketHistorialActual = 'general';
+let ticketPDFActualURL = null;
+let ticketPDFActualNombre = 'ticket-ot.pdf';
+let ticketPDFActualComprobante = null;
+let ticketPDFActualTipo = 'general';
+let ticketPDFActualFormato = '80mm';
+let ticketPDFCargando = false;
+
+// ============================================================
+// PAGINACIÓN COMPARTIDA
+// ============================================================
+// Estos valores y helpers sirven a órdenes, cotizaciones, citas y clientes.
+// Cada listado conserva su página y tamaño; los helpers comunes calculan rangos y actualizan controles.
+const OPCIONES_POR_PAGINA = [5, 10, 25, 50];
+
 let paginaOrdenesListado = 1;
-let porPaginaOrdenesListado = 10;
-
-
-// Clientes
-let porPaginaClientes     = leerPreferencia('porPaginaClientes', DEFAULT_POR_PAGINA);
-let paginaClientesActual  = 1;
-let busquedaClienteActual = '';
-
-// Citas
-let porPaginaCitas      = leerPreferencia('porPaginaCitas', DEFAULT_POR_PAGINA);
-let paginaCitasActual   = 1;
-let busquedaCitasActual = '';
-
-// Cotizaciones
-let porPaginaCotizaciones    = leerPreferencia('porPaginaCotizaciones', DEFAULT_POR_PAGINA);
-let paginaCotizacionesActual = 1;
-let filtroCotizacionActual   = 'todas';
+let porPaginaOrdenesListado = leerPreferenciaPaginacion('ordenes');
 let paginaCotizacionesListado = 1;
-let porPaginaCotizacionesListado = 10;
-let busquedaCotizacionListado = '';
+let porPaginaCotizacionesListado = leerPreferenciaPaginacion('cotizaciones');
+let paginaCitasListado = 1;
+let porPaginaCitasListado = leerPreferenciaPaginacion('citas');
+let paginaClientesListado = 1;
+let porPaginaClientesListado = leerPreferenciaPaginacion('clientes');
 
-// Flags
-let _enviandoVehiculo   = false;
-let _enviandoCliente    = false;
-let _enviandoCita       = false;
-let _enviandoCotizacion = false;
-let _enviandoConsumo    = false;
-let _enviandoEvidencias = false;
-
-// Autoguardado de consumo (debounce)
-let _autoguardadoConsumoTimer = null;
-let _autoguardadoConsumoPendiente = false;
-let _ultimoPayloadConsumo = null;
-
-// ============================================================
-// HELPERS: PAGINACION
-// ============================================================
-// Lee una preferencia de paginación y valida que sea una opción permitida.
-function leerPreferencia(clave, porDefecto) {
+// Recuperar la cantidad de filas elegida para cada listado.
+function leerPreferenciaPaginacion(vista) {
     try {
-        const valor = Number(localStorage.getItem(clave));
-        if (Number.isFinite(valor) && OPCIONES_POR_PAGINA.includes(valor)) {
-            return valor;
-        }
-    } catch (e) {
-        // localStorage no disponible: usar default
+        const valor = Number(localStorage.getItem(`taller:porPagina:${vista}`));
+        return OPCIONES_POR_PAGINA.includes(valor) ? valor : 10;
+    } catch (error) {
+        return 10;
     }
-    return porDefecto;
 }
 
-// Guarda en localStorage la cantidad de registros elegida para una vista.
-function guardarPreferencia(clave, valor) {
+// Guardar la cantidad de filas seleccionada para la próxima visita.
+function guardarPreferenciaPaginacion(vista, valor) {
     try {
-        localStorage.setItem(clave, String(valor));
-    } catch (e) {
-        // silencioso
+        localStorage.setItem(`taller:porPagina:${vista}`, String(valor));
+    } catch (error) {
+        console.warn('No se pudo guardar la preferencia de paginación:', error);
     }
 }
 
-// Actualiza el selector de registros por página al abrir una vista.
-function sincronizarSelectPorPagina(vista, valor) {
-    const select = document.querySelector('.selector-por-pagina[data-vista="' + vista + '"]');
-    if (select) select.value = String(valor);
+// Sincronizar el selector con la preferencia de la vista.
+function sincronizarSelectorPorPagina(vista, valor) {
+    const selector = document.querySelector(`.selector-por-pagina[data-vista="${vista}"]`);
+    if (selector) selector.value = String(valor);
 }
 
-// Muestra qué registros se ven y cuántos existen en total.
-function actualizarInfoRango(idInfo, inicio, fin, total) {
-    const el = document.querySelector('#' + idInfo);
-    if (!el) return;
-    if (total === 0) {
-        el.textContent = '0–0 de 0';
-    } else {
-        el.textContent = `${inicio}–${fin} de ${total}`;
-    }
-}
+// Calcular los registros que corresponden a la página solicitada.
+function obtenerPaginaListado(registros, paginaActual, porPagina) {
+    const totalRegistros = registros.length;
+    const totalPaginas = Math.max(1, Math.ceil(totalRegistros / porPagina));
+    const pagina = Math.min(Math.max(1, paginaActual), totalPaginas);
+    const inicio = (pagina - 1) * porPagina;
+    const fin = Math.min(inicio + porPagina, totalRegistros);
 
-// Configura el campo de salto directo según la página actual y el total disponible.
-function actualizarIrPagina(idInput, pagina, totalPaginas) {
-    const el = document.querySelector('#' + idInput);
-    if (!el) return;
-    el.value = String(pagina);
-    el.max = String(totalPaginas);
-}
-
-// Actualiza los estados de los controles de paginación.
-function actualizarBotonesPaginacion(prefijo, pagina, totalPaginas) {
-    const liPrev  = document.querySelector('#li' + prefijo + 'Prev');
-    const liNext  = document.querySelector('#li' + prefijo + 'Next');
-    const liAct   = document.querySelector('#li' + prefijo + 'PaginaActual');
-
-    if (liPrev) {
-        liPrev.dataset.pagina = String(Math.max(1, pagina - 1));
-        liPrev.classList.toggle('disabled', pagina <= 1);
-    }
-
-    if (liNext) {
-        liNext.dataset.pagina = String(Math.min(totalPaginas, pagina + 1));
-        liNext.classList.toggle('disabled', pagina >= totalPaginas);
-    }
-
-    if (liAct) liAct.dataset.pagina = String(pagina);
-}
-
-// ============================================================
-// MENU LATERAL
-// ============================================================
-// Cierra el menú y devuelve la interacción a la vista principal.
-function cerrarMenuLateral() {
-    const sideMenu = document.querySelector('#sideMenu');
-    const bodyAdmin = document.querySelector('#bodyAdministrador');
-    const boton = document.querySelector('#menuBtn');
-    const contenido = document.querySelector('#contenedorPrincipal');
-    if (!sideMenu || !bodyAdmin) return;
-
-    sideMenu.classList.remove('menu-expandido');
-    sideMenu.classList.add('menu-colapsado');
-    bodyAdmin.classList.remove('body-expandido');
-    document.body.classList.remove('menu-movil-abierto');
-    if (boton) {
-        boton.setAttribute('aria-expanded', 'false');
-        boton.setAttribute('aria-label', 'Abrir menú');
-    }
-    if (contenido) contenido.inert = false;
-}
-
-// Conecta las opciones del menú con las funciones que muestran cada sección.
-function enlazarMenu() {
-    const menuMap = {
-        '#btnMenuInicio':       renderDashboard,
-        '#btnMenuOrdenes':      renderOrdenes,
-        '#btnMenuAvance':       renderMiAvance,
-        '#btnMenuAgenda':       renderAgenda,
-        '#btnMenuCotizaciones': renderCotizaciones,
-        '#btnMenuCitas':        renderCitas,
-        '#btnMenuClientes':     renderClientes
+    return {
+        registros: registros.slice(inicio, fin),
+        pagina,
+        totalPaginas,
+        inicio,
+        fin,
+        totalRegistros
     };
-
-    Object.entries(menuMap).forEach(([selector, fn]) => {
-        const btn = document.querySelector(selector);
-        if (btn && btn.dataset.menuBound !== '1') {
-            btn.dataset.menuBound = '1';
-            btn.addEventListener('click', function (e) {
-                e.preventDefault();
-                fn();
-                if (window.matchMedia('(max-width: 767.98px)').matches) cerrarMenuLateral();
-            });
-        }
-    });
-
-    if (document.body.dataset.sidebarBound === '1') return;
-    document.body.dataset.sidebarBound = '1';
-
-    document.addEventListener('pointerdown', function (event) {
-        if (event.target.closest('#menuBackdrop')) {
-            cerrarMenuLateral();
-            return;
-        }
-
-        const boton = event.target.closest('#menuBtn');
-        if (!boton) return;
-
-        const sideMenu = document.querySelector('#sideMenu');
-        const bodyAdmin = document.querySelector('#bodyAdministrador');
-        const contenido = document.querySelector('#contenedorPrincipal');
-        if (!sideMenu || !bodyAdmin) return;
-
-        const expandido = sideMenu.classList.toggle('menu-expandido');
-        sideMenu.classList.toggle('menu-colapsado', !expandido);
-        bodyAdmin.classList.toggle('body-expandido', expandido);
-
-        const menuMovilAbierto = expandido && window.matchMedia('(max-width: 767.98px)').matches;
-        document.body.classList.toggle('menu-movil-abierto', menuMovilAbierto);
-        boton.setAttribute('aria-expanded', String(expandido));
-        boton.setAttribute('aria-label', expandido ? 'Cerrar menú' : 'Abrir menú');
-        if (contenido) contenido.inert = menuMovilAbierto;
-    });
-
-    document.addEventListener('click', function (event) {
-        if (event.target.closest('#menuBackdrop')) cerrarMenuLateral();
-    });
-
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && document.body.classList.contains('menu-movil-abierto')) {
-            cerrarMenuLateral();
-        }
-    });
 }
-// ============================================================
-// ARRANQUE
-// ============================================================
-// Inicializa menú, alertas y datos antes de mostrar el dashboard.
-document.addEventListener('DOMContentLoaded', async () => {
-    enlazarMenu();
 
-    const modalTicketPDF = document.querySelector('#modalTicketPDF');
-    if (modalTicketPDF) {
-        modalTicketPDF.addEventListener('hidden.bs.modal', limpiarTicketPDFActual);
+// Paginar una lista y dibujar sus filas usando el constructor propio de cada módulo.
+function renderizarListadoPaginado(registros, paginaActual, porPagina, cuerpoTabla, crearFila) {
+    const paginacion = obtenerPaginaListado(registros, paginaActual, porPagina);
+    const filas = document.createDocumentFragment();
+
+    paginacion.registros.forEach(registro => {
+        filas.appendChild(crearFila(registro));
+    });
+
+    cuerpoTabla.replaceChildren(filas);
+    return paginacion;
+}
+
+// Actualizar los datos y controles de paginación de una vista.
+function actualizarPaginacionListado(paginacion, controles) {
+    controles.info.textContent = paginacion.totalRegistros === 0
+        ? '0–0 de 0'
+        : `${paginacion.inicio + 1}–${paginacion.fin} de ${paginacion.totalRegistros}`;
+
+    if (controles.pagina) controles.pagina.textContent = paginacion.pagina;
+    if (controles.salto) {
+        controles.salto.max = String(paginacion.totalPaginas);
+        controles.salto.value = String(paginacion.pagina);
     }
 
-    const btnMenuCerrarSesion = document.querySelector('#btnMenuCerrarSesion');
-    if (btnMenuCerrarSesion) {
-        btnMenuCerrarSesion.addEventListener('click', function (e) {
-            e.preventDefault();
-            abrirModal('#modalCerrarSesion');
-        });
-    }
+    actualizarEstadoControlPaginacion(
+        controles.anterior,
+        paginacion.pagina === 1
+    );
+    actualizarEstadoControlPaginacion(
+        controles.siguiente,
+        paginacion.pagina === paginacion.totalPaginas
+    );
+}
 
-    const btnConfirmarCerrarSesion = document.querySelector('#btnConfirmarCerrarSesion');
-    if (btnConfirmarCerrarSesion) {
-        btnConfirmarCerrarSesion.addEventListener('click', async function () {
-            if (btnConfirmarCerrarSesion.disabled) return;
+// Saltar a una página ingresada por el usuario dentro de cualquier listado.
+document.addEventListener('keydown', function (event) {
+    const input = event.target.closest('.input-ir-pagina-listado');
+    if (!input || event.key !== 'Enter') return;
+    event.preventDefault();
 
-            btnConfirmarCerrarSesion.disabled = true;
+    const vistas = {
+        ordenes: {
+            registros: obtenerOrdenesFiltradas,
+            porPagina: () => porPaginaOrdenesListado,
+            asignarPagina: pagina => { paginaOrdenesListado = pagina; },
+            renderizar: listarOrdenesListado
+        },
+        cotizaciones: {
+            registros: obtenerCotizacionesFiltradas,
+            porPagina: () => porPaginaCotizacionesListado,
+            asignarPagina: pagina => { paginaCotizacionesListado = pagina; },
+            renderizar: listarCotizacionesListado
+        },
+        citas: {
+            registros: () => listadoGeneralCitas.filter(cita => {
+                const busqueda = busquedaCitasListadoActual.trim().toLowerCase();
+                return [cita.cliente_nombres, cita.cliente_apellidos, cita.cliente_telefono, cita.placa]
+                    .join(' ').toLowerCase().includes(busqueda);
+            }),
+            porPagina: () => porPaginaCitasListado,
+            asignarPagina: pagina => { paginaCitasListado = pagina; },
+            renderizar: listarCitas
+        },
+        clientes: {
+            registros: obtenerClientesFiltrados,
+            porPagina: () => porPaginaClientesListado,
+            asignarPagina: pagina => { paginaClientesListado = pagina; },
+            renderizar: listarClientes
+        }
+    };
+    const vista = vistas[input.dataset.vista];
+    if (!vista) return;
 
-            try {
-                const respuesta = await axios.post('/api/logout');
-
-                if (!respuesta.data || !respuesta.data.ok) {
-                    mostrarToast('error', 'Error al cerrar sesión',
-                        respuesta.data?.mensaje || 'No se pudo cerrar la sesión. Inténtelo nuevamente.');
-                    return;
-                }
-
-                window.location.replace('/');
-            } catch (error) {
-                console.error('Error cerrando sesión:', error);
-                const mensaje = error.response?.data?.mensaje || 'No se pudo conectar con el servidor. Inténtelo nuevamente.';
-                mostrarToast('error', 'Error al cerrar sesión', mensaje);
-            } finally {
-                btnConfirmarCerrarSesion.disabled = false;
-            }
-        });
-    }
-
-    const modalVerCliente = document.querySelector('#modalVerCliente');
-    if (modalVerCliente) {
-        modalVerCliente.addEventListener('hidden.bs.modal', function () {
-            limpiarFormularioVehiculo();
-            mostrarFormularioVehiculoCliente(false);
-        });
-    }
-
-    inicializarToastCerrar();
-
-    await cargarPerfil();
-    await cargarSucursal();
-    await cargarMecanico();
-    await cargarDatosIniciales();
-
-    renderDashboard();
-
-    enlazarMenu();
+    const totalPaginas = Math.max(1, Math.ceil(vista.registros().length / vista.porPagina()));
+    const paginaSolicitada = Math.floor(Number(input.value));
+    if (!Number.isFinite(paginaSolicitada) || paginaSolicitada < 1) return;
+    vista.asignarPagina(Math.min(paginaSolicitada, totalPaginas));
+    vista.renderizar();
 });
 
-// ============================================================
-// FUNCIONES DE CARGA
-// ============================================================
-// Consulta la sesión actual y redirige al inicio si no se puede validar.
-async function cargarPerfil() {
-    try {
-        const response = await axios.get("/api/obtenerPerfil");
-        perfilActual = response.data.usuario;
-    } catch (error) {
-        console.error(error);
-        window.location.href = '/';
-    }
-}
-
-// Obtiene el registro de mecánico asociado al usuario autenticado.
-async function cargarMecanico() {
-    if (!perfilActual) return;
-    if (perfilActual.id_rol !== 3 || !perfilActual.id_mecanico) return;
-
-    try {
-        const response = await axios.get("/api/buscarMecanicoPorId/" + perfilActual.id_mecanico);
-        if (response.data.ok) mecanicoActual = response.data.mecanico;
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Obtiene la sucursal del usuario y usa la sucursal predeterminada como alternativa.
-async function cargarSucursal() {
-    if (!perfilActual) return;
-
-    try {
-        const response = await axios.get("/api/listarSucursalesDeUsuario/" + perfilActual.id_usuario);
-        if (response.data.ok && response.data.sucursales && response.data.sucursales.length > 0) {
-            sucursalActual = response.data.sucursales[0];
-            return;
-        }
-    } catch (error) {
-        console.error(error);
-    }
-
-    try {
-        const response = await axios.get("/api/buscarSucursalPorId/1");
-        if (response.data.ok) sucursalActual = response.data.sucursal;
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Carga las personas para las vistas y formularios del módulo.
-async function cargarPersonas() {
-    try {
-        const response = await axios.get("/api/listarPersonas");
-        listadoGeneralPersonas = [...response.data.personas];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Carga la lista general de vehículos.
-async function cargarVehiculos() {
-    try {
-        const response = await axios.get("/api/listarVehiculos");
-        listadoGeneralVehiculos = [...response.data.vehiculos];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Carga los vehículos asociados a una persona.
-async function cargarVehiculosPorPersona(idPersona) {
-    try {
-        const response = await axios.get("/api/listarVehiculosPorPersona/" + idPersona);
-        vehiculosClienteActual = [...response.data.vehiculos];
-    } catch (error) {
-        console.error(error);
-        vehiculosClienteActual = [];
-    }
-}
-
-// Carga las órdenes asignadas al mecánico autenticado.
-async function cargarOrdenes() {
-    if (!mecanicoActual) {
-        listadoGeneralOrdenes = [];
+// Deshabilitar el control según el tipo de elemento usado por la vista.
+function actualizarEstadoControlPaginacion(control, deshabilitado) {
+    if (control.matches('button')) {
+        control.disabled = deshabilitado;
         return;
     }
 
-    try {
-        const response = await axios.get("/api/listarOrdenesPorMecanico/" + mecanicoActual.id_mecanico);
-        listadoGeneralOrdenes = [...response.data.ordenes];
-    } catch (error) {
-        console.error(error);
-    }
+    control.closest('.page-item')?.classList.toggle('disabled', deshabilitado);
+    control.setAttribute('aria-disabled', String(deshabilitado));
 }
 
-// Carga las cotizaciones disponibles para el módulo.
-async function cargarCotizaciones() {
-    try {
-        const response = await axios.get("/api/listarCotizaciones");
-        listadoGeneralCotizaciones = [...response.data.cotizaciones];
-    } catch (error) {
-        console.error(error);
-    }
-}
+// Conectar los botones anterior y siguiente de cualquier listado paginado.
+function enlazarBotonesPaginacion(anterior, siguiente, obtenerPagina, cambiarPagina, renderizar) {
+    anterior.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (obtenerPagina() <= 1) return;
 
-// Carga las citas disponibles para el módulo.
-async function cargarCitas() {
-    try {
-        const response = await axios.get("/api/listarCitas");
-        listadoGeneralCitas = [...response.data.citas];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Carga citas sin orden de trabajo de la sucursal activa.
-async function cargarCitasSinOrden() {
-    try {
-        const response = await axios.get("/api/listarCitasSinOrden", {
-            params: { idSucursal: sucursalActual.id_sucursal }
-        });
-        listadoCitasSinOrden = [...(response.data.citas || [])];
-    } catch (error) {
-        console.error(error);
-        listadoCitasSinOrden = [];
-    }
-}
-
-// Carga los productos disponibles en la sucursal activa.
-async function cargarProductos() {
-    try {
-        const response = await axios.get("/api/listarProductosPorSucursal/" + sucursalActual.id_sucursal);
-        listadoGeneralProductos = [...response.data.productos];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Carga los servicios disponibles en la sucursal activa.
-async function cargarServicios() {
-    try {
-        const response = await axios.get("/api/listarServiciosPorSucursal/" + sucursalActual.id_sucursal);
-        listadoGeneralServicios = [...response.data.servicios];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Carga los mecánicos para las vistas de selección.
-async function cargarMecanicos() {
-    try {
-        const response = await axios.get("/api/listarMecanicosPorSucursal/" + sucursalActual.id_sucursal);
-        listadoGeneralMecanicos = [...response.data.mecanicos];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Obtiene el informe y las evidencias vinculados a una orden.
-async function cargarInformePorOrden(idOrden) {
-    try {
-        const response = await axios.get("/api/buscarInformePorOrden/" + idOrden);
-        if (response.data.ok && response.data.informe) {
-            idInformeActual = response.data.informe.id_informe;
-            evidenciasGuardadas = [...(response.data.informe.evidencias || [])];
-            listadoGeneralInformes = [response.data.informe];
-        } else {
-            idInformeActual = null;
-            evidenciasGuardadas = [];
-        }
-    } catch (error) {
-        if (error.response && error.response.status === 404) {
-            idInformeActual = null;
-            evidenciasGuardadas = [];
-            return;
-        }
-        console.error(error);
-    }
-}
-
-// Carga las sucursales disponibles.
-async function cargarSucursales() {
-    try {
-        const response = await axios.get("/api/listarSucursales");
-        listadoGeneralSucursales = [...response.data.sucursales];
-    } catch (error) {
-        console.error(error);
-    }
-}
-
-// Espera las consultas necesarias antes de iniciar la interfaz.
-async function cargarDatosIniciales() {
-    await Promise.all([
-        cargarPersonas(),
-        cargarVehiculos(),
-        cargarOrdenes(),
-        cargarCotizaciones(),
-        cargarCitas(),
-        cargarProductos(),
-        cargarServicios(),
-        cargarMecanicos(),
-        cargarSucursales()
-    ]);
-}
-
-// ============================================================
-// HELPERS GENERALES
-// ============================================================
-// Devuelve la fecha actual con el formato usado en el encabezado.
-function formatearFechaHoy() {
-    const d = new Date();
-    const opciones = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
-    return d.toLocaleDateString('es-PE', opciones);
-}
-
-// Convierte una fecha al formato legible que se muestra en pantalla.
-function formatearFecha(fechaIso) {
-    const d = new Date(fechaIso);
-    if (isNaN(d)) return '—';
-    return d.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-}
-
-// Convierte una fecha al formato YYYY-MM-DD.
-function fechaISO(fecha) {
-    const d = new Date(fecha);
-    if (isNaN(d)) return '';
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const dia = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${dia}`;
-}
-
-// Asigna las clases compartidas de estado usadas en las vistas Mecánico.
-function claseBadgeEstado(estado) {
-    switch (estado) {
-        case 'PENDIENTE':   return 'badge-estado badge-estado-pendiente';
-        case 'EN PROCESO':  return 'badge-estado badge-estado-proceso';
-        case 'FINALIZADA':  return 'badge-estado badge-estado-finalizada';
-        case 'CANCELADA':   return 'badge-estado badge-estado-cancelada';
-        case 'CONFIRMADA':  return 'badge-estado badge-estado-confirmada';
-        case 'ATENDIDA':    return 'badge-estado badge-estado-atendida';
-        case 'APROBADA':    return 'badge-estado badge-estado-aprobada';
-        case 'RECHAZADA':   return 'badge-estado badge-estado-rechazada';
-        case 'ACTIVO':      return 'badge-estado badge-estado-activo';
-        case 'INACTIVO':    return 'badge-estado badge-estado-inactivo';
-        default:            return 'badge-estado badge-estado-sin-definir';
-    }
-}
-
-// Acorta la etiqueta visual sin modificar el estado guardado en el sistema.
-function textoEstadoBadge(estado) {
-    const valor = String(estado || '').trim();
-    if (!valor) return '—';
-    return valor.toUpperCase() === 'EN PROCESO' ? 'PROCESO' : valor;
-}
-
-// Calcula el promedio de días de las órdenes finalizadas recibidas.
-function calcularTiempoPromedio(finalizadas) {
-    if (!finalizadas || finalizadas.length === 0) return '--';
-
-    const hoy = new Date();
-    let sumaDias = 0;
-    let contador = 0;
-
-    finalizadas.forEach(o => {
-        if (!o.fecha_atencion) return;
-        const f = new Date(o.fecha_atencion);
-        if (isNaN(f)) return;
-
-        const diff = Math.floor((hoy - f) / (1000 * 60 * 60 * 24));
-        if (diff >= 0) {
-            sumaDias += diff;
-            contador++;
-        }
+        cambiarPagina(obtenerPagina() - 1);
+        renderizar();
     });
 
-    if (contador === 0) return '--';
+    siguiente.addEventListener('click', function (event) {
+        event.preventDefault();
+        if (this.disabled || this.getAttribute('aria-disabled') === 'true') return;
 
-    const promedio = sumaDias / contador;
-    if (promedio < 1) return '< 1 día';
-    return `${promedio.toFixed(1)} días`;
+        cambiarPagina(obtenerPagina() + 1);
+        renderizar();
+    });
 }
 
-// Actualiza el texto de un elemento si existe en la vista actual.
-function setTexto(selector, valor) {
-    const el = document.querySelector(selector);
-    if (el) el.textContent = valor;
-}
+// Manejadores globales de sesión: solicitan confirmación, invalidan la sesión en la API y notifican errores.
+// Confirmar el cierre de sesión desde el menú lateral.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('#btnMenuCerrarSesion');
+    if (!boton) return;
+    event.preventDefault();
+    cerrarMenuEnMovil();
+    bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalCerrarSesion')).show();
+});
 
-// Redondea un importe a dos decimales para mantener los cálculos monetarios consistentes.
-function redondearImporte(valor) {
-    return Math.round((Number(valor || 0) + Number.EPSILON) * 100) / 100;
-}
-
-// Obtiene la tasa guardada en el registro o la tasa de la sucursal activa.
-function obtenerTasaIgv(registro = null) {
-    const valorTasaRegistro = registro && (registro.tasa_igv ?? registro.sucursal_igv);
-    if (valorTasaRegistro !== undefined && valorTasaRegistro !== null && valorTasaRegistro !== '') {
-        const tasaRegistro = Number(valorTasaRegistro);
-        if (Number.isFinite(tasaRegistro) && tasaRegistro >= 0) return tasaRegistro;
+// Invalidar la cookie del backend y volver al inicio de sesión.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnConfirmarCerrarSesion');
+    if (!boton || cerrandoSesion) return;
+    cerrandoSesion = true;
+    boton.disabled = true;
+    try {
+        const response = await axios.post('/api/logout');
+        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo cerrar la sesión.');
+        window.location.assign('/');
+    } catch (error) {
+        mostrarToast('error', 'No se pudo cerrar sesión', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
+        cerrandoSesion = false;
+        boton.disabled = false;
     }
-
-    const tasaSucursal = Number(sucursalActual && sucursalActual.igv);
-    return Number.isFinite(tasaSucursal) && tasaSucursal >= 0 ? tasaSucursal : 18;
-}
-
-// Separa la base y el IGV cuando el importe recibido ya incluye el impuesto.
-function desglosarIgvIncluido(total, tasa) {
-    const importeTotal = redondearImporte(total);
-    const tasaIgv = Number(tasa) || 0;
-    const subtotal = tasaIgv > 0
-        ? redondearImporte(importeTotal / (1 + tasaIgv / 100))
-        : importeTotal;
-
-    return {
-        subtotal,
-        igv: redondearImporte(importeTotal - subtotal),
-        total: importeTotal,
-        tasa_igv: tasaIgv
-    };
-}
-
-// Suma los importes de los conceptos, que ya incluyen el IGV.
-function sumarImportesItems(items) {
-    return redondearImporte((items || []).reduce((total, item) => {
-        const cantidad = Number(item.cantidad || 0);
-        const precio = Number(item.precio_unitario || 0);
-        const importe = item.subtotal == null ? precio * cantidad : Number(item.subtotal);
-        return total + (Number.isFinite(importe) ? importe : 0);
-    }, 0));
-}
+});
 
 // ============================================================
-// HELPERS MODALES
+// CONFIRMACIONES Y NOTIFICACIONES
 // ============================================================
-// Muestra un modal de Bootstrap identificado por su selector.
-function abrirModal(selector) {
-    const el = document.querySelector(selector);
-    if (!el) return;
-    bootstrap.Modal.getOrCreateInstance(el).show();
-}
+// Componentes visuales compartidos por todos los módulos: confirmación modal, toast y su cierre.
+let resolverConfirmacionModal = null;
+let toastTimeoutId = null;
 
-// Oculta un modal de Bootstrap identificado por su selector.
-function cerrarModal(selector) {
-    const el = document.querySelector(selector);
-    if (!el) return;
-    bootstrap.Modal.getOrCreateInstance(el).hide();
-}
-
-// Solicita confirmación mediante el modal compartido de la vista.
-var resolverConfirmacionModal = null;
-
-function confirmarAccionModal(opciones) {
-    const modal = document.getElementById('modalConfirmarAccion');
-    const titulo = document.getElementById('modalConfirmarAccionLabel');
-    const mensaje = document.getElementById('confirmarAccionMensaje');
-    const icono = document.getElementById('confirmarAccionIcono');
-    const botonConfirmar = document.getElementById('btnConfirmarAccion');
+// Mostrar una confirmación usando el modal compartido de la vista.
+function confirmarAccionModal(opciones = {}) {
+    const modal = document.querySelector('#modalConfirmarAccion');
+    const titulo = document.querySelector('#modalConfirmarAccionLabel');
+    const mensaje = document.querySelector('#confirmarAccionMensaje');
+    const icono = document.querySelector('#confirmarAccionIcono');
+    const botonConfirmar = document.querySelector('#btnConfirmarAccion');
 
     if (!modal || !titulo || !mensaje || !icono || !botonConfirmar) {
         return Promise.resolve(false);
@@ -704,30 +307,30 @@ function confirmarAccionModal(opciones) {
 
     if (!modal.dataset.confirmacionPreparada) {
         botonConfirmar.addEventListener('click', function () {
-            if (resolverConfirmacionModal) {
-                const resolver = resolverConfirmacionModal;
-                resolverConfirmacionModal = null;
-                resolver(true);
-            }
+            if (!resolverConfirmacionModal) return;
+
+            const resolver = resolverConfirmacionModal;
+            resolverConfirmacionModal = null;
+            resolver(true);
             bootstrap.Modal.getOrCreateInstance(modal).hide();
         });
 
         modal.addEventListener('hidden.bs.modal', function () {
-            if (resolverConfirmacionModal) {
-                const resolver = resolverConfirmacionModal;
-                resolverConfirmacionModal = null;
-                resolver(false);
-            }
+            if (!resolverConfirmacionModal) return;
+
+            const resolver = resolverConfirmacionModal;
+            resolverConfirmacionModal = null;
+            resolver(false);
         });
 
         modal.dataset.confirmacionPreparada = 'true';
     }
 
     titulo.textContent = opciones.titulo || 'Confirmar acción';
-    mensaje.textContent = opciones.mensaje || '¿Desea continuar?';
+    mensaje.textContent = opciones.mensaje || '¿Deseas continuar?';
     botonConfirmar.textContent = opciones.textoConfirmar || 'Confirmar';
     botonConfirmar.classList.toggle('btn-accion-peligro', opciones.peligro === true);
-    botonConfirmar.classList.add('btn-primario');
+    botonConfirmar.classList.toggle('btn-primario', opciones.peligro !== true);
     icono.classList.toggle('text-danger', opciones.peligro === true);
     icono.classList.toggle('text-primary', opciones.peligro !== true);
     icono.classList.toggle('bi-exclamation-triangle', opciones.peligro === true);
@@ -739,1975 +342,1282 @@ function confirmarAccionModal(opciones) {
     });
 }
 
-// ============================================================
-// SECCION TOASTS
-// ============================================================
-var toastTimeoutId = null;
-
-// Muestra una notificación temporal con tipo, título y mensaje.
+// Mostrar un mensaje temporal en el toast definido en mecanico.hbs.
 function mostrarToast(tipo, titulo, mensaje) {
-    var toast    = document.getElementById('toastCertificado');
-    var icono    = document.getElementById('toastIcono');
-    var elTitulo = document.getElementById('toastTitulo');
-    var elMensaje= document.getElementById('toastMensaje');
+    const toast = document.querySelector('#toastCertificado');
+    const icono = document.querySelector('#toastIcono');
+    const elementoTitulo = document.querySelector('#toastTitulo');
+    const elementoMensaje = document.querySelector('#toastMensaje');
 
-    if (!toast || !icono || !elTitulo || !elMensaje) return;
+    if (!toast || !icono || !elementoTitulo || !elementoMensaje) return;
 
-    elTitulo.textContent  = titulo;
-    elMensaje.textContent = mensaje;
-
-    var iconosPorTipo = {
+    const iconosPorTipo = {
         exito: 'bi-check-circle-fill',
         error: 'bi-x-circle-fill',
         info: 'bi-info-circle-fill',
         advertencia: 'bi-exclamation-triangle-fill'
     };
+    const clasesTipo = ['toast-exito', 'toast-error', 'toast-info', 'toast-advertencia'];
+    const clasesIcono = [
+        'bi-check-circle-fill',
+        'bi-x-circle-fill',
+        'bi-info-circle-fill',
+        'bi-exclamation-triangle-fill'
+    ];
+    const tipoToast = iconosPorTipo[tipo] ? tipo : 'info';
 
-    toast.classList.remove('toast-exito', 'toast-error', 'toast-info', 'toast-advertencia');
-    icono.classList.remove('bi-check-circle-fill', 'bi-x-circle-fill', 'bi-info-circle-fill', 'bi-exclamation-triangle-fill');
-
-    toast.classList.add('toast-' + tipo);
-    icono.classList.add(iconosPorTipo[tipo] || 'bi-info-circle-fill');
-
+    elementoTitulo.textContent = titulo;
+    elementoMensaje.textContent = mensaje;
+    toast.classList.remove(...clasesTipo);
+    icono.classList.remove(...clasesIcono);
+    toast.classList.add('toast-' + tipoToast);
+    icono.classList.add(iconosPorTipo[tipoToast]);
     toast.classList.add('is-visible');
 
     if (toastTimeoutId) clearTimeout(toastTimeoutId);
     toastTimeoutId = setTimeout(function () {
         toast.classList.remove('is-visible');
+        toastTimeoutId = null;
     }, 4000);
 }
 
-// Conecta el botón que cierra la notificación.
+// Conectar el botón para cerrar manualmente el toast.
 function inicializarToastCerrar() {
-    var btnCerrar = document.getElementById('toastCerrar');
-    var toast     = document.getElementById('toastCertificado');
-    if (!btnCerrar || !toast) return;
+    const botonCerrar = document.querySelector('#toastCerrar');
+    const toast = document.querySelector('#toastCertificado');
+    if (!botonCerrar || !toast) return;
 
-    btnCerrar.addEventListener('click', function () {
+    botonCerrar.addEventListener('click', function () {
         toast.classList.remove('is-visible');
         if (toastTimeoutId) clearTimeout(toastTimeoutId);
+        toastTimeoutId = null;
     });
 }
 
-// ============================================================
-// VALIDACIONES (NUEVO CLIENTE)
-// ============================================================
-// Valida el nombre o razón social y el formato del correo del cliente.
-function validarCamposCliente(nombreCliente, correo, esRuc = false, apellidos = '', telefono = '') {
-    const nombreLimpio = (nombreCliente || '').trim();
-    const apellidosLimpios = (apellidos || '').trim();
-    const correoLimpio = (correo || '').trim();
-    const digitosTelefono = String(telefono || '').replace(/\D/g, '');
+// Arranque del perfil mecánico: carga datos base y después abre el dashboard inicial.
+document.addEventListener('DOMContentLoaded', async () => {
+    inicializarToastCerrar();
+    await cargarPersonas();
+    await cargarPerfil();
+    await cargarSucursal();
+    mostrarDashboard();
+});
 
-    if (nombreLimpio.length < 2 || (!esRuc && !REGEX_NOMBRE.test(nombreLimpio))) {
-        mostrarToast('advertencia', esRuc ? 'Razón social inválida' : 'Nombre inválido',
-            esRuc ? 'Ingrese una razón social de al menos 2 caracteres.' : 'Ingrese un nombre válido de al menos 2 caracteres.');
-        return false;
+// Cargar catálogos y contexto de usuario que necesitan varios módulos.
+// Estas funciones guardan las respuestas en el estado compartido definido al inicio.
+// Cargar personas para usarlas en las secciones del sistema.
+async function cargarPersonas() {
+    try {
+        const response = await axios.get('/api/listarPersonas');
+        listadoGeneralPersonas = response.data;
+    } catch (error) {
+        console.error('Error cargando personas:', error);
     }
-    if (!esRuc && (apellidosLimpios.length < 2 || !REGEX_NOMBRE.test(apellidosLimpios))) {
-        mostrarToast('advertencia', 'Apellido inválido', 'Ingrese apellidos válidos de al menos 2 caracteres.');
-        return false;
-    }
-    if (!REGEX_CORREO.test(correoLimpio)) {
-        mostrarToast('advertencia', 'Correo inválido', 'Ingrese un correo con formato válido (ejemplo: usuario@dominio.com).');
-        return false;
-    }
-    if (!/^[+0-9()\s-]+$/.test(String(telefono || '').trim()) || digitosTelefono.length < 7 || digitosTelefono.length > 15) {
-        mostrarToast('advertencia', 'Teléfono inválido', 'Ingrese un teléfono con entre 7 y 15 dígitos.');
-        return false;
-    }
-    return true;
 }
 
-// ============================================================
-// SECCION DASHBOARD
-// ============================================================
-// Inserta la plantilla del dashboard y pinta sus métricas.
-function renderDashboard() {
-    if (!contenedorReactivo) return;
+// Cargar el perfil que inició sesión y guardar el ID del mecánico.
+async function cargarPerfil() {
+    try {
+        const response = await axios.get('/api/obtenerPerfil');
 
+        if (!response.data.ok) {
+            console.error(response.data.mensaje || 'No se pudo cargar el perfil');
+            return;
+        }
+
+        perfilActual = response.data.usuario;
+        mecanicoActual = perfilActual.id_mecanico;
+    } catch (error) {
+        console.error('Error cargando el perfil:', error);
+    }
+}
+
+// Cargar las sucursales del mecánico y usar la primera como sucursal activa.
+async function cargarSucursal() {
+    if (!mecanicoActual) return;
+
+    try {
+        const response = await axios.get(`/api/listarSucursalesDeMecanico/${mecanicoActual}`);
+
+        if (!response.data.ok) {
+            console.error(response.data.mensaje || 'No se pudieron cargar las sucursales');
+            return;
+        }
+
+        const sucursales = response.data.sucursales || [];
+        sucursalActual = sucursales[0] || null;
+    } catch (error) {
+        console.error('Error cargando sucursales:', error);
+    }
+}
+
+// Cargar las órdenes asignadas. La lista queda disponible para varias vistas.
+async function cargarOrdenes() {
+    if (!mecanicoActual) {
+        listadoGeneralOrdenes = [];
+        return;
+    }
+
+    try {
+        const response = await axios.get(`/api/listarOrdenesPorMecanico/${mecanicoActual}`);
+
+        if (!response.data.ok) {
+            console.error(response.data.mensaje || 'No se pudieron cargar las órdenes');
+            listadoGeneralOrdenes = [];
+            return;
+        }
+
+        listadoGeneralOrdenes = response.data.ordenes || [];
+    } catch (error) {
+        listadoGeneralOrdenes = [];
+        console.error('Error cargando órdenes:', error);
+    }
+}
+
+// Cargar productos y servicios disponibles para la sucursal del mecánico.
+async function cargarCatalogosOrden(idSucursal) {
+    const sucursal = idSucursal || ordenActual?.id_sucursal || sucursalActual?.id_sucursal;
+    if (!sucursal) return;
+
+    try {
+        const [respuestaProductos, respuestaServicios] = await Promise.all([
+            axios.get(`/api/listarProductosPorSucursal/${sucursal}`),
+            axios.get(`/api/listarServiciosPorSucursal/${sucursal}`)
+        ]);
+
+        listadoGeneralProductos = respuestaProductos.data.productos || [];
+        listadoGeneralServicios = respuestaServicios.data.servicios || [];
+    } catch (error) {
+        listadoGeneralProductos = [];
+        listadoGeneralServicios = [];
+        console.error('Error cargando productos y servicios:', error);
+    }
+}
+
+// MÓDULO DE DASHBOARD-MECÁNICO
+/* ==========================================
+   RENDERIZAR DASHBOARD
+========================================== */
+// El dashboard resume las órdenes del mecánico y da acceso a las demás vistas.
+
+btnMenuInicio.addEventListener('click', function (event) {
+    event.preventDefault();
+    mostrarDashboard();
+    cerrarMenuEnMovil();
+});
+
+async function mostrarDashboard() {
+    // Limpiar contenedor principal.
     contenedorReactivo.innerHTML = '';
+
+    // Clonar y renderizar la plantilla.
     const clone = templateDashboard.cloneNode(true);
-    fragmento.appendChild(clone);
-    contenedorReactivo.appendChild(fragmento);
+    contenedorReactivo.appendChild(clone);
 
-    pintarDashboard();
+    // Cargar los datos del dashboard después de insertar la plantilla.
+    await cargarDashboard();
 }
 
-// Calcula y muestra las métricas de órdenes, citas y cotizaciones.
-function pintarDashboard() {
-    setTexto('#dashboardFecha', formatearFechaHoy());
-    setTexto('#dashboardSucursal', sucursalActual.nombre);
-
-    // Las órdenes cargadas corresponden al mecánico que inició sesión.
-    const pendientes  = listadoGeneralOrdenes.filter(o => o.estado === 'PENDIENTE');
-    const enProceso   = listadoGeneralOrdenes.filter(o => o.estado === 'EN PROCESO');
-    const finalizadas = listadoGeneralOrdenes.filter(o => o.estado === 'FINALIZADA');
-
-    setTexto('#totalOrdenesMecanico', listadoGeneralOrdenes.length);
-    setTexto('#totalAsignadas', pendientes.length);
-    setTexto('#totalEnProceso', enProceso.length);
-
-    // Las citas y cotizaciones se cuentan solo para la sucursal activa.
-    const idSucursalActual = Number(sucursalActual.id_sucursal);
-    const citasPendientes = listadoGeneralCitas.filter(cita =>
-        cita.estado === 'PENDIENTE' && Number(cita.id_sucursal) === idSucursalActual
-    );
-    const cotizacionesPendientes = listadoGeneralCotizaciones.filter(cotizacion =>
-        cotizacion.estado === 'PENDIENTE' && Number(cotizacion.id_sucursal) === idSucursalActual
-    );
-
-    setTexto('#totalCitasPendientes', citasPendientes.length);
-    setTexto('#totalCotizacionesPendientes', cotizacionesPendientes.length);
-
-    const hoyIso = fechaISO(new Date());
-    const finalizadasHoy = finalizadas.filter(o => {
-        if (!o.fecha_atencion) return false;
-        return fechaISO(new Date(o.fecha_atencion)) === hoyIso;
-    });
-    setTexto('#totalFinalizadasHoy', finalizadasHoy.length);
-
-    // Se considera atrasada una orden pendiente cuya fecha de atención ya pasó.
-    const ordenesAtrasadas = pendientes.filter(orden => {
-        if (!orden.fecha_atencion) return false;
-
-        // Se conserva la fecha YYYY-MM-DD del servidor para evitar desfases por zona horaria.
-        const fechaAtencion = String(orden.fecha_atencion).slice(0, 10);
-        return /^\d{4}-\d{2}-\d{2}$/.test(fechaAtencion) && fechaAtencion < hoyIso;
-    });
-    setTexto('#totalOrdenesAtrasadas', ordenesAtrasadas.length);
-
-    setTexto('#tiempoPromedio', calcularTiempoPromedio(finalizadas));
-
-    listarOrdenesPendientesDashboard(pendientes);
-}
-
-// Pinta la tabla de órdenes pendientes del dashboard.
-function listarOrdenesPendientesDashboard(pendientes) {
-    let contenedor = document.querySelector('#contenedorOrdenesPendientes');
-    if (!contenedor) return;
-    const templateFila = document.querySelector('#templateFilaOrdenesDashboard').content;
-    contenedor.innerHTML = '';
-
-    setTexto('#contadorOrdenesPendientes', pendientes.length);
-
-    pendientes.forEach(orden => {
-        templateFila.querySelector('.codigo-orden').textContent =
-            'OT-' + String(orden.id_orden_trabajo).padStart(4, '0');
-        templateFila.querySelector('.cliente-orden').textContent =
-            `${orden.cliente_nombres || ''} ${orden.cliente_apellidos || ''}`.trim();
-        templateFila.querySelector('.vehiculo-orden').textContent =
-            `${orden.placa || ''} · ${orden.marca || ''} ${orden.modelo || ''}`.trim();
-        templateFila.querySelector('.servicio-orden').textContent = orden.observacion || '—';
-        templateFila.querySelector('.fecha-orden').textContent =
-            orden.fecha_atencion ? formatearFecha(orden.fecha_atencion) : '—';
-
-        const badge = templateFila.querySelector('.estado-orden');
-        badge.textContent = textoEstadoBadge(orden.estado);
-        badge.className = 'estado-orden badge ' + claseBadgeEstado(orden.estado);
-
-        const clone = templateFila.cloneNode(true);
-        fragmento.appendChild(clone);
-    });
-
-    contenedor.appendChild(fragmento);
-}
-
-// ============================================================
-// SECCION CLIENTES / VEHICULOS
-// ============================================================
-// Inserta la vista de clientes y prepara búsqueda y paginación.
-function renderClientes() {
-    contenedorReactivo.innerHTML = "";
-    const clone = templateContenedorClientes.cloneNode(true);
-    fragmento.appendChild(clone);
-    contenedorReactivo.appendChild(fragmento);
-
-    paginaClientesActual = 1;
-    busquedaClienteActual = '';
-
-    const inputBuscar = document.querySelector('#inputBuscarCliente');
-    if (inputBuscar) inputBuscar.value = '';
-
-    sincronizarSelectPorPagina('clientes', porPaginaClientes);
-
-    listarClientes();
-}
-
-// Filtra, pagina y pinta las personas en la tabla.
-function listarClientes(filtrados) {
-    let contenedorTablaClientes = document.querySelector('#contenedorTablaClientes');
-    if (!contenedorTablaClientes) return;
-    const templateFilaCliente = document.querySelector('#templateFilaCliente').content;
-    contenedorTablaClientes.innerHTML = "";
-
-    let base = filtrados;
-
-    if (!base) {
-        base = listadoGeneralPersonas;
-
-        if (busquedaClienteActual) {
-            const q = busquedaClienteActual.toLowerCase();
-            base = base.filter(p => {
-                const nombre = `${p.nombres || ''} ${p.apellidos || ''}`.toLowerCase();
-                const documento = (p.documento || '').toLowerCase();
-                return nombre.includes(q) || documento.includes(q);
-            });
-        }
-    }
-
-    const totalPaginas = Math.max(1, Math.ceil(base.length / porPaginaClientes));
-    if (paginaClientesActual > totalPaginas) paginaClientesActual = totalPaginas;
-    const inicio = (paginaClientesActual - 1) * porPaginaClientes;
-    const pagina = base.slice(inicio, inicio + porPaginaClientes);
-
-    setTexto('#contadorClientes', String(base.length));
-
-    pagina.forEach(persona => {
-        const clone = templateFilaCliente.cloneNode(true);
-
-        clone.querySelector('.id-cliente').textContent = persona.id_persona;
-        clone.querySelector('.documento-cliente').textContent = persona.documento;
-        clone.querySelector('.nombre-cliente').textContent =
-            `${persona.nombres || ''} ${persona.apellidos || ''}`.trim();
-        clone.querySelector('.telefono-cliente').textContent = persona.telefono;
-        clone.querySelector('.correo-cliente').textContent = persona.correo;
-
-        clone.querySelector('.btn-ver-cliente').dataset.id = persona.id_persona;
-        contenedorTablaClientes.appendChild(clone);
-    });
-
-    actualizarPaginacionClientes(paginaClientesActual, totalPaginas, base.length, pagina.length);
-}
-
-// Actualiza controles y rango de la paginación de clientes.
-function actualizarPaginacionClientes(pagina, totalPaginas, totalRegistros, registrosPagina) {
-    const btnNum = document.querySelector('#btnClientesPaginaNumero');
-    if (btnNum) btnNum.textContent = String(pagina);
-
-    actualizarBotonesPaginacion('Clientes', pagina, totalPaginas);
-
-    const inicio = totalRegistros === 0 ? 0 : ((pagina - 1) * porPaginaClientes) + 1;
-    const fin    = totalRegistros === 0 ? 0 : inicio + registrosPagina - 1;
-    actualizarInfoRango('infoRangoClientes', inicio, fin, totalRegistros);
-    actualizarIrPagina('inputIrPaginaClientes', pagina, totalPaginas);
-}
-
-// Pinta los vehículos asociados al cliente seleccionado.
-function listarVehiculosCliente() {
-    let contenedorVehiculos = document.querySelector('#contenedorVehiculosCliente');
-    const contador = document.querySelector('#contadorVehiculosCliente');
-
-    if (contador) contador.textContent = vehiculosClienteActual.length;
-    if (!contenedorVehiculos) return;
-    const templateFilaVehiculo = document.querySelector('#templateFilaVehiculoCliente').content;
-    contenedorVehiculos.innerHTML = "";
-
-    const vacio = document.querySelector('#contenedorVacioVehiculosCliente');
-    if (vacio) {
-        if (vehiculosClienteActual.length === 0) vacio.classList.remove('d-none');
-        else vacio.classList.add('d-none');
-    }
-
-    vehiculosClienteActual.forEach(vehiculo => {
-        const clone = templateFilaVehiculo.cloneNode(true);
-
-        clone.querySelector('.placa-vehiculo').textContent = vehiculo.placa;
-        clone.querySelector('.marca-modelo-vehiculo').textContent =
-            `${vehiculo.marca || ''} ${vehiculo.modelo || ''}`.trim();
-        clone.querySelector('.anio-vehiculo').textContent = vehiculo.anio;
-        clone.querySelector('.color-vehiculo').textContent = vehiculo.color;
-
-        clone.querySelector('.btn-editar-vehiculo').dataset.id = vehiculo.id_vehiculo;
-        clone.querySelector('.btn-eliminar-vehiculo').dataset.id = vehiculo.id_vehiculo;
-
-        contenedorVehiculos.appendChild(clone);
-    });
-
-    const formulario = document.querySelector('#formularioVehiculoCliente');
-    const formularioAbierto = Boolean(formulario && !formulario.classList.contains('d-none'));
-    actualizarInteraccionVehiculosCliente(formularioAbierto);
-
-    const tablaResponsive = document.querySelector('#modalVerCliente .table-responsive');
-    if (tablaResponsive) tablaResponsive.scrollLeft = 0;
-}
-
-// ============================================================
-// MODAL VEHICULO: ABRIR (crear / editar)
-// ============================================================
-// Prepara el formulario para registrar un vehículo de una persona.
-function abrirModalCrearVehiculo(persona) {
-    limpiarFormularioVehiculo();
-
-    document.querySelector('#inputModoVehiculo').value = 'crear';
-    document.querySelector('#inputIdVehiculoEditar').value = '';
-    document.querySelector('#inputIdClienteVehiculo').value = persona.id_persona;
-    mostrarFormularioVehiculoCliente(true, 'NUEVO VEHÍCULO');
-}
-
-// Carga el vehículo seleccionado en el formulario de edición.
-function abrirModalEditarVehiculo(persona, vehiculo) {
-    limpiarFormularioVehiculo();
-    document.querySelector('#inputModoVehiculo').value = 'editar';
-    document.querySelector('#inputIdVehiculoEditar').value = vehiculo.id_vehiculo;
-    document.querySelector('#inputIdClienteVehiculo').value = persona.id_persona;
-
-    document.querySelector('#inputPlacaVehiculo').value = vehiculo.placa || '';
-    document.querySelector('#inputVinVehiculo').value = vehiculo.vin || '';
-    document.querySelector('#inputMarcaVehiculo').value = vehiculo.marca || '';
-    document.querySelector('#inputModeloVehiculo').value = vehiculo.modelo || '';
-    document.querySelector('#inputAnioVehiculo').value = vehiculo.anio || '';
-    document.querySelector('#inputColorVehiculo').value = vehiculo.color || '';
-    document.querySelector('#inputNumeroMotorVehiculo').value = vehiculo.numero_motor || '';
-    document.querySelector('#inputNumeroChasisVehiculo').value = vehiculo.numero_chasis || '';
-    document.querySelector('#inputObservacionesVehiculo').value = vehiculo.observaciones || '';
-
-    mostrarFormularioVehiculoCliente(true, 'EDITAR VEHÍCULO');
-}
-
-// Muestra el formulario integrado sin ocultar los datos ni la tabla de vehículos.
-function mostrarFormularioVehiculoCliente(mostrar, titulo = 'NUEVO VEHÍCULO') {
-    const modal = document.querySelector('#modalVerCliente');
-    const formulario = document.querySelector('#formularioVehiculoCliente');
-    const botonAgregar = document.querySelector('#btnAgregarVehiculoCliente');
-    const botonCerrar = document.querySelector('#btnCerrarDetalleCliente');
-    const botonCancelar = document.querySelector('#btnCancelarFormularioVehiculo');
-    const botonGuardar = document.querySelector('#btnGuardarVehiculo');
-    const tituloFormulario = document.querySelector('#tituloFormularioVehiculoCliente');
-
-    if (!modal || !formulario || !botonAgregar || !botonCerrar || !botonCancelar || !botonGuardar || !tituloFormulario) return;
-
-    formulario.classList.toggle('d-none', !mostrar);
-    botonAgregar.disabled = mostrar;
-    botonAgregar.classList.toggle('d-none', mostrar);
-    actualizarInteraccionVehiculosCliente(mostrar);
-    botonCerrar.classList.toggle('d-none', mostrar);
-    botonCancelar.classList.toggle('d-none', !mostrar);
-    botonGuardar.classList.toggle('d-none', !mostrar);
-    modal.classList.toggle('modo-formulario-vehiculo', mostrar);
-    tituloFormulario.textContent = titulo;
-}
-
-// Evita cambios sobre vehículos existentes mientras el formulario está activo.
-function actualizarInteraccionVehiculosCliente(bloquear) {
-    document.querySelectorAll('#contenedorVehiculosCliente .btn-editar-vehiculo, #contenedorVehiculosCliente .btn-eliminar-vehiculo')
-        .forEach(boton => {
-            boton.disabled = bloquear;
-            boton.setAttribute('aria-disabled', String(bloquear));
-            boton.title = bloquear
-                ? 'Guarde o cancele el formulario para habilitar esta acción'
-                : (boton.classList.contains('btn-editar-vehiculo') ? 'Editar vehículo' : 'Eliminar vehículo');
-        });
-}
-
-// ============================================================
-// MODAL VEHICULO: GUARDAR (crear / editar)
-// ============================================================
-// Envía un vehículo nuevo al servidor y actualiza las listas.
-async function guardarVehiculoNuevo(datos) {
-    const res = await axios.post('/api/registrarVehiculo', datos);
-
-    if (!res.data.ok) {
-        mostrarToast('error', 'Error', res.data.mensaje);
-        return false;
-    }
-
-    await refrescarVehiculosYTabla();
-
-    limpiarFormularioVehiculo();
-    mostrarFormularioVehiculoCliente(false);
-    mostrarToast('exito', 'Correcto', res.data.mensaje);
-    return true;
-}
-
-// Envía los cambios del vehículo al servidor y actualiza las listas.
-async function actualizarVehiculo(idVehiculo, datos) {
-    const res = await axios.put('/api/editarVehiculo/' + idVehiculo, datos);
-
-    if (!res.data.ok) {
-        mostrarToast('error', 'Error', res.data.mensaje);
-        return false;
-    }
-
-    await refrescarVehiculosYTabla();
-
-    limpiarFormularioVehiculo();
-    mostrarFormularioVehiculoCliente(false);
-    mostrarToast('exito', 'Correcto', res.data.mensaje);
-    return true;
-}
-
-// ============================================================
-// MODAL VEHICULO: utilidades compartidas
-// ============================================================
-// Vacía los campos del formulario de vehículo.
-function limpiarFormularioVehiculo() {
-    document.querySelector('#inputPlacaVehiculo').value = '';
-    document.querySelector('#inputVinVehiculo').value = '';
-    document.querySelector('#inputMarcaVehiculo').value = '';
-    document.querySelector('#inputModeloVehiculo').value = '';
-    document.querySelector('#inputAnioVehiculo').value = '';
-    document.querySelector('#inputColorVehiculo').value = '';
-    document.querySelector('#inputNumeroMotorVehiculo').value = '';
-    document.querySelector('#inputNumeroChasisVehiculo').value = '';
-    document.querySelector('#inputObservacionesVehiculo').value = '';
-    document.querySelector('#inputIdClienteVehiculo').value = '';
-    document.querySelector('#inputModoVehiculo').value = 'crear';
-    document.querySelector('#inputIdVehiculoEditar').value = '';
-}
-
-// Lee y normaliza los datos del formulario de vehículo.
-function leerDatosFormularioVehiculo() {
-    const idPersona    = document.querySelector('#inputIdClienteVehiculo').value;
-    const placa        = document.querySelector('#inputPlacaVehiculo').value.trim().toUpperCase();
-    const vin          = document.querySelector('#inputVinVehiculo').value.trim();
-    const marca        = document.querySelector('#inputMarcaVehiculo').value.trim();
-    const modelo       = document.querySelector('#inputModeloVehiculo').value.trim();
-    const anio         = document.querySelector('#inputAnioVehiculo').value;
-    const color        = document.querySelector('#inputColorVehiculo').value.trim();
-    const numeroMotor  = document.querySelector('#inputNumeroMotorVehiculo').value.trim();
-    const numeroChasis = document.querySelector('#inputNumeroChasisVehiculo').value.trim();
-    const observaciones = document.querySelector('#inputObservacionesVehiculo').value.trim();
-
-    return {
-        id_persona: idPersona,
-        placa,
-        vin,
-        marca,
-        modelo,
-        anio,
-        color,
-        numeroMotor,
-        numeroChasis,
-        observaciones
-    };
-}
-
-// Comprueba que el formulario del vehículo tenga los datos requeridos.
-function validarFormularioVehiculo(datos, idVehiculoActual = null) {
-    if (!datos.id_persona || !datos.placa || !datos.vin || !datos.marca || !datos.modelo
-        || !datos.anio || !datos.color || !datos.numeroMotor || !datos.numeroChasis) {
-        mostrarToast('advertencia', 'Campos incompletos',
-            'Placa, VIN, marca, modelo, año, color, N° motor y N° chasis son obligatorios.');
-        return false;
-    }
-
-    const anio = Number(datos.anio);
-    const anioMaximo = new Date().getFullYear() + 1;
-    if (!Number.isInteger(anio) || anio < 1900 || anio > anioMaximo) {
-        mostrarToast('advertencia', 'Año inválido', 'Ingrese un año entre 1900 y ' + anioMaximo + '.');
-        return false;
-    }
-
-    if (!/^[A-Z0-9-]{5,10}$/.test(datos.placa)) {
-        mostrarToast('advertencia', 'Placa inválida', 'Use entre 5 y 10 letras, números o guiones.');
-        return false;
-    }
-
-    const duplicado = listadoGeneralVehiculos.find(vehiculo =>
-        Number(vehiculo.id_vehiculo) !== Number(idVehiculoActual) &&
-        (String(vehiculo.placa || '').trim().toUpperCase() === datos.placa ||
-         String(vehiculo.vin || '').trim().toUpperCase() === datos.vin.toUpperCase())
-    );
-    if (duplicado) {
-        mostrarToast('advertencia', 'Vehículo duplicado', 'La placa o el VIN ya están registrados.');
-        return false;
-    }
-    return true;
-}
-
-// Forma el objeto de datos que se envía para crear o editar un vehículo.
-function construirBodyVehiculo(datos) {
-    return {
-        id_persona: datos.id_persona,
-        placa: datos.placa,
-        vin: datos.vin,
-        marca: datos.marca,
-        modelo: datos.modelo,
-        anio: datos.anio ? Number(datos.anio) : null,
-        color: datos.color,
-        numero_motor: datos.numeroMotor,
-        numero_chasis: datos.numeroChasis,
-        observaciones: datos.observaciones
-    };
-}
-
-// Recarga vehículos y actualiza la lista del cliente activo.
-async function refrescarVehiculosYTabla() {
-    await cargarVehiculos();
-
-    if (clienteActual) {
-        await cargarVehiculosPorPersona(clienteActual.id_persona);
-        listarVehiculosCliente();
-    }
-}
-
-// ============================================================
-// HANDLERS CLIENTES
-// ============================================================
-// Maneja el evento click del control #btnNuevoCliente.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnNuevoCliente');
-    if (!boton) return;
-
-    limpiarModalNuevoCliente();
-    abrirModal('#modalNuevoCliente');
-});
-
-// Cambia entre los campos de persona natural y persona jurídica.
-document.addEventListener('change', function (event) {
-    const selector = event.target.closest('#selectTipoDocumentoCliente');
-    if (!selector) return;
-
-    actualizarCamposTipoDocumentoCliente();
-});
-
-// Genera el correo automáticamente al ingresar el documento.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputDocumentoCliente');
-    if (!input) return;
-    actualizarCorreoGeneradoCliente();
-});
-
-// Maneja el evento click del control #btnGuardarCliente.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnGuardarCliente');
-    if (!boton) return;
-
-    const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
-    const esRuc = tipoDocumento === 'RUC';
-    const documento = document.querySelector('#inputDocumentoCliente').value.trim();
-    const razonSocial = esRuc
-        ? document.querySelector('#inputRazonSocialCliente').value.trim()
-        : '';
-    const nombres = esRuc
-        ? razonSocial
-        : document.querySelector('#inputNombresCliente').value.trim();
-    const apellidos = esRuc
-        ? null
-        : document.querySelector('#inputApellidosCliente').value.trim();
-    const correo = generarCorreoCliente(documento);
-    const password = 'innova123';
-    const telefono = document.querySelector('#inputTelefonoCliente').value.trim();
-    const direccion = document.querySelector('#inputDireccionCliente').value.trim();
-    if (_enviandoCliente) return;
-
-    if (!documento || !nombres || (!esRuc && !apellidos) || !telefono) {
-        const persona = esRuc ? 'razón social' : 'nombres y apellidos';
-        mostrarToast('advertencia', 'Campos Vacíos',
-            'Documento, ' + persona + ' y teléfono son obligatorios');
-        return;
-    }
-
-    const documentoValido = tipoDocumento === 'DNI'
-        ? /^\d{8}$/.test(documento)
-        : tipoDocumento === 'RUC'
-            ? /^\d{11}$/.test(documento)
-            : true;
-    if (!documentoValido) {
-        mostrarToast('advertencia', 'Documento inválido',
-            esRuc ? 'El RUC debe contener exactamente 11 dígitos.' : 'El DNI debe contener exactamente 8 dígitos.');
-        return;
-    }
-
-    if (!validarCamposCliente(nombres, correo, esRuc, apellidos, telefono)) return;
-
-    _enviandoCliente = true;
-    boton.disabled = true;
+/* --------------------------------------------- */
+/* ==========================================
+   CARGAR DATOS DEL DASHBOARD
+========================================== */
+
+async function cargarDashboard() {
     try {
-        const res = await axios.post('/api/registrarPersona', {
-            tipo_persona: esRuc ? 'JURIDICA' : 'NATURAL',
-            tipo_documento: tipoDocumento,
-            documento,
-            nombres,
-            apellidos,
-            correo,
-            direccion,
-            telefono,
-            password
-        });
-
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
+        if (!mecanicoActual) {
+            console.error('No se encontró el mecánico autenticado');
             return;
         }
 
-        await cargarPersonas();
-        listarClientes();
+        // El dashboard y el listado de órdenes usan la misma lista cargada.
+        await cargarOrdenes();
+        const ordenes = listadoGeneralOrdenes;
 
-        limpiarModalNuevoCliente();
-        cerrarModal('#modalNuevoCliente');
+        let citas = [];
+        let cotizaciones = [];
 
-        mostrarToast('exito', 'Registro Exitoso', 'Cliente registrado correctamente');
+        // Citas y cotizaciones se resumen dentro de la sucursal asignada.
+        if (sucursalActual) {
+            const [respuestaCitas, respuestaCotizaciones] = await Promise.all([
+                axios.get('/api/listarCitas', {
+                    params: {
+                        idSucursal: sucursalActual.id_sucursal,
+                        estado: 'PENDIENTE'
+                    }
+                }),
+                axios.get('/api/listarCotizaciones', {
+                    params: {
+                        idSucursal: sucursalActual.id_sucursal,
+                        estado: 'PENDIENTE'
+                    }
+                })
+            ]);
 
-    } catch (error) {
-        console.error(error);
-        const mensaje = error.response?.data?.mensaje || 'No se pudo registrar el cliente.';
-        mostrarToast('error', 'Error', mensaje);
-    } finally {
-        _enviandoCliente = false;
-        boton.disabled = false;
-    }
-});
-
-// Maneja el evento click del control .btn-ver-cliente.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-ver-cliente');
-    if (!boton) return;
-
-    const idPersona = boton.dataset.id;
-    const persona = listadoGeneralPersonas.find(p => p.id_persona == idPersona);
-    if (!persona) {
-        mostrarToast('error', 'Error', 'No se encontró el cliente');
-        return;
-    }
-
-    limpiarFormularioVehiculo();
-    mostrarFormularioVehiculoCliente(false);
-    clienteActual = persona;
-
-    document.querySelector('#inputIdClienteVer').value = persona.id_persona;
-    document.querySelector('#verClienteDocumento').textContent = persona.documento;
-    document.querySelector('#verClienteNombre').textContent =
-        `${persona.nombres || ''} ${persona.apellidos || ''}`.trim();
-    document.querySelector('#verClienteTelefono').textContent = persona.telefono;
-    document.querySelector('#verClienteCorreo').textContent = persona.correo;
-    document.querySelector('#verClienteDireccion').textContent = persona.direccion;
-
-
-    await cargarVehiculosPorPersona(persona.id_persona);
-    listarVehiculosCliente();
-
-    abrirModal('#modalVerCliente');
-});
-
-// ============================================================
-// HANDLERS VEHICULOS (crear / editar)
-// ============================================================
-// Maneja el evento click del control #btnAgregarVehiculoCliente.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnAgregarVehiculoCliente');
-    if (!boton) return;
-
-    const idPersona = document.querySelector('#inputIdClienteVer').value;
-    const persona = listadoGeneralPersonas.find(p => p.id_persona == idPersona);
-    if (!persona) return;
-
-    abrirModalCrearVehiculo(persona);
-});
-
-// Oculta el formulario y vuelve al detalle del cliente sin guardar el vehículo.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnCancelarFormularioVehiculo');
-    if (!boton) return;
-
-    limpiarFormularioVehiculo();
-    mostrarFormularioVehiculoCliente(false);
-});
-
-// Maneja el evento click del control .btn-editar-vehiculo.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-editar-vehiculo');
-    if (!boton || boton.disabled) return;
-
-    const idVehiculo = boton.dataset.id;
-    const vehiculo = vehiculosClienteActual.find(v => v.id_vehiculo == idVehiculo);
-    if (!vehiculo) return;
-
-    const persona = clienteActual;
-    if (!persona) return;
-
-    abrirModalEditarVehiculo(persona, vehiculo);
-});
-
-// Maneja el evento click del control #btnGuardarVehiculo.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnGuardarVehiculo');
-    if (!boton) return;
-
-    if (_enviandoVehiculo) return;
-    _enviandoVehiculo = true;
-
-    try {
-        const datos = leerDatosFormularioVehiculo();
-
-        const modo = document.querySelector('#inputModoVehiculo').value;
-        const idVehiculo = document.querySelector('#inputIdVehiculoEditar').value;
-        if (!validarFormularioVehiculo(datos, modo === 'editar' ? idVehiculo : null)) return;
-
-        const body = construirBodyVehiculo(datos);
-
-        if (modo === 'editar') {
-            if (!idVehiculo) {
-                mostrarToast('error', 'Error', 'No se encontró el vehículo a editar');
-                return;
+            if (respuestaCitas.data.ok) {
+                citas = respuestaCitas.data.citas || [];
             }
-            await actualizarVehiculo(idVehiculo, body);
-        } else {
-            await guardarVehiculoNuevo(body);
+
+            if (respuestaCotizaciones.data.ok) {
+                cotizaciones = respuestaCotizaciones.data.cotizaciones || [];
+            }
         }
 
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    } finally {
-        _enviandoVehiculo = false;
-    }
-});
+        const pendientes = ordenes.filter(orden => orden.estado === 'PENDIENTE');
+        const enProceso = ordenes.filter(orden => orden.estado === 'EN PROCESO');
+        const ordenesAtrasadas = pendientes.filter(orden => {
+            const fechaAtencion = obtenerFechaISO(orden.fecha_atencion);
 
-// Maneja el evento click del control .btn-eliminar-vehiculo.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-eliminar-vehiculo');
-    if (!boton || boton.disabled) return;
+            return fechaAtencion !== '' && fechaAtencion < obtenerFechaActualISO();
+        });
 
-    const idVehiculo = boton.dataset.id;
-    if (!idVehiculo) return;
+        // =============================
+        // ESTADÍSTICAS
+        // =============================
 
-    const confirmar = await confirmarAccionModal({
-        titulo: 'Eliminar vehículo',
-        mensaje: '¿Está seguro de eliminar este vehículo?',
-        textoConfirmar: 'Eliminar',
-        peligro: true
-    });
-    if (!confirmar) return;
-
-    try {
-        const res = await axios.delete('/api/eliminarVehiculo/' + idVehiculo);
-        if (res.data.ok) {
-            mostrarToast('exito', 'Correcto', res.data.mensaje);
-            await refrescarVehiculosYTabla();
-        }
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Maneja el evento input del control #inputBuscarCliente.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarCliente');
-    if (!input) return;
-
-    busquedaClienteActual = input.value.trim();
-    paginaClientesActual = 1;
-    listarClientes();
-});
-
-// Maneja el evento keypress del control #inputIrPaginaClientes.
-document.addEventListener('keypress', function (event) {
-    const input = event.target.closest('#inputIrPaginaClientes');
-    if (!input) return;
-    if (event.key !== 'Enter') return;
-
-    event.preventDefault();
-    const pagina = Number(input.value);
-    if (!pagina || isNaN(pagina) || pagina < 1) return;
-
-    const totalPaginas = Math.max(1, Math.ceil(listadoGeneralPersonas.length / porPaginaClientes));
-    paginaClientesActual = Math.min(pagina, totalPaginas);
-    listarClientes();
-});
-
-// ============================================================
-// HELPERS: NUEVO CLIENTE
-// ============================================================
-// Configuración de los tipos de documento aceptados.
-const CONFIGURACION_TIPOS_DOCUMENTO = {
-    DNI: { etiqueta: 'DNI (8 dígitos)', maxLength: 8, inputMode: 'numeric', pattern: '[0-9]*' },
-    RUC: { etiqueta: 'RUC (11 dígitos)', maxLength: 11, inputMode: 'numeric', pattern: '[0-9]*' },
-    CE: { etiqueta: 'Carnet de extranjería', inputMode: 'text' },
-    PASAPORTE: { etiqueta: 'Pasaporte', inputMode: 'text' },
-    OTRO: { etiqueta: 'Otro documento', inputMode: 'text' }
-};
-
-// Genera el correo con el documento, siguiendo el flujo del administrador.
-function generarCorreoCliente(documento) {
-    const usuarioCorreo = String(documento || '')
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9.-]/g, '')
-        .replace(/^[.-]+|[.-]+$/g, '');
-
-    return usuarioCorreo ? usuarioCorreo + '@innova.com' : '';
-}
-
-// Mantiene visible el correo que se enviará junto con el registro.
-function actualizarCorreoGeneradoCliente() {
-    const documento = document.querySelector('#inputDocumentoCliente');
-    const correo = document.querySelector('#inputCorreoCliente');
-    if (!documento || !correo) return;
-
-    correo.value = generarCorreoCliente(documento.value);
-}
-// Sincroniza los campos del formulario con el tipo de documento elegido.
-function actualizarCamposTipoDocumentoCliente() {
-    const selector = document.querySelector('#selectTipoDocumentoCliente');
-    if (!selector) return;
-
-    const tipoDocumento = selector.value;
-    const esRuc = tipoDocumento === 'RUC';
-    const configuracion = CONFIGURACION_TIPOS_DOCUMENTO[tipoDocumento] || CONFIGURACION_TIPOS_DOCUMENTO.OTRO;
-    const camposNatural = document.querySelector('#camposClienteNatural');
-    const camposJuridica = document.querySelector('#camposClienteJuridica');
-    const documento = document.querySelector('#inputDocumentoCliente');
-    const labelDocumento = document.querySelector('#labelDocumentoCliente');
-    const nombres = document.querySelector('#inputNombresCliente');
-    const apellidos = document.querySelector('#inputApellidosCliente');
-    const razonSocial = document.querySelector('#inputRazonSocialCliente');
-
-    if (camposNatural) camposNatural.classList.toggle('d-none', esRuc);
-    if (camposJuridica) camposJuridica.classList.toggle('d-none', !esRuc);
-    if (documento) {
-        if (configuracion.maxLength) {
-            documento.maxLength = configuracion.maxLength;
-        } else {
-            documento.removeAttribute('maxlength');
-        }
-        documento.inputMode = configuracion.inputMode;
-        if (configuracion.pattern) {
-            documento.setAttribute('pattern', configuracion.pattern);
-        } else {
-            documento.removeAttribute('pattern');
-        }
-    }
-    if (labelDocumento) {
-        labelDocumento.innerHTML = '<i class="bi bi-card-text"></i> ' + configuracion.etiqueta;
-    }
-    if (nombres) nombres.required = !esRuc;
-    if (apellidos) apellidos.required = !esRuc;
-    if (razonSocial) razonSocial.required = esRuc;
-
-    actualizarCorreoGeneradoCliente();
-}
-
-// Restablece los campos del formulario de cliente.
-function limpiarModalNuevoCliente() {
-    document.querySelector('#selectTipoDocumentoCliente').value = 'DNI';
-    document.querySelector('#inputDocumentoCliente').value = '';
-    document.querySelector('#inputNombresCliente').value = '';
-    document.querySelector('#inputApellidosCliente').value = '';
-    document.querySelector('#inputRazonSocialCliente').value = '';
-    actualizarCamposTipoDocumentoCliente();
-    document.querySelector('#inputTelefonoCliente').value = '';
-    document.querySelector('#inputDireccionCliente').value = '';
-}
-
-// ============================================================
-// SECCION CITAS
-// ============================================================
-// Inserta la vista de citas y prepara búsqueda y paginación.
-function renderCitas() {
-    contenedorReactivo.innerHTML = "";
-    const clone = templateContenedorCitas.cloneNode(true);
-    fragmento.appendChild(clone);
-    contenedorReactivo.appendChild(fragmento);
-
-    paginaCitasActual = 1;
-    busquedaCitasActual = '';
-
-    const inputBuscar = document.querySelector('#inputBuscarCita');
-    if (inputBuscar) inputBuscar.value = '';
-
-    sincronizarSelectPorPagina('citas', porPaginaCitas);
-
-    listarCitas();
-    poblarSelectPersonasCita();
-}
-
-// Indica si una cita ya está vinculada a una orden de trabajo.
-function citaTieneOrden(idCita) {
-    return listadoGeneralOrdenes.some(o => Number(o.id_cita) === Number(idCita));
-}
-
-// Filtra, pagina y pinta las citas.
-function listarCitas(filtradas) {
-    let contenedorTablaCitas = document.querySelector('#contenedorTablaCitas');
-    if (!contenedorTablaCitas) return;
-    const templateFilaCita = document.querySelector('#templateFilaCita').content;
-    contenedorTablaCitas.innerHTML = "";
-
-    let base = filtradas;
-
-    if (!base) {
-        base = listadoGeneralCitas;
-
-        if (busquedaCitasActual) {
-            const q = busquedaCitasActual.toLowerCase();
-            base = base.filter(c => {
-                const nombre = `${c.cliente_nombres || ''} ${c.cliente_apellidos || ''}`.toLowerCase();
-                const telefono = (c.cliente_telefono || '').toLowerCase();
-                const placa = (c.placa || '').toLowerCase();
-                return nombre.includes(q) || telefono.includes(q) || placa.includes(q);
+        document.querySelector('#dashboardFecha').textContent =
+            new Date().toLocaleDateString('es-PE', {
+                day: '2-digit', month: '2-digit', year: 'numeric'
             });
-        }
+
+        document.querySelector('#dashboardSucursal').textContent =
+            sucursalActual?.nombre || 'Sin sucursal asignada';
+
+        document.querySelector('#totalAsignadas').textContent = pendientes.length;
+        document.querySelector('#totalEnProceso').textContent = enProceso.length;
+
+        // La lista actual no devuelve fecha de finalización ni duración del trabajo.
+        document.querySelector('#totalFinalizadasHoy').textContent = '—';
+        document.querySelector('#tiempoPromedio').textContent = '—';
+
+        document.querySelector('#totalOrdenesMecanico').textContent = ordenes.length;
+        document.querySelector('#totalCitasPendientes').textContent = citas.length;
+        document.querySelector('#totalCotizacionesPendientes').textContent = cotizaciones.length;
+        document.querySelector('#totalOrdenesAtrasadas').textContent = ordenesAtrasadas.length;
+
+        // =============================
+        // TABLA DE ÓRDENES PENDIENTES
+        // =============================
+
+        renderizarOrdenesPendientes(pendientes);
+
+    } catch (error) {
+        console.error('Error cargando Dashboard:', error);
+    }
+}
+
+/* -------------------------------------------------------------- */
+/* ==========================================
+   ÓRDENES PENDIENTES
+========================================== */
+
+function renderizarOrdenesPendientes(ordenes) {
+    const tbodyOrdenesPendientes = document.querySelector('#contenedorOrdenesPendientes');
+    tbodyOrdenesPendientes.innerHTML = '';
+
+    document.querySelector('#contadorOrdenesPendientes').textContent = ordenes.length;
+
+    if (ordenes.length === 0) {
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+
+        td.colSpan = 6;
+        td.className = 'text-center text-muted py-4';
+        td.textContent = 'No hay órdenes pendientes';
+        tr.appendChild(td);
+        tbodyOrdenesPendientes.appendChild(tr);
+        return;
     }
 
-    setTexto('#contadorCitas', String(base.length));
+    // Mostrar las cinco órdenes pendientes más recientes.
+    ordenes.slice(0, 5).forEach(orden => {
+        const clone = templateFilaOrdenesDashboard.cloneNode(true);
 
-    const totalPaginas = Math.max(1, Math.ceil(base.length / porPaginaCitas));
-    if (paginaCitasActual > totalPaginas) paginaCitasActual = totalPaginas;
-    const inicio = (paginaCitasActual - 1) * porPaginaCitas;
-    const pagina = base.slice(inicio, inicio + porPaginaCitas);
+        clone.querySelector('.codigo-orden').textContent =
+            `OT-${String(orden.id_orden_trabajo).padStart(4, '0')}`;
 
-    pagina.forEach(cita => {
-        const clone = templateFilaCita.cloneNode(true);
+        clone.querySelector('.cliente-orden').textContent = [
+            orden.cliente_nombres,
+            orden.cliente_apellidos
+        ].filter(Boolean).join(' ') || 'Sin nombre';
 
-        const tieneOrden = citaTieneOrden(cita.id_cita);
+        clone.querySelector('.vehiculo-orden').textContent = [
+            orden.placa,
+            [orden.marca, orden.modelo].filter(Boolean).join(' ')
+        ].filter(Boolean).join(' · ') || 'Sin vehículo';
 
-        clone.querySelector('.id-cita').textContent = cita.id_cita;
-        clone.querySelector('.cliente-cita').textContent =
-            `${cita.cliente_nombres || ''} ${cita.cliente_apellidos || ''}`.trim();
-        clone.querySelector('.telefono-cita').textContent = cita.cliente_telefono;
-        clone.querySelector('.vehiculo-cita').textContent =
-            `${cita.placa || ''} · ${cita.marca || ''} ${cita.modelo || ''}`.trim();
-        clone.querySelector('.fecha-cita').textContent =
-            cita.fecha_cita ? formatearFecha(cita.fecha_cita) : '—';
-        clone.querySelector('.hora-cita').textContent = cita.hora_cita;
+        // La consulta actual de órdenes no devuelve el tipo de servicio.
+        clone.querySelector('.servicio-orden').textContent = '—';
+        clone.querySelector('.fecha-orden').textContent =
+            formatearFechaDashboard(orden.fecha_atencion);
 
-        const badge = clone.querySelector('.estado-cita');
-        badge.textContent = textoEstadoBadge(cita.estado);
-        badge.className = 'estado-cita badge ' + claseBadgeEstado(cita.estado);
+        const estado = clone.querySelector('.estado-orden');
+        estado.textContent = orden.estado || 'Sin definir';
+        estado.classList.add(obtenerClaseEstado(orden.estado));
 
-        const btnVer      = clone.querySelector('.btn-ver-cita');
-        const btnTomar    = clone.querySelector('.btn-tomar-cita');
-        const btnCancelar = clone.querySelector('.btn-cancelar-cita');
-        const btnEliminar = clone.querySelector('.btn-eliminar-cita');
-
-        btnVer.dataset.id      = cita.id_cita;
-        btnTomar.dataset.id    = cita.id_cita;
-        btnCancelar.dataset.id = cita.id_cita;
-        btnEliminar.dataset.id = cita.id_cita;
-
-        const estado = cita.estado || '';
-
-        // 1) Ver: siempre visible (único botón que NUNCA se oculta)
-        btnVer.classList.remove('d-none');
-        btnVer.disabled = false;
-
-        // 2) Tomar: solo si PENDIENTE y sin orden asociada
-        if (estado === 'PENDIENTE' && !tieneOrden) {
-            btnTomar.classList.remove('d-none');
-            btnTomar.disabled = false;
-        } else {
-            btnTomar.classList.add('d-none');
-        }
-
-        // 3) Cancelar: solo si PENDIENTE o CONFIRMADA y sin orden asociada
-        if ((estado === 'PENDIENTE' || estado === 'CONFIRMADA') && !tieneOrden) {
-            btnCancelar.classList.remove('d-none');
-            btnCancelar.disabled = false;
-        } else {
-            btnCancelar.classList.add('d-none');
-        }
-
-        // 4) Eliminar: solo si NO ATENDIDA y sin orden asociada
-        if (estado !== 'ATENDIDA' && !tieneOrden) {
-            btnEliminar.classList.remove('d-none');
-            btnEliminar.disabled = false;
-        } else {
-            btnEliminar.classList.add('d-none');
-        }
-
-        contenedorTablaCitas.appendChild(clone);
-    });
-
-    actualizarPaginacionCitas(paginaCitasActual, totalPaginas, base.length, pagina.length);
-}
-
-// Actualiza controles y rango de la paginación de citas.
-function actualizarPaginacionCitas(pagina, totalPaginas, totalRegistros, registrosPagina) {
-    const btnNum = document.querySelector('#btnCitasPaginaNumero');
-    if (btnNum) btnNum.textContent = String(pagina);
-
-    actualizarBotonesPaginacion('Citas', pagina, totalPaginas);
-
-    const inicio = totalRegistros === 0 ? 0 : ((pagina - 1) * porPaginaCitas) + 1;
-    const fin    = totalRegistros === 0 ? 0 : inicio + registrosPagina - 1;
-    actualizarInfoRango('infoRangoCitas', inicio, fin, totalRegistros);
-    actualizarIrPagina('inputIrPaginaCitas', pagina, totalPaginas);
-}
-
-// Carga personas en el selector del formulario de cita.
-function poblarSelectPersonasCita() {
-    const select = document.querySelector('#selectPersonaCita');
-    if (!select) return;
-
-    const opciones = select.querySelectorAll('option:not([disabled])');
-    opciones.forEach(o => o.remove());
-
-    const templateOption = document.querySelector('#templateOptionPersona').content;
-
-    listadoGeneralPersonas.forEach(persona => {
-        const clone = templateOption.cloneNode(true);
-        const option = clone.querySelector('option');
-        option.value = persona.id_persona;
-        option.textContent = `${persona.nombres || ''} ${persona.apellidos || ''}`.trim();
-        select.appendChild(clone);
+        tbodyOrdenesPendientes.appendChild(clone);
     });
 }
 
-// Carga los vehículos pertenecientes a una persona en el selector.
-async function poblarSelectVehiculosCita(idPersona) {
-    const select = document.querySelector('#selectVehiculoCita');
-    if (!select) return;
+/* -------------------------------------------------------------- */
+/* ==========================================
+   FUNCIONES DE FECHA Y ESTADO
+========================================== */
 
-    const opciones = select.querySelectorAll('option:not([disabled])');
-    opciones.forEach(o => o.remove());
+function obtenerFechaISO(fecha) {
+    if (!fecha) return '';
 
-    if (!idPersona) return;
+    const valor = String(fecha);
+    const coincidencia = valor.match(/^(\d{4})-(\d{2})-(\d{2})/);
 
-    await cargarVehiculosPorPersona(idPersona);
+    if (coincidencia) {
+        return `${coincidencia[1]}-${coincidencia[2]}-${coincidencia[3]}`;
+    }
 
-    const templateOption = document.querySelector('#templateOptionVehiculo').content;
+    const fechaConvertida = new Date(fecha);
+    if (Number.isNaN(fechaConvertida.getTime())) return '';
 
-    vehiculosClienteActual.forEach(vehiculo => {
-        const clone = templateOption.cloneNode(true);
-        const option = clone.querySelector('option');
-        option.value = vehiculo.id_vehiculo;
-        option.textContent = `${vehiculo.placa} · ${vehiculo.marca || ''} ${vehiculo.modelo || ''}`.trim();
-        select.appendChild(clone);
-    });
+    const anio = fechaConvertida.getFullYear();
+    const mes = String(fechaConvertida.getMonth() + 1).padStart(2, '0');
+    const dia = String(fechaConvertida.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
 }
 
-// Maneja el evento change del control #selectPersonaCita.
-document.addEventListener('change', async function (event) {
-    const select = event.target.closest('#selectPersonaCita');
-    if (!select) return;
+function obtenerFechaActualISO() {
+    const hoy = new Date();
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+    return `${anio}-${mes}-${dia}`;
+}
 
-    await poblarSelectVehiculosCita(select.value);
+function formatearFechaDashboard(fecha) {
+    const fechaISO = obtenerFechaISO(fecha);
+    if (!fechaISO) return '—';
+
+    const [anio, mes, dia] = fechaISO.split('-');
+    return `${dia}/${mes}/${anio}`;
+}
+
+function obtenerClaseEstado(estado) {
+    const clasesPorEstado = {
+        'PENDIENTE': 'badge-estado-pendiente',
+        'EN PROCESO': 'badge-estado-proceso',
+        'FINALIZADA': 'badge-estado-finalizada',
+        'CANCELADA': 'badge-estado-cancelada',
+        'APROBADA': 'badge-estado-aprobada',
+        'CONFIRMADA': 'badge-estado-confirmada',
+        'ATENDIDA': 'badge-estado-atendida',
+        'RECHAZADA': 'badge-estado-rechazada'
+    };
+
+    return clasesPorEstado[String(estado || '').toUpperCase()] || 'badge-estado-sin-definir';
+}
+
+// Cargar citas de la sucursal asignada al mecánico.
+async function cargarCitas() {
+    if (!sucursalActual?.id_sucursal) {
+        listadoGeneralCitas = [];
+        return;
+    }
+
+    try {
+        const response = await axios.get('/api/listarCitas', {
+            params: { idSucursal: sucursalActual.id_sucursal }
+        });
+
+        if (!response.data.ok) {
+            console.error(response.data.mensaje || 'No se pudieron cargar las citas');
+            listadoGeneralCitas = [];
+            return;
+        }
+
+        listadoGeneralCitas = response.data.citas || [];
+    } catch (error) {
+        listadoGeneralCitas = [];
+        console.error('Error cargando citas:', error);
+    }
+}
+
+// Cargar cotizaciones de la sucursal asignada al mecánico.
+async function cargarCotizaciones() {
+    if (!sucursalActual?.id_sucursal) {
+        listadoGeneralCotizaciones = [];
+        return;
+    }
+
+    try {
+        const response = await axios.get('/api/listarCotizaciones', {
+            params: { idSucursal: sucursalActual.id_sucursal }
+        });
+
+        if (!response.data.ok) {
+            console.error(response.data.mensaje || 'No se pudieron cargar las cotizaciones');
+            listadoGeneralCotizaciones = [];
+            return;
+        }
+
+        listadoGeneralCotizaciones = response.data.cotizaciones || [];
+    } catch (error) {
+        listadoGeneralCotizaciones = [];
+        console.error('Error cargando cotizaciones:', error);
+    }
+}
+
+// Recargar personas para mantener actualizado el listado de clientes.
+async function cargarClientes() {
+    await cargarPersonas();
+}
+
+// MÓDULO DE ÓRDENES
+/* ==========================================
+   LISTAR ÓRDENES DEL MECÁNICO
+========================================== */
+// Este módulo cubre el ciclo de una OT: listado, detalle, consumo, evidencias e historial de cierre.
+// Las acciones disponibles cambian según el estado de la orden.
+
+// Límites permitidos para las evidencias adjuntas a una OT.
+const MAX_EVIDENCIAS = 20;
+const MAX_MB_EVIDENCIA = 5;
+
+btnMenuOrdenes.addEventListener('click', async function (event) {
+    event.preventDefault();
+    contenedorReactivo.innerHTML = '';
+    const clone = templateContenedorOrdenes.cloneNode(true);
+    fragmento.appendChild(clone);
+    contenedorReactivo.appendChild(fragmento);
+
+    paginaOrdenesListado = 1;
+    sincronizarSelectorPorPagina('ordenes', porPaginaOrdenesListado);
+    filtroOrdenActual = 'todas';
+    busquedaOrdenListadoActual = '';
+
+    enlazarFiltrosOrdenesListado();
+    await cargarOrdenes();
+    listarOrdenesListado();
+    cerrarMenuEnMovil();
 });
 
-// Maneja el evento click del control #btnNuevaCita.
+// Conectar filtros, búsqueda, paginación y cantidad de filas.
+function enlazarFiltrosOrdenesListado() {
+    const botonesFiltro = document.querySelectorAll('#ordenes .filtro-orden-listado');
+    const inputBuscar = document.querySelector('#inputBuscarOrdenListado');
+    const selectorPorPagina = document.querySelector('#porPaginaOrdenesListado');
+    const botonAnterior = document.querySelector('#btnOrdenesListadoAnterior');
+    const botonSiguiente = document.querySelector('#btnOrdenesListadoSiguiente');
+
+    botonesFiltro.forEach(boton => {
+        boton.addEventListener('click', function () {
+            botonesFiltro.forEach(item => item.classList.remove('active'));
+            this.classList.add('active');
+            filtroOrdenActual = this.dataset.filtro || 'todas';
+            paginaOrdenesListado = 1;
+            listarOrdenesListado();
+        });
+    });
+
+    inputBuscar.addEventListener('input', function () {
+        busquedaOrdenListadoActual = this.value.trim().toLowerCase();
+        paginaOrdenesListado = 1;
+        listarOrdenesListado();
+    });
+
+    selectorPorPagina.addEventListener('change', function () {
+        porPaginaOrdenesListado = parseInt(this.value, 10) || 10;
+        guardarPreferenciaPaginacion('ordenes', porPaginaOrdenesListado);
+        paginaOrdenesListado = 1;
+        listarOrdenesListado();
+    });
+
+    enlazarBotonesPaginacion(
+        botonAnterior,
+        botonSiguiente,
+        () => paginaOrdenesListado,
+        pagina => { paginaOrdenesListado = pagina; },
+        listarOrdenesListado
+    );
+}
+
+// Aplicar estado y búsqueda por placa sobre la lista compartida.
+function obtenerOrdenesFiltradas() {
+    return listadoGeneralOrdenes.filter(orden => {
+        const estado = String(orden.estado || '').toUpperCase();
+        const placa = String(orden.placa || '').toLowerCase();
+
+        const coincideEstado = filtroOrdenActual === 'todas' ||
+            (filtroOrdenActual === 'pendiente' && estado === 'PENDIENTE') ||
+            (filtroOrdenActual === 'proceso' && estado === 'EN PROCESO') ||
+            (filtroOrdenActual === 'finalizada' && estado === 'FINALIZADA');
+
+        const coincideBusqueda = !busquedaOrdenListadoActual ||
+            placa.includes(busquedaOrdenListadoActual);
+
+        return coincideEstado && coincideBusqueda;
+    });
+}
+
+// Construir una fila de OT y exponer sus acciones según el estado de la orden.
+function crearFilaOrdenListado(orden) {
+    const fila = templateFilaOrdenListado.cloneNode(true);
+
+    fila.querySelector('.codigo-orden').textContent =
+        `OT-${String(orden.id_orden_trabajo).padStart(4, '0')}`;
+    fila.querySelector('.fecha-orden').textContent = formatearFechaDashboard(orden.fecha_atencion);
+    fila.querySelector('.cliente-orden').textContent = [
+        orden.cliente_nombres,
+        orden.cliente_apellidos
+    ].filter(Boolean).join(' ') || 'Sin nombre';
+    fila.querySelector('.vehiculo-orden').textContent = [
+        orden.placa,
+        [orden.marca, orden.modelo].filter(Boolean).join(' ')
+    ].filter(Boolean).join(' · ') || 'Sin vehículo';
+    fila.querySelector('.descripcion-orden').textContent = orden.observacion || '—';
+
+    const badgeEstado = fila.querySelector('.estado-orden');
+    badgeEstado.textContent = orden.estado || 'Sin definir';
+    badgeEstado.className = 'estado-orden badge badge-estado ' + obtenerClaseEstado(orden.estado);
+
+    const botonAbrir = fila.querySelector('.btn-abrir-orden-listado');
+    const botonHistorial = fila.querySelector('.btn-ver-historial');
+    const botonComprobante = fila.querySelector('.btn-vista-comprobante-historial');
+    const estadoOrden = String(orden.estado || '').toUpperCase();
+
+    if (['PENDIENTE', 'EN PROCESO'].includes(estadoOrden)) {
+        botonAbrir.dataset.id = orden.id_orden_trabajo;
+        botonAbrir.title = estadoOrden === 'PENDIENTE' ? 'Iniciar orden' : 'Continuar orden';
+        botonAbrir.setAttribute('aria-label', botonAbrir.title);
+    } else {
+        botonAbrir.classList.add('d-none');
+    }
+
+    if (estadoOrden === 'FINALIZADA') {
+        botonHistorial.dataset.id = orden.id_orden_trabajo;
+        botonHistorial.classList.remove('d-none');
+        botonComprobante.dataset.id = orden.id_orden_trabajo;
+        botonComprobante.classList.remove('d-none');
+    } else {
+        botonHistorial.classList.add('d-none');
+        botonComprobante.classList.add('d-none');
+    }
+
+    return fila;
+}
+
+// Pintar la página actual de órdenes en la tabla.
+function listarOrdenesListado() {
+    const tbodyOrdenesListado = document.querySelector('#tablaOrdenesListado');
+    const mensajeVacio = document.querySelector('#vacioOrdenesListado');
+    const contador = document.querySelector('#contadorOrdenesListado');
+    const botonAnterior = document.querySelector('#btnOrdenesListadoAnterior');
+    const botonSiguiente = document.querySelector('#btnOrdenesListadoSiguiente');
+    const ordenes = obtenerOrdenesFiltradas();
+    const paginacion = renderizarListadoPaginado(
+        ordenes,
+        paginaOrdenesListado,
+        porPaginaOrdenesListado,
+        tbodyOrdenesListado,
+        crearFilaOrdenListado
+    );
+
+    paginaOrdenesListado = paginacion.pagina;
+    contador.textContent = paginacion.totalRegistros;
+    mensajeVacio.classList.toggle('d-none', paginacion.totalRegistros > 0);
+    actualizarPaginacionListado(paginacion, {
+        info: document.querySelector('#infoPaginacionOrdenesListado'),
+        pagina: document.querySelector('#paginaOrdenesListado'),
+        salto: document.querySelector('.input-ir-pagina-listado[data-vista="ordenes"]'),
+        anterior: botonAnterior,
+        siguiente: botonSiguiente
+    });
+}
+
+/* ==========================================
+   ABRIR Y CONSULTAR UNA OT ACTIVA
+========================================== */
+// Al abrir una OT se recupera su detalle, se restaura el consumo local disponible y se carga su informe.
+
+// Abrir el detalle de una OT pendiente o en proceso.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-abrir-orden-listado');
+    if (!boton) return;
+
+    const idOrden = boton.dataset.id;
+    if (!idOrden) return;
+
+    await cargarDetalleOrden(idOrden);
+});
+
+// Consultar el detalle completo y mostrarlo en el modal existente.
+async function cargarDetalleOrden(idOrden) {
+    try {
+        const response = await axios.get(`/api/buscarOrdenConDetalle/${idOrden}`);
+
+        if (!response.data.ok || !response.data.orden) {
+            const mensaje = response.data.mensaje || 'No se pudo cargar la orden';
+            console.error(mensaje);
+            mostrarToast('error', 'No se pudo cargar la orden', mensaje);
+            return;
+        }
+
+        ordenActual = response.data.orden;
+        const consumoServidor = (ordenActual.detalles || []).map(detalle => ({
+            id_producto: detalle.id_producto,
+            id_servicio: detalle.id_servicio,
+            tipo: detalle.tipo,
+            descripcion: detalle.descripcion,
+            cantidad: Number(detalle.cantidad),
+            precio_unitario: Number(detalle.precio_unitario),
+            subtotal: Number(detalle.subtotal)
+        }));
+
+        consumoServidorSerializado = JSON.stringify(construirPayloadDesdeItems(consumoServidor));
+        const consumoGuardadoLocal = leerConsumoLocal(ordenActual.id_orden_trabajo);
+        itemsOT = ordenActual.estado === 'EN PROCESO' && consumoGuardadoLocal
+            ? consumoGuardadoLocal
+            : consumoServidor;
+
+        consumoPendienteDeSincronizar = false;
+        if (ordenActual.estado === 'EN PROCESO' &&
+            JSON.stringify(construirPayloadConsumo()) !== consumoServidorSerializado) {
+            consumoPendienteDeSincronizar = true;
+        } else if (ordenActual.estado === 'EN PROCESO') {
+            eliminarConsumoLocal(ordenActual.id_orden_trabajo);
+        }
+
+        if (ordenActual.estado !== 'EN PROCESO') {
+            eliminarConsumoLocal(ordenActual.id_orden_trabajo);
+        }
+
+        busquedaServicioOT = '';
+        busquedaProductoOT = '';
+        mostrarMensajeConsumo('');
+
+        if (ordenActual.estado === 'EN PROCESO') {
+            await cargarCatalogosOrden(ordenActual.id_sucursal);
+        }
+
+        pintarDetalleOrden(ordenActual);
+        aplicarEstadoAccionesOrden(ordenActual);
+        await cargarInformePorOrden(ordenActual.id_orden_trabajo);
+        pintarEvidenciasOT();
+
+        const modal = document.querySelector('#modalGestionOrdenes');
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    } catch (error) {
+        console.error('Error cargando el detalle de la orden:', error);
+        mostrarToast('error', 'No se pudo cargar la orden', error.response?.data?.mensaje || 'Ocurrió un error al cargar el detalle.');
+    }
+}
+
+// Pintar los datos de cabecera de la OT seleccionada.
+function pintarDetalleOrden(orden) {
+    document.querySelector('#consumoOrdenCodigo').textContent =
+        `OT-${String(orden.id_orden_trabajo).padStart(4, '0')}`;
+    document.querySelector('#consumoOrdenFecha').textContent =
+        formatearFechaDashboard(orden.fecha_atencion);
+    document.querySelector('#consumoOrdenCliente').textContent = [
+        orden.cliente_nombres,
+        orden.cliente_apellidos
+    ].filter(Boolean).join(' ') || '—';
+    document.querySelector('#consumoOrdenDocumento').textContent = orden.documento || '—';
+    document.querySelector('#consumoOrdenVehiculo').textContent = [
+        orden.placa,
+        [orden.marca, orden.modelo].filter(Boolean).join(' ')
+    ].filter(Boolean).join(' · ') || '—';
+    document.querySelector('#consumoOrdenKilometraje').textContent =
+        orden.kilometraje == null ? 'Sin registrar' : `${Number(orden.kilometraje).toLocaleString('es-PE')} km`;
+    document.querySelector('#inputKilometrajeOrden').value = orden.kilometraje ?? '';
+    document.querySelector('#estadoKilometrajeOrden').textContent = '';
+    document.querySelector('#consumoOrdenMecanico').textContent = (orden.mecanicos || [])
+        .map(mecanico => `${mecanico.nombres || ''} ${mecanico.apellidos || ''}`.trim())
+        .filter(Boolean).join(', ') || '—';
+    document.querySelector('#consumoOrdenServicio').textContent = orden.observacion || '—';
+    document.querySelector('#consumoOrdenDescripcion').value = orden.observacion || '';
+
+    const badge = document.querySelector('#consumoOrdenEstado');
+    badge.textContent = orden.estado || 'Sin definir';
+    badge.className = 'badge badge-estado ' + obtenerClaseEstado(orden.estado) + ' badge-estado-compacto';
+
+    document.querySelector('#contenedorInfoOrden').classList.remove('d-none');
+    document.querySelector('#contenedorVacioOrden').classList.add('d-none');
+    document.querySelector('#contenedorObservacionOrdenActual').classList.remove('d-none');
+    document.querySelector('#contenedorAccionesOrden').classList.remove('d-none');
+
+    const inputServicio = document.querySelector('#inputBuscarServicioOT');
+    const inputProducto = document.querySelector('#inputBuscarProductoOT');
+    if (inputServicio) inputServicio.value = '';
+    if (inputProducto) inputProducto.value = '';
+
+    document.querySelector('#contenedorConsumoActivo').classList.remove('d-none');
+    document.querySelector('#contenedorVacioConsumo').classList.add('d-none');
+    poblarListasOT();
+    listarItemsOT();
+    recalcularTotalesOT();
+}
+
+// Las evidencias ya enviadas se consultan al backend; las nuevas permanecen pendientes hasta guardarlas.
+// Cargar el informe y las evidencias asociadas a la orden activa.
+async function cargarInformePorOrden(idOrden) {
+    evidenciasGuardadas = [];
+    evidenciasPendientes.forEach(evidencia => URL.revokeObjectURL(evidencia.urlPreview));
+    evidenciasPendientes = [];
+    idInformeOrdenActual = null;
+
+    try {
+        const response = await axios.get(`/api/buscarInform ePorOrden/${idOrden}`);
+        const informe = response.data.ok ? response.data.informe : null;
+        if (!informe) return;
+
+        idInformeOrdenActual = informe.id_informe;
+        evidenciasGuardadas = informe.evidencias || [];
+    } catch (error) {
+        if (error.response?.status !== 404) {
+            console.error('Error cargando las evidencias de la orden:', error);
+        }
+    }
+}
+
+// Mostrar evidencias guardadas y archivos que todavía no se han enviado.
+function pintarEvidenciasOT() {
+    const album = document.querySelector('#albumEvidencias');
+    const contenedorVacio = document.querySelector('#contenedorVacioEvidencias');
+    const footer = document.querySelector('#contenedorFooterEvidencias');
+    const input = document.querySelector('#inputEvidencias');
+    if (!album || !contenedorVacio || !footer) return;
+
+    album.innerHTML = '';
+    const total = evidenciasGuardadas.length + evidenciasPendientes.length;
+    album.classList.toggle('d-none', total === 0);
+    contenedorVacio.classList.toggle('d-none', total > 0);
+    footer.classList.toggle('d-none', evidenciasPendientes.length === 0);
+    document.querySelector('#contadorEvidencias').textContent = String(total);
+
+    const templateGuardada = document.querySelector('#templateEvidenciaGuardada').content;
+    evidenciasGuardadas.forEach(evidencia => {
+        const clone = templateGuardada.cloneNode(true);
+        clone.querySelector('.evidencia-card-img').src = evidencia.url_archivo || '';
+        clone.querySelector('.evidencia-card-desc').textContent = evidencia.descripcion || '';
+        clone.querySelector('.evidencia-card-fecha').textContent = evidencia.fecha_registro
+            ? formatearFechaDashboard(evidencia.fecha_registro)
+            : '';
+        const boton = clone.querySelector('.evidencia-card-quitar');
+        boton.dataset.id = evidencia.id_evidencia;
+        boton.classList.add('btn-eliminar-evidencia');
+        boton.disabled = ordenActual?.estado !== 'EN PROCESO';
+        album.appendChild(clone);
+    });
+
+    const templatePendiente = document.querySelector('#templateEvidenciaPendiente').content;
+    evidenciasPendientes.forEach((evidencia, index) => {
+        const clone = templatePendiente.cloneNode(true);
+        clone.querySelector('.evidencia-card-img').src = evidencia.urlPreview;
+        const boton = clone.querySelector('.evidencia-card-quitar');
+        boton.dataset.index = index;
+        boton.classList.add('btn-quitar-evidencia-pendiente');
+        album.appendChild(clone);
+    });
+
+    if (input && ordenActual?.estado !== 'EN PROCESO') input.value = '';
+}
+
+// Abrir el selector de imágenes solo mientras la OT está en proceso.
 document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnNuevaCita');
-    if (!boton) return;
-
-    limpiarModalNuevaCita();
-    poblarSelectPersonasCita();
-    abrirModal('#modalNuevaCita');
+    const boton = event.target.closest('#btnSubirEvidencias');
+    if (!boton || !ordenActual) return;
+    if (ordenActual.estado !== 'EN PROCESO') {
+        mostrarToast('advertencia', 'No permitido', 'Solo puede subir evidencias cuando la orden está EN PROCESO.');
+        return;
+    }
+    document.querySelector('#inputEvidencias')?.click();
 });
 
-// Abre una cita nueva con cliente y vehículo de la cotización seleccionada.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnAgendarCitaCotizacion');
-    if (!boton || !cotizacionActual) return;
-
-    const cot = cotizacionActual;
-    const citaActiva = listadoGeneralCitas.find(cita =>
-        Number(cita.id_vehiculo) === Number(cot.id_vehiculo) &&
-        Number(cita.id_sucursal) === Number(sucursalActual.id_sucursal) &&
-        ['PENDIENTE', 'CONFIRMADA'].includes(String(cita.estado || '').toUpperCase()) &&
-        Number(cita.tiene_ot) !== 1 && !citaTieneOrden(cita.id_cita)
-    );
-    if (citaActiva) {
-        mostrarToast('advertencia', 'Cita activa existente', 'El vehículo ya tiene la cita #' + citaActiva.id_cita + ' activa.');
+// Validar imágenes y límite de veinte evidencias por OT.
+document.addEventListener('change', function (event) {
+    const input = event.target.closest('#inputEvidencias');
+    if (!input || !ordenActual) return;
+    if (ordenActual.estado !== 'EN PROCESO') {
+        input.value = '';
+        mostrarToast('advertencia', 'No permitido', 'Solo puede subir evidencias cuando la orden está EN PROCESO.');
         return;
     }
 
-    limpiarModalNuevaCita();
-    poblarSelectPersonasCita();
-    document.querySelector('#selectPersonaCita').value = cot.id_persona;
-    await poblarSelectVehiculosCita(cot.id_persona);
-    document.querySelector('#selectVehiculoCita').value = cot.id_vehiculo;
-    document.querySelector('#inputMotivoCita').value = 'Seguimiento de cotización COT-' + String(cot.id_cotizacion).padStart(4, '0');
-
-    const contexto = document.querySelector('#contextoCitaCotizacion');
-    if (contexto) {
-        contexto.textContent = 'Cliente y vehículo cargados desde la cotización. La cita se guardará como registro independiente.';
-        contexto.classList.remove('d-none');
-    }
-    abrirModal('#modalNuevaCita');
-});
-
-// Valida que la cita no se programe en el pasado.
-function validarFechaHoraCita(fecha, hora) {
-    if (!fecha || !hora) {
-        mostrarToast('advertencia', 'Falta fecha u hora', 'Seleccione la fecha y la hora de la cita.');
-        return false;
-    }
-    const [anio, mes, dia] = fecha.split('-').map(Number);
-    const [horas, minutos] = hora.split(':').map(Number);
-    const seleccionada = new Date(anio, mes - 1, dia, horas, minutos, 0, 0);
-    if (Number.isNaN(seleccionada.getTime())) {
-        mostrarToast('advertencia', 'Fecha u hora inválida', 'Revise la fecha y la hora seleccionadas.');
-        return false;
-    }
-    if (seleccionada < new Date()) {
-        mostrarToast('advertencia', 'Fecha u hora pasada', 'La cita debe programarse para ahora o una fecha futura.');
-        return false;
-    }
-    return true;
-}
-
-// Maneja el evento click del control #btnRegistrarCita.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnRegistrarCita');
-    if (!boton) return;
-
-    if (_enviandoCita) return;
-    _enviandoCita = true;
-
-    try {
-        const idPersona = document.querySelector('#selectPersonaCita').value;
-        const idVehiculo = document.querySelector('#selectVehiculoCita').value;
-        const fechaCita  = document.querySelector('#inputFechaCita').value;
-        const horaCita   = document.querySelector('#inputHoraCita').value;
-        const motivo     = document.querySelector('#inputMotivoCita').value.trim();
-
-        if (!idPersona || !idVehiculo) {
-            mostrarToast('advertencia', 'Faltan datos', 'Seleccione un cliente y un vehículo para la cita.');
+    const disponibles = MAX_EVIDENCIAS - evidenciasGuardadas.length - evidenciasPendientes.length;
+    const archivos = [...input.files];
+    const titulo = document.querySelector('#inputTituloEvidencia').value.trim();
+    const descripcion = document.querySelector('#textareaDescripcionEvidencia').value.trim();
+    let agregadas = 0;
+    archivos.forEach(archivo => {
+        if (!archivo.type.startsWith('image/')) {
+            mostrarToast('advertencia', 'Archivo no válido', `${archivo.name} no es una imagen.`);
             return;
         }
-        if (!validarFechaHoraCita(fechaCita, horaCita)) return;
-
-        await cargarCitas();
-        const citaActiva = listadoGeneralCitas.find(cita =>
-            Number(cita.id_vehiculo) === Number(idVehiculo) && Number(cita.id_sucursal) === Number(sucursalActual.id_sucursal) &&
-            ['PENDIENTE', 'CONFIRMADA'].includes(String(cita.estado || '').toUpperCase()) &&
-            Number(cita.tiene_ot) !== 1 && !citaTieneOrden(cita.id_cita)
-        );
-        if (citaActiva) {
-            mostrarToast('advertencia', 'Cita activa existente', 'El vehículo ya tiene la cita #' + citaActiva.id_cita + ' activa.');
+        if (archivo.size <= 0) {
+            mostrarToast('advertencia', 'Archivo vacío', `${archivo.name} no contiene datos.`);
+            return;
+        }
+        if (archivo.size > MAX_MB_EVIDENCIA * 1024 * 1024) {
+            mostrarToast('advertencia', 'Archivo muy grande', `${archivo.name} supera ${MAX_MB_EVIDENCIA} MB.`);
+            return;
+        }
+        if (agregadas >= disponibles) {
+            mostrarToast('advertencia', 'Límite de evidencias', `Máximo ${MAX_EVIDENCIAS} evidencias por orden de trabajo.`);
             return;
         }
 
-        const res = await axios.post('/api/registrarCita', {
-            id_persona: idPersona,
-            id_sucursal: sucursalActual.id_sucursal,
-            id_vehiculo: idVehiculo,
-            fecha_cita: fechaCita,
-            hora_cita: horaCita,
-            motivo
-        });
-
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
-            return;
-        }
-
-        await cargarCitas();
-        listarCitas();
-
-        limpiarModalNuevaCita();
-        cerrarModal('#modalNuevaCita');
-
-        mostrarToast('exito', 'Registro Exitoso', 'Cita registrada correctamente');
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    } finally {
-        _enviandoCita = false;
-    }
-});
-
-// Prepara una cotización con los datos de la cita seleccionada.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnCrearCotizacionDesdeCita');
-    if (!boton || !citaActual) return;
-
-    const cita = citaActual;
-    const cotActiva = listadoGeneralCotizaciones.find(cot =>
-        Number(cot.id_vehiculo) === Number(cita.id_vehiculo) &&
-        Number(cot.id_sucursal) === Number(cita.id_sucursal || sucursalActual.id_sucursal) &&
-        ['PENDIENTE', 'APROBADA'].includes(String(cot.estado || '').toUpperCase()) &&
-        Number(cot.tiene_ot) !== 1
-    );
-    if (cotActiva) {
-        const codigo = 'COT-' + String(cotActiva.id_cotizacion).padStart(4, '0');
-        mostrarToast('advertencia', 'Cotización activa existente', 'El vehículo ya tiene la cotización ' + codigo + ' activa.');
-        return;
-    }
-
-    try {
-        const respuesta = await axios.get('/api/buscarVehiculoPorId/' + cita.id_vehiculo);
-        const vehiculo = respuesta.data && respuesta.data.vehiculo;
-        if (!respuesta.data.ok || !vehiculo) throw new Error('No se pudo cargar el vehículo de la cita.');
-
-        cerrarModal('#modalVerCita');
-        renderCotizaciones();
-        clienteActual = { id_persona: cita.id_persona, nombres: cita.cliente_nombres, apellidos: cita.cliente_apellidos, correo: cita.cliente_correo, telefono: cita.cliente_telefono };
-        vehiculoActualCotizacion = vehiculo;
-        mostrarInfoClienteCotizacion(clienteActual, vehiculo);
-        document.querySelector('#inputPlacaCotizacion').value = vehiculo.placa || cita.placa || '';
-        document.querySelector('#textareaObservacionesCotizacion').value = cita.motivo || '';
-        alternarModoSoloLecturaCotizacion(false);
-        abrirModal('#modalGestionCotizaciones');
-        mostrarToast('exito', 'Cotización preparada', 'Cliente y vehículo cargados. Añada los productos o servicios antes de generarla.');
-    } catch (error) {
-        console.error(error);
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
-        mostrarToast('error', 'No se pudo preparar la cotización', mensaje || error.message);
-    }
-});
-
-// Maneja el evento click del control .btn-ver-cita.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-ver-cita');
-    if (!boton) return;
-
-    const idCita = boton.dataset.id;
-
-    try {
-        const res = await axios.get('/api/buscarCitaPorId/' + idCita);
-        if (!res.data.ok || !res.data.cita) {
-            mostrarToast('error', 'Error', 'No se pudo obtener la cita');
-            return;
-        }
-
-        const cita = res.data.cita;
-        citaActual = cita;
-
-        document.querySelector('#verCitaId').value = cita.id_cita;
-        document.querySelector('#verCitaCodigo').textContent = cita.id_cita;
-        document.querySelector('#verCitaFecha').textContent =
-            cita.fecha_cita ? formatearFecha(cita.fecha_cita) : '—';
-        document.querySelector('#verCitaHora').textContent = cita.hora_cita;
-
-        const badge = document.querySelector('#verCitaEstado');
-        badge.textContent = textoEstadoBadge(cita.estado);
-        badge.className = 'badge ' + claseBadgeEstado(cita.estado);
-
-        document.querySelector('#verCitaClienteDocumento').textContent = cita.documento || '—';
-        document.querySelector('#verCitaClienteNombre').textContent =
-            `${cita.cliente_nombres || ''} ${cita.cliente_apellidos || ''}`.trim();
-        document.querySelector('#verCitaClienteTelefono').textContent = cita.cliente_telefono || '—';
-        document.querySelector('#verCitaClienteCorreo').textContent = cita.cliente_correo || '—';
-        document.querySelector('#verCitaClienteDireccion').textContent = cita.cliente_direccion || '—';
-
-        document.querySelector('#verCitaVehiculoPlaca').textContent = cita.placa || '—';
-        document.querySelector('#verCitaVehiculoMarcaModelo').textContent =
-            `${cita.marca || ''} ${cita.modelo || ''}`.trim() || '—';
-        document.querySelector('#verCitaVehiculoAnio').textContent = cita.anio || '—';
-        document.querySelector('#verCitaVehiculoColor').textContent = cita.color || '—';
-        document.querySelector('#verCitaVehiculoVin').textContent = cita.vin || '—';
-        document.querySelector('#verCitaSucursal').textContent = cita.sucursal_nombre || '—';
-
-        document.querySelector('#verCitaMotivo').textContent = cita.motivo || '—';
-
-        abrirModal('#modalVerCita');
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Toma la cita y crea una OT vinculada desde la vista de citas.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-tomar-cita');
-    if (!boton) return;
-    if (boton.disabled) return;
-
-    const idCita = boton.dataset.id;
-    const cita = listadoGeneralCitas.find(c => Number(c.id_cita) === Number(idCita));
-    if (!cita) {
-        mostrarToast('advertencia', 'Cita no disponible', 'Actualice la lista e inténtelo nuevamente.');
-        return;
-    }
-
-    if (cita.estado !== 'PENDIENTE') {
-        mostrarToast('advertencia', 'No permitido', 'Solo puede tomar citas pendientes.');
-        return;
-    }
-
-    if (citaTieneOrden(idCita)) {
-        mostrarToast('advertencia', 'Cita ya utilizada', 'Esta cita ya tiene una orden de trabajo asociada.');
-        return;
-    }
-
-    const confirmar = await confirmarAccionModal({
-        titulo: 'Tomar cita y crear orden',
-        mensaje: 'Se creará una orden de trabajo vinculada a esta cita. ¿Desea continuar?',
-        textoConfirmar: 'Crear orden'
+        evidenciasPendientes.push({ archivo, titulo, descripcion, urlPreview: URL.createObjectURL(archivo) });
+        agregadas += 1;
     });
-    if (!confirmar) return;
-
-    if (ordenActual) {
-        await flushAutoguardadoConsumo();
-        if (_autoguardadoConsumoPendiente) {
-            mostrarToast('advertencia', 'Guardado pendiente',
-                'Espera a que se guarden los cambios de la orden actual.');
-            return;
-        }
-    }
-
-    boton.disabled = true;
-
-    try {
-        const res = await axios.post('/api/registrarOrden', {
-            id_cita: Number(cita.id_cita),
-            id_persona: Number(cita.id_persona),
-            id_sucursal: Number(cita.id_sucursal || sucursalActual.id_sucursal),
-            id_vehiculo: Number(cita.id_vehiculo),
-            observacion: cita.motivo || null,
-            fecha_atencion: fechaISO(new Date()),
-            ids_mecanicos: mecanicoActual ? [mecanicoActual.id_mecanico] : [],
-            items: []
-        });
-
-        if (!res.data || !res.data.ok || !res.data.id_orden_trabajo) {
-            throw new Error(res.data?.mensaje || 'No se pudo crear la orden de trabajo.');
-        }
-
-        await Promise.all([cargarOrdenes(), cargarCitas()]);
-        listarCitas();
-
-        mostrarToast('exito', 'Orden creada',
-            'La cita fue tomada y se creó la OT-' +
-            String(res.data.id_orden_trabajo).padStart(4, '0') + ' vinculada.');
-
-    } catch (error) {
-        console.error('Error al tomar la cita y crear la orden:', error);
-        const mensaje = error.response?.data?.mensaje || error.message ||
-            'No se pudo crear la orden de trabajo.';
-        mostrarToast('error', 'No se pudo crear la orden', mensaje);
-    } finally {
-        boton.disabled = false;
-    }
+    document.querySelector('#inputTituloEvidencia').value = '';
+    document.querySelector('#textareaDescripcionEvidencia').value = '';
+    input.value = '';
+    pintarEvidenciasOT();
 });
 
-// Maneja el evento click del control .btn-cancelar-cita.
+// Retirar una imagen pendiente o eliminar una evidencia ya guardada.
 document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-cancelar-cita');
-    if (!boton) return;
-
-    const idCita = boton.dataset.id;
-
-    if (citaTieneOrden(idCita)) {
-        mostrarToast('advertencia', 'No permitido', 'Esta cita ya tiene una orden de trabajo asociada');
+    const botonPendiente = event.target.closest('.btn-quitar-evidencia-pendiente');
+    if (botonPendiente) {
+        const [evidencia] = evidenciasPendientes.splice(Number(botonPendiente.dataset.index), 1);
+        if (evidencia) URL.revokeObjectURL(evidencia.urlPreview);
+        pintarEvidenciasOT();
         return;
     }
 
+    const boton = event.target.closest('.btn-eliminar-evidencia');
+    if (!boton || !ordenActual) return;
+    if (ordenActual.estado !== 'EN PROCESO') {
+        mostrarToast('advertencia', 'No permitido', 'Solo puede eliminar evidencias cuando la orden está EN PROCESO.');
+        return;
+    }
     const confirmar = await confirmarAccionModal({
-        titulo: 'Cancelar cita',
-        mensaje: '¿Está seguro de cancelar esta cita?',
-        textoConfirmar: 'Cancelar cita',
-        peligro: true
-    });
-    if (!confirmar) return;
-
-    try {
-        const res = await axios.patch('/api/actualizarEstadoCita/' + idCita, { estado: 'CANCELADA' });
-
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
-            return;
-        }
-
-        await cargarCitas();
-        listarCitas();
-
-        mostrarToast('exito', 'Correcto', 'Cita cancelada correctamente');
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Maneja el evento click del control .btn-eliminar-cita.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-eliminar-cita');
-    if (!boton) return;
-
-    const idCita = boton.dataset.id;
-
-    const cita = listadoGeneralCitas.find(c => Number(c.id_cita) === Number(idCita));
-    if (cita && cita.estado === 'ATENDIDA') {
-        mostrarToast('advertencia', 'No permitido', 'No se puede eliminar una cita atendida');
-        return;
-    }
-
-    if (citaTieneOrden(idCita)) {
-        mostrarToast('advertencia', 'No permitido', 'No se puede eliminar una cita con orden de trabajo asociada');
-        return;
-    }
-
-    const confirmar = await confirmarAccionModal({
-        titulo: 'Eliminar cita',
-        mensaje: '¿Está seguro de eliminar esta cita?',
+        titulo: 'Eliminar evidencia',
+        mensaje: '¿Deseas eliminar esta imagen de la orden?',
         textoConfirmar: 'Eliminar',
         peligro: true
     });
     if (!confirmar) return;
 
     try {
-        const res = await axios.delete('/api/eliminarCita/' + idCita);
-
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
-            return;
-        }
-
-        await cargarCitas();
-        listarCitas();
-
-        mostrarToast('exito', 'Correcto', 'Cita eliminada correctamente');
-
+        const response = await axios.delete(`/api/eliminarEvidencia/${boton.dataset.id}`);
+        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo eliminar la evidencia.');
+        await cargarInformePorOrden(ordenActual.id_orden_trabajo);
+        pintarEvidenciasOT();
+        mostrarToast('exito', 'Evidencia eliminada', response.data.mensaje || 'La imagen se eliminó correctamente.');
     } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
+        mostrarToast('error', 'No se pudo eliminar', error.response?.data?.mensaje || error.message || 'Ocurrió un error al eliminar la imagen.');
     }
 });
 
-// Maneja el evento input del control #inputBuscarCita.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarCita');
-    if (!input) return;
-
-    busquedaCitasActual = input.value.trim();
-    paginaCitasActual = 1;
-    listarCitas();
-});
-
-// Maneja el evento keypress del control #inputIrPaginaCitas.
-document.addEventListener('keypress', function (event) {
-    const input = event.target.closest('#inputIrPaginaCitas');
-    if (!input) return;
-    if (event.key !== 'Enter') return;
-
-    event.preventDefault();
-    const pagina = Number(input.value);
-    if (!pagina || isNaN(pagina) || pagina < 1) return;
-
-    const totalPaginas = Math.max(1, Math.ceil(listadoGeneralCitas.length / porPaginaCitas));
-    paginaCitasActual = Math.min(pagina, totalPaginas);
-    listarCitas();
-});
-
-// Restablece el formulario de nueva cita.
-function limpiarModalNuevaCita() {
-    document.querySelector('#selectPersonaCita').value = '';
-    const contexto = document.querySelector('#contextoCitaCotizacion');
-    if (contexto) { contexto.textContent = ''; contexto.classList.add('d-none'); }
-
-    const selectVehiculo = document.querySelector('#selectVehiculoCita');
-    const opciones = selectVehiculo.querySelectorAll('option:not([disabled])');
-    opciones.forEach(o => o.remove());
-
-    document.querySelector('#inputFechaCita').value = '';
-    document.querySelector('#inputHoraCita').value = '';
-    document.querySelector('#inputMotivoCita').value = '';
-}
-
-// ============================================================
-// SECCION COTIZACIONES
-// ============================================================
-// Inserta la vista de cotizaciones y prepara sus filtros.
-function renderCotizaciones() {
-    contenedorReactivo.innerHTML = "";
-    const clone = templateContenedorCotizaciones.cloneNode(true);
-    fragmento.appendChild(clone);
-    contenedorReactivo.appendChild(fragmento);
-
-    itemsCotizacion = [];
-    cotizacionActual = null;
-    clienteActual = null;
-    vehiculoActualCotizacion = null;
-
-    paginaCotizacionesActual = 1;
-    filtroCotizacionActual = 'todas';
-    paginaCotizacionesListado = 1;
-    porPaginaCotizacionesListado = 10;
-    busquedaCotizacionListado = '';
-    const inputBusquedaCotizacion = document.querySelector('#inputBuscarCotizacionListado');
-    if (inputBusquedaCotizacion) inputBusquedaCotizacion.value = '';
-    const selectorTamanoCotizacion = document.querySelector('#porPaginaCotizacionesListado');
-    if (selectorTamanoCotizacion) selectorTamanoCotizacion.value = '10';
-
-    const btnTodasCot = document.querySelector('.filtro-cotizacion-listado[data-filtro="todas"]');
-    if (btnTodasCot) {
-        document.querySelectorAll('.filtro-cotizacion-listado').forEach(b => b.classList.remove('active'));
-        btnTodasCot.classList.add('active');
+// Guardar las imágenes pendientes usando el informe asociado a la OT.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnGuardarEvidencias');
+    if (!boton || !ordenActual || enviandoEvidencias) return;
+    if (ordenActual.estado !== 'EN PROCESO') {
+        mostrarToast('advertencia', 'No permitido', 'Solo puede guardar evidencias cuando la orden está EN PROCESO.');
+        return;
     }
-
-    busquedaServicioCotizacion = '';
-    busquedaProductoCotizacion = '';
-    const inpServCot = document.querySelector('#inputBuscarServicioCotizacion');
-    if (inpServCot) inpServCot.value = '';
-    const inpProdCot = document.querySelector('#inputBuscarProductoCotizacion');
-    if (inpProdCot) inpProdCot.value = '';
-
-    sincronizarSelectPorPagina('cotizaciones', porPaginaCotizaciones);
-
-    poblarListasDisponiblesCotizacion();
-
-    document.querySelector('#inputFechaCotizacion').value = fechaISO(new Date());
-
-    listarCotizacionesSidebar();
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-}
-
-// Filtra, pagina y pinta cotizaciones en el panel lateral.
-function listarCotizacionesSidebar(filtradas) {
-    let contenedor = document.querySelector('#contenedorListaCotizaciones');
-    if (!contenedor) return;
-    const templateFilaCotizacion = document.querySelector('#templateFilaCotizacion').content;
-    contenedor.innerHTML = "";
-
-    let base = filtradas || listadoGeneralCotizaciones;
-
-    if (!filtradas && filtroCotizacionActual && filtroCotizacionActual !== 'todas') {
-        const estadoMap = {
-            aprobada: 'APROBADA',
-            pendiente: 'PENDIENTE',
-            rechazada: 'RECHAZADA'
-        };
-        const estadoBuscado = estadoMap[filtroCotizacionActual];
-        if (estadoBuscado) {
-            base = base.filter(c => c.estado === estadoBuscado);
-        }
-    }
-
-    const totalPaginas = Math.max(1, Math.ceil(base.length / porPaginaCotizaciones));
-    if (paginaCotizacionesActual > totalPaginas) paginaCotizacionesActual = totalPaginas;
-    const inicio = (paginaCotizacionesActual - 1) * porPaginaCotizaciones;
-    const pagina = base.slice(inicio, inicio + porPaginaCotizaciones);
-
-    setTexto('#contadorCotizaciones', String(base.length));
-
-    const vacio = document.querySelector('#contenedorVacioPlaca');
-    if (vacio) {
-        if (base.length === 0) vacio.classList.remove('d-none');
-        else vacio.classList.add('d-none');
-    }
-
-    pagina.forEach(cot => {
-        const clone = templateFilaCotizacion.cloneNode(true);
-
-        clone.querySelector('.codigo-cotizacion').textContent =
-            'COT-' + String(cot.id_cotizacion).padStart(4, '0');
-
-        clone.querySelector('.cliente-cotizacion').textContent =
-            `${cot.cliente_nombres || ''} ${cot.cliente_apellidos || ''}`.trim();
-        clone.querySelector('.vehiculo-cotizacion').textContent =
-            `${cot.placa || ''} · ${cot.marca || ''} ${cot.modelo || ''}`.trim();
-
-        clone.querySelector('.monto-cotizacion').textContent =
-            'S/ ' + Number(cot.monto_cotizacion || 0).toFixed(2);
-        clone.querySelector('.fecha-cotizacion').textContent =
-            cot.fecha_cotizacion ? formatearFecha(cot.fecha_cotizacion) : '—';
-
-        const badge = clone.querySelector('.estado-cotizacion');
-        badge.textContent = textoEstadoBadge(cot.estado);
-        badge.className = 'estado-cotizacion badge ' + claseBadgeEstado(cot.estado);
-
-        const badgeOcupada = clone.querySelector('.ocupada-cotizacion');
-        if (cot.tiene_ot) badgeOcupada.classList.remove('d-none');
-        else badgeOcupada.classList.add('d-none');
-
-        const btnAprobar   = clone.querySelector('.btn-aprobar-cotizacion');
-        const btnRechazar  = clone.querySelector('.btn-rechazar-cotizacion');
-        const btnPendiente = clone.querySelector('.btn-pendiente-cotizacion');
-        const itemCot      = clone.querySelector('.item-cotizacion');
-
-        btnAprobar.dataset.id   = cot.id_cotizacion;
-        btnRechazar.dataset.id  = cot.id_cotizacion;
-        btnPendiente.dataset.id = cot.id_cotizacion;
-        itemCot.dataset.id      = cot.id_cotizacion;
-
-        const soloLectura = Boolean(cot.tiene_ot) || cot.estado === 'APROBADA';
-
-        [btnAprobar, btnRechazar, btnPendiente].forEach(btn => {
-            btn.disabled = soloLectura;
-            btn.classList.toggle('disabled', soloLectura);
-            btn.classList.toggle('d-none', soloLectura);
-            btn.title = soloLectura
-                ? (cot.tiene_ot
-                    ? 'Cotización con orden de trabajo asociada (solo lectura)'
-                    : 'Cotización aprobada (solo lectura)')
-                : '';
-        });
-
-        if (cotizacionActual && Number(cotizacionActual.id_cotizacion) === Number(cot.id_cotizacion)) {
-            itemCot.classList.add('active');
-        }
-
-        contenedor.appendChild(clone);
-    });
-
-    actualizarPaginacionCotizaciones(paginaCotizacionesActual, totalPaginas, base.length, pagina.length);
-    listarCotizacionesListado();
-}
-
-// Pinta la tabla principal de cotizaciones con búsqueda, filtros y paginación.
-function listarCotizacionesListado() {
-    const contenedor = document.querySelector('#tablaCotizacionesListado');
-    if (!contenedor) return;
-
-    let filtradas = [...listadoGeneralCotizaciones];
-    if (filtroCotizacionActual && filtroCotizacionActual !== 'todas') {
-        const estados = { aprobada: 'APROBADA', pendiente: 'PENDIENTE', rechazada: 'RECHAZADA' };
-        filtradas = filtradas.filter(cot => cot.estado === estados[filtroCotizacionActual]);
-    }
-
-    const busqueda = busquedaCotizacionListado.toLowerCase();
-    if (busqueda) {
-        filtradas = filtradas.filter(cot => {
-            const codigo = 'COT-' + String(cot.id_cotizacion).padStart(4, '0');
-            const cliente = `${cot.cliente_nombres || ''} ${cot.cliente_apellidos || ''}`;
-            const vehiculo = `${cot.placa || ''} ${cot.marca || ''} ${cot.modelo || ''}`;
-            return `${codigo} ${cliente} ${vehiculo}`.toLowerCase().includes(busqueda);
-        });
-    }
-
-    const total = filtradas.length;
-    const paginas = Math.max(1, Math.ceil(total / porPaginaCotizacionesListado));
-    paginaCotizacionesListado = Math.min(paginaCotizacionesListado, paginas);
-    const inicio = (paginaCotizacionesListado - 1) * porPaginaCotizacionesListado;
-    const pagina = filtradas.slice(inicio, inicio + porPaginaCotizacionesListado);
-    const plantilla = document.querySelector('#templateFilaCotizacionListado').content;
-    contenedor.innerHTML = '';
-
-    pagina.forEach(cot => {
-        const clone = plantilla.cloneNode(true);
-        const codigo = 'COT-' + String(cot.id_cotizacion).padStart(4, '0');
-        const nombreCliente = `${cot.cliente_nombres || ''} ${cot.cliente_apellidos || ''}`.trim() || '—';
-        const vehiculo = `${cot.placa || '—'} · ${cot.marca || ''} ${cot.modelo || ''}`.trim();
-        clone.querySelector('.codigo-cotizacion').textContent = codigo;
-        clone.querySelector('.fecha-cotizacion').textContent = cot.fecha_cotizacion ? formatearFecha(cot.fecha_cotizacion) : '—';
-        clone.querySelector('.cliente-cotizacion').textContent = nombreCliente;
-        clone.querySelector('.vehiculo-cotizacion').textContent = vehiculo;
-        clone.querySelector('.monto-cotizacion').textContent = 'S/ ' + Number(cot.monto_cotizacion || 0).toFixed(2);
-
-        const badge = clone.querySelector('.estado-cotizacion');
-        badge.textContent = textoEstadoBadge(cot.estado);
-        badge.className = 'estado-cotizacion badge ' + claseBadgeEstado(cot.estado);
-
-        const vista = clone.querySelector('.item-cotizacion');
-        vista.dataset.id = cot.id_cotizacion;
-        [
-            clone.querySelector('.btn-aprobar-cotizacion'),
-            clone.querySelector('.btn-rechazar-cotizacion'),
-            clone.querySelector('.btn-pendiente-cotizacion')
-        ].forEach(boton => { boton.dataset.id = cot.id_cotizacion; });
-
-        const soloLectura = Boolean(cot.tiene_ot) || cot.estado === 'APROBADA';
-        clone.querySelectorAll('.btn-aprobar-cotizacion, .btn-rechazar-cotizacion, .btn-pendiente-cotizacion').forEach(boton => {
-            boton.disabled = soloLectura;
-            boton.classList.toggle('d-none', soloLectura);
-            boton.title = soloLectura
-                ? (cot.tiene_ot ? 'Cotización asociada a una orden de trabajo' : 'Cotización aprobada')
-                : boton.title;
-        });
-
-        contenedor.appendChild(clone);
-    });
-
-    setTexto('#contadorCotizacionesListado', total);
-    const vacio = document.querySelector('#vacioCotizacionesListado');
-    if (vacio) vacio.classList.toggle('d-none', total > 0);
-    setTexto('#infoPaginacionCotizacionesListado', `${total ? inicio + 1 : 0}–${Math.min(inicio + pagina.length, total)} de ${total}`);
-    setTexto('#paginaCotizacionesListado', `${paginaCotizacionesListado} / ${paginas}`);
-    const anterior = document.querySelector('#btnCotizacionesListadoAnterior');
-    const siguiente = document.querySelector('#btnCotizacionesListadoSiguiente');
-    if (anterior) anterior.disabled = paginaCotizacionesListado <= 1;
-    if (siguiente) siguiente.disabled = paginaCotizacionesListado >= paginas;
-}
-
-// Actualiza controles y rango de la paginación de cotizaciones.
-function actualizarPaginacionCotizaciones(pagina, totalPaginas, totalRegistros, registrosPagina) {
-    const btnNum = document.querySelector('#btnCotizacionesPaginaNumero');
-    if (btnNum) btnNum.textContent = String(pagina);
-
-    actualizarBotonesPaginacion('Cotizaciones', pagina, totalPaginas);
-
-    const inicio = totalRegistros === 0 ? 0 : ((pagina - 1) * porPaginaCotizaciones) + 1;
-    const fin    = totalRegistros === 0 ? 0 : inicio + registrosPagina - 1;
-    actualizarInfoRango('infoRangoCotizaciones', inicio, fin, totalRegistros);
-    actualizarIrPagina('inputIrPaginaCotizaciones', pagina, totalPaginas);
-}
-
-// Pinta productos y servicios de la cotización actual.
-function listarItemsCotizacion() {
-    let contenedor = document.querySelector('#contenedorItemsCotizacion');
-    if (!contenedor) return;
-    const templateFilaItem = document.querySelector('#templateFilaItemCotizacion').content;
-    contenedor.innerHTML = "";
-
-    const hayItems = itemsCotizacion.length > 0;
-
-    const vacio = document.querySelector('#contenedorVacioItemsCotizacion');
-    if (vacio) {
-        if (hayItems) vacio.classList.add('d-none');
-        else vacio.classList.remove('d-none');
-    }
-
-    const tabla = document.querySelector('#contenedorTablaItemsCotizacion');
-    if (tabla) {
-        if (hayItems) tabla.classList.remove('d-none');
-        else tabla.classList.add('d-none');
-    }
-
-    itemsCotizacion.forEach((item, index) => {
-        const clone = templateFilaItem.cloneNode(true);
-
-        clone.querySelector('.tipo-item').textContent = item.tipo;
-        clone.querySelector('.descripcion-item').textContent = item.descripcion;
-
-        const inputCant = clone.querySelector('.input-cantidad-item');
-        inputCant.value = item.cantidad;
-        inputCant.dataset.index = index;
-
-        clone.querySelector('.precio-item').textContent = 'S/ ' + Number(item.precio_unitario).toFixed(2);
-        clone.querySelector('.subtotal-item').textContent = 'S/ ' + Number(item.subtotal).toFixed(2);
-
-        clone.querySelector('.btn-restar-item').dataset.index = index;
-        clone.querySelector('.btn-sumar-item').dataset.index = index;
-        clone.querySelector('.btn-quitar-item').dataset.index = index;
-
-        contenedor.appendChild(clone);
-    });
-}
-
-// Carga las listas de servicios y productos para cotizar.
-function poblarListasDisponiblesCotizacion() {
-    poblarListaServiciosDisponibles();
-    poblarListaProductosDisponibles();
-}
-
-// Pinta servicios disponibles para añadir a la cotización.
-function poblarListaServiciosDisponibles() {
-    let contenedor = document.querySelector('#listaServiciosDisponibles');
-    if (!contenedor) return;
-
-    const wrap = document.querySelector('#contenedorResultadosServiciosCotizacion');
-    const vacio = document.querySelector('#contenedorVacioServiciosDisponibles');
-    if (!wrap || !vacio) return;
-
-    const q = busquedaServicioCotizacion.toLowerCase().trim();
-
-    // Sin búsqueda → ocultar todo
-    if (!q) {
-        wrap.classList.add('d-none');
-        contenedor.innerHTML = '';
-        vacio.classList.add('d-none');
+    if (evidenciasPendientes.length === 0) {
+        mostrarToast('advertencia', 'Sin evidencias', 'Selecciona al menos una imagen para guardar.');
         return;
     }
 
-    // Con búsqueda → mostrar contenedor y pintar coincidencias
-    wrap.classList.remove('d-none');
-    contenedor.innerHTML = '';
+    enviandoEvidencias = true;
+    boton.disabled = true;
+    try {
+        if (!idInformeOrdenActual) {
+            const respuestaInforme = await axios.post(
+                `/api/obtenerOCrearInforme/${ordenActual.id_orden_trabajo}`,
+                { id_mecanico: mecanicoActual }
+            );
+            if (!respuestaInforme.data.ok || !respuestaInforme.data.informe?.id_informe) {
+                throw new Error(respuestaInforme.data.mensaje || 'No se pudo preparar el informe de la orden.');
+            }
+            idInformeOrdenActual = respuestaInforme.data.informe.id_informe;
+        }
 
-    const templateServicio = document.querySelector('#templateItemServicioDisponible').content;
-    const servicios = listadoGeneralServicios.filter(s =>
-        (s.nombre || '').toLowerCase().includes(q)
+        const formData = new FormData();
+        evidenciasPendientes.forEach(evidencia => {
+            formData.append('evidencias', evidencia.archivo);
+            formData.append('descripciones[]', [evidencia.titulo, evidencia.descripcion].filter(Boolean).join(' — '));
+        });
+        const respuesta = await axios.post(`/api/agregarEvidencias/${idInformeOrdenActual}`, formData);
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudieron guardar las evidencias.');
+
+        evidenciasPendientes.forEach(evidencia => URL.revokeObjectURL(evidencia.urlPreview));
+        evidenciasPendientes = [];
+        await cargarInformePorOrden(ordenActual.id_orden_trabajo);
+        pintarEvidenciasOT();
+        mostrarToast('exito', 'Evidencias guardadas', respuesta.data.mensaje || 'Las imágenes se guardaron correctamente.');
+    } catch (error) {
+        mostrarToast('error', 'No se pudieron guardar', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar las imágenes.');
+    } finally {
+        enviandoEvidencias = false;
+        aplicarEstadoAccionesOrden(ordenActual);
+    }
+});
+
+/* ==========================================
+   PRODUCTOS, SERVICIOS Y CONSUMO DE LA OT
+========================================== */
+// Busca artículos del catálogo de la sucursal y mantiene los conceptos agregados al consumo de la orden.
+
+// Mostrar resultados de búsqueda en el modal de gestión.
+function poblarListasOT() {
+    poblarListaServiciosOT();
+    poblarListaProductosOT();
+}
+
+function poblarListaServiciosOT() {
+    const contenedor = document.querySelector('#listaServiciosOT');
+    const resultados = document.querySelector('#contenedorResultadosServiciosOT');
+    const vacio = document.querySelector('#contenedorVacioServiciosOT');
+    if (!contenedor || !resultados || !vacio) return;
+
+    const busqueda = busquedaServicioOT.toLowerCase();
+    contenedor.innerHTML = '';
+    resultados.classList.toggle('d-none', !busqueda);
+    vacio.classList.add('d-none');
+    if (!busqueda) return;
+
+    const servicios = listadoGeneralServicios.filter(servicio =>
+        String(servicio.nombre || '').toLowerCase().includes(busqueda)
     );
 
     if (servicios.length === 0) {
         vacio.classList.remove('d-none');
         return;
     }
-    vacio.classList.add('d-none');
 
-    servicios.forEach(serv => {
-        const precio = Number(serv.precio_regular || serv.precio_base || 0);
-        const clone = templateServicio.cloneNode(true);
+    servicios.forEach(servicio => {
+        const clone = templateItemServicioDisponible.cloneNode(true);
+        const precio = Number(servicio.precio_regular || servicio.precio_base || 0);
+        const boton = clone.querySelector('.btn-agregar-servicio-lista');
 
-        clone.querySelector('.nombre-servicio').textContent = serv.nombre;
-        clone.querySelector('.precio-servicio').textContent = 'S/ ' + precio.toFixed(2);
-        const botonAgregar = clone.querySelector('.btn-agregar-servicio-lista');
-        botonAgregar.dataset.id = serv.id_servicio;
-        botonAgregar.setAttribute('aria-label', 'Agregar servicio ' + serv.nombre);
-        botonAgregar.title = 'Agregar servicio ' + serv.nombre;
-
+        clone.querySelector('.nombre-servicio').textContent = servicio.nombre;
+        clone.querySelector('.precio-servicio').textContent = `S/ ${precio.toFixed(2)}`;
+        boton.dataset.id = servicio.id_servicio;
+        boton.classList.remove('btn-agregar-servicio-lista');
+        boton.classList.add('btn-agregar-servicio-ot');
         contenedor.appendChild(clone);
     });
 }
 
-// Pinta productos disponibles para añadir a la cotización.
-function poblarListaProductosDisponibles() {
-    let contenedor = document.querySelector('#listaProductosDisponibles');
-    if (!contenedor) return;
+function poblarListaProductosOT() {
+    const contenedor = document.querySelector('#listaProductosOT');
+    const resultados = document.querySelector('#contenedorResultadosProductosOT');
+    const vacio = document.querySelector('#contenedorVacioProductosOT');
+    if (!contenedor || !resultados || !vacio) return;
 
-    const wrap = document.querySelector('#contenedorResultadosProductosCotizacion');
-    const vacio = document.querySelector('#contenedorVacioProductosDisponibles');
-    if (!wrap || !vacio) return;
-
-    const q = busquedaProductoCotizacion.toLowerCase().trim();
-
-    if (!q) {
-        wrap.classList.add('d-none');
-        contenedor.innerHTML = '';
-        vacio.classList.add('d-none');
-        return;
-    }
-
-    wrap.classList.remove('d-none');
+    const busqueda = busquedaProductoOT.toLowerCase();
     contenedor.innerHTML = '';
+    resultados.classList.toggle('d-none', !busqueda);
+    vacio.classList.add('d-none');
+    if (!busqueda) return;
 
-    const templateProducto = document.querySelector('#templateItemProductoDisponible').content;
-    const productos = listadoGeneralProductos.filter(p =>
-        (p.nombre || '').toLowerCase().includes(q) ||
-        (p.marca || '').toLowerCase().includes(q) ||
-        (p.codigo || '').toLowerCase().includes(q)
+    const productos = listadoGeneralProductos.filter(producto =>
+        [producto.nombre, producto.marca, producto.codigo]
+            .some(valor => String(valor || '').toLowerCase().includes(busqueda))
     );
 
     if (productos.length === 0) {
         vacio.classList.remove('d-none');
         return;
     }
-    vacio.classList.add('d-none');
 
-    productos.forEach(prod => {
-        const precio = Number(prod.precio_venta || 0);
-        const clone = templateProducto.cloneNode(true);
+    productos.forEach(producto => {
+        const clone = templateItemProductoDisponible.cloneNode(true);
+        const boton = clone.querySelector('.btn-agregar-producto-lista');
 
-        clone.querySelector('.nombre-producto').textContent = prod.nombre;
-        clone.querySelector('.precio-producto').textContent = 'S/ ' + precio.toFixed(2);
-        const botonAgregar = clone.querySelector('.btn-agregar-producto-lista');
-        botonAgregar.dataset.id = prod.id_producto;
-        botonAgregar.setAttribute('aria-label', 'Agregar producto ' + prod.nombre);
-        botonAgregar.title = 'Agregar producto ' + prod.nombre;
-
+        clone.querySelector('.nombre-producto').textContent = producto.nombre;
+        clone.querySelector('.precio-producto').textContent =
+            `S/ ${Number(producto.precio_venta || 0).toFixed(2)}`;
+        boton.dataset.id = producto.id_producto;
+        boton.classList.remove('btn-agregar-producto-lista');
+        boton.classList.add('btn-agregar-producto-ot');
         contenedor.appendChild(clone);
     });
 }
 
-// ============================================================
-// HANDLERS COTIZACIONES
-// ============================================================
-// Maneja el evento input del control #inputBuscarServicioCotizacion.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarServicioCotizacion');
-    if (!input) return;
-    busquedaServicioCotizacion = input.value.trim();
-    poblarListaServiciosDisponibles();
-});
+// Pintar conceptos cargados y habilitar su edición solo cuando la OT está en proceso.
+function listarItemsOT() {
+    const tbodyItemsConsumo = document.querySelector('#contenedorItemsConsumo');
+    const contenedorTablaConsumo = document.querySelector('#contenedorTablaConsumo');
+    const vacio = document.querySelector('#contenedorVacioItemsConsumo');
+    if (!tbodyItemsConsumo || !contenedorTablaConsumo || !vacio) return;
 
-// Maneja el evento input del control #inputBuscarProductoCotizacion.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarProductoCotizacion');
-    if (!input) return;
-    busquedaProductoCotizacion = input.value.trim();
-    poblarListaProductosDisponibles();
-});
+    tbodyItemsConsumo.innerHTML = '';
+    const hayItems = itemsOT.length > 0;
+    vacio.classList.toggle('d-none', hayItems);
+    contenedorTablaConsumo.classList.toggle('d-none', !hayItems);
 
-// Maneja el evento click del control #btnBuscarPlaca.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnBuscarPlaca');
-    if (!boton) return;
+    itemsOT.forEach((item, index) => {
+        const clone = templateFilaItemCotizacion.cloneNode(true);
+        clone.querySelector('.tipo-item').textContent = item.tipo || '—';
+        clone.querySelector('.descripcion-item').textContent = item.descripcion || '—';
+        clone.querySelector('.precio-item').textContent = `S/ ${Number(item.precio_unitario).toFixed(2)}`;
+        clone.querySelector('.subtotal-item').textContent = `S/ ${Number(item.subtotal).toFixed(2)}`;
 
-    const placa = document.querySelector('#inputPlacaCotizacion').value.trim().toUpperCase();
-    if (!placa) {
-        mostrarToast('advertencia', 'Placa vacía', 'Ingrese una placa para buscar');
+        const inputCantidad = clone.querySelector('.input-cantidad-item');
+        inputCantidad.value = item.cantidad;
+        inputCantidad.dataset.index = index;
+        inputCantidad.classList.replace('input-cantidad-item', 'input-cantidad-ot');
+
+        const botonRestar = clone.querySelector('.btn-restar-item');
+        botonRestar.dataset.index = index;
+        botonRestar.classList.replace('btn-restar-item', 'btn-restar-ot');
+
+        const botonSumar = clone.querySelector('.btn-sumar-item');
+        botonSumar.dataset.index = index;
+        botonSumar.classList.replace('btn-sumar-item', 'btn-sumar-ot');
+
+        const botonQuitar = clone.querySelector('.btn-quitar-item');
+        botonQuitar.dataset.index = index;
+        botonQuitar.classList.replace('btn-quitar-item', 'btn-quitar-ot');
+        botonQuitar.disabled = itemsOT.length === 1;
+
+        const soloLectura = ordenActual?.estado !== 'EN PROCESO';
+        inputCantidad.disabled = soloLectura;
+        botonRestar.disabled = soloLectura;
+        botonSumar.disabled = soloLectura;
+        botonQuitar.disabled = soloLectura || itemsOT.length === 1;
+
+        tbodyItemsConsumo.appendChild(clone);
+    });
+}
+
+function recalcularTotalesOT() {
+    const total = itemsOT.reduce((suma, item) => suma + Number(item.subtotal || 0), 0);
+    const tasa = Number(ordenActual?.tasa_igv ?? ordenActual?.sucursal_igv ?? 18);
+    const subtotal = tasa > 0 ? total / (1 + tasa / 100) : total;
+    const igv = total - subtotal;
+
+    document.querySelector('#resumenSubtotalOT').textContent = `S/ ${subtotal.toFixed(2)}`;
+    document.querySelector('#resumenIGVOT').textContent = `S/ ${igv.toFixed(2)}`;
+    document.querySelector('#etiquetaIGVOT').textContent = `IGV (${tasa}%):`;
+    document.querySelector('#resumenTotalConsumo').textContent = `S/ ${total.toFixed(2)}`;
+}
+
+/* ==========================================
+   GUARDADO LOCAL DEL CONSUMO
+========================================== */
+// El consumo se conserva temporalmente en localStorage mientras se edita la OT.
+// Antes de finalizarla, sincronizarConsumoConServidor envía esos cambios al backend.
+
+function construirPayloadConsumo() {
+    return construirPayloadDesdeItems(itemsOT);
+}
+
+function construirPayloadDesdeItems(items) {
+    return items.map(item => ({
+        id_producto: item.id_producto,
+        id_servicio: item.id_servicio,
+        cantidad: Number(item.cantidad),
+        precio_unitario: Number(item.precio_unitario),
+        subtotal: Number(item.subtotal),
+        observacion: null
+    }));
+}
+
+function crearClaveConsumoLocal(idOrden) {
+    return `taller:ot:${idOrden}:consumo`;
+}
+
+function guardarConsumoLocal() {
+    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return false;
+
+    try {
+        const registroConsumo = {
+            id_orden_trabajo: Number(ordenActual.id_orden_trabajo),
+            items: itemsOT,
+            actualizado: new Date().toISOString()
+        };
+
+        localStorage.setItem(
+            crearClaveConsumoLocal(ordenActual.id_orden_trabajo),
+            JSON.stringify(registroConsumo)
+        );
+        return true;
+    } catch (error) {
+        console.error('No se pudieron guardar localmente los cambios del consumo:', error);
+        return false;
+    }
+}
+
+function leerConsumoLocal(idOrden) {
+    try {
+        const guardado = localStorage.getItem(crearClaveConsumoLocal(idOrden));
+        if (!guardado) return null;
+
+        const registroConsumo = JSON.parse(guardado);
+        if (Number(registroConsumo.id_orden_trabajo) !== Number(idOrden) || !Array.isArray(registroConsumo.items)) {
+            eliminarConsumoLocal(idOrden);
+            return null;
+        }
+
+        return registroConsumo.items;
+    } catch (error) {
+        console.error('No se pudo leer el consumo guardado localmente:', error);
+        eliminarConsumoLocal(idOrden);
+        return null;
+    }
+}
+
+function eliminarConsumoLocal(idOrden) {
+    try {
+        localStorage.removeItem(crearClaveConsumoLocal(idOrden));
+    } catch (error) {
+        console.error('No se pudo eliminar el consumo guardado localmente:', error);
+    }
+}
+
+function mostrarMensajeConsumo(mensaje, clase = 'text-muted') {
+    const indicador = document.querySelector('#mensajeConsumo');
+    if (!indicador) return;
+
+    if (!mensaje) {
+        indicador.textContent = '';
+        indicador.className = 'd-none';
         return;
     }
 
-    try {
-        const res = await axios.get('/api/buscarVehiculoPorPlaca/' + placa);
-        if (!res.data.ok || !res.data.vehiculo) {
-            mostrarToast('error', 'No encontrado', 'No existe un vehículo con esa placa');
-            limpiarInfoClienteCotizacion();
-            setTexto('#contenedorPlacaActiva', '--');
-            return;
-        }
+    indicador.textContent = mensaje;
+    indicador.className = `d-block text-center mt-1 ${clase}`;
+}
 
-        const vehiculo = res.data.vehiculo;
-        const persona = listadoGeneralPersonas.find(p => p.id_persona == vehiculo.id_persona);
-        if (!persona) {
-            mostrarToast('error', 'Error', 'No se encontró el cliente asociado');
-            return;
-        }
+function guardarCambiosConsumoLocal() {
+    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
 
-        clienteActual = persona;
-        vehiculoActualCotizacion = vehiculo;
+    const payloadActual = JSON.stringify(construirPayloadConsumo());
+    consumoPendienteDeSincronizar = payloadActual !== consumoServidorSerializado;
 
-        setTexto('#contenedorPlacaActiva', vehiculo.placa);
-        mostrarInfoClienteCotizacion(persona, vehiculo);
-
-        mostrarToast('exito', 'Vehículo encontrado',
-            `${vehiculo.placa} · ${persona.nombres || ''} ${persona.apellidos || ''}`.trim());
-
-    } catch (error) {
-        console.error(error);
-        if (error.response && error.response.status === 404) {
-            mostrarToast('error', 'No encontrado', 'No existe un vehículo con esa placa');
-            limpiarInfoClienteCotizacion();
-            setTexto('#contenedorPlacaActiva', '--');
-        } else if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
+    if (!consumoPendienteDeSincronizar) {
+        eliminarConsumoLocal(ordenActual.id_orden_trabajo);
+        mostrarMensajeConsumo('');
+        return;
     }
-});
 
-// Maneja el evento click del control .btn-agregar-servicio-lista.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-agregar-servicio-lista');
-    if (!boton) return;
-
-    const idServicio = boton.dataset.id;
-    if (!idServicio) return;
-
-    const servicio = listadoGeneralServicios.find(s => s.id_servicio == idServicio);
-    if (!servicio) return;
-
-    const precio = Number(servicio.precio_regular || servicio.precio_base || 0);
-
-    // Si ya existe el servicio en la lista → solo incrementar cantidad
-    const existente = itemsCotizacion.find(it => it.id_servicio == idServicio);
-
-    if (existente) {
-        existente.cantidad = Number(existente.cantidad) + 1;
-        existente.subtotal = Number(existente.precio_unitario) * existente.cantidad;
+    if (guardarConsumoLocal()) {
+        mostrarMensajeConsumo('');
     } else {
-        itemsCotizacion.push({
-            id_producto: null,
-            id_servicio: Number(idServicio),
-            tipo: 'SERVICIO',
-            descripcion: servicio.nombre,
-            cantidad: 1,
-            precio_unitario: precio,
-            subtotal: precio
-        });
+        mostrarMensajeConsumo('No se pudieron guardar los cambios', 'text-danger');
+    }
+}
+
+// Enviar al servidor los cambios de consumo antes de finalizar la OT.
+async function sincronizarConsumoConServidor() {
+    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return false;
+    if (!consumoPendienteDeSincronizar) return true;
+    if (sincronizandoConsumo) return false;
+    if (itemsOT.length === 0) {
+        mostrarMensajeConsumo('Agrega al menos un concepto antes de finalizar', 'text-warning');
+        return false;
     }
 
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
+    const payload = construirPayloadConsumo();
+    const serializado = JSON.stringify(payload);
+    sincronizandoConsumo = true;
 
-    // Reset búsqueda servicios
-    busquedaServicioCotizacion = '';
-    const inp = document.querySelector('#inputBuscarServicioCotizacion');
-    if (inp) inp.value = '';
-    poblarListaServiciosDisponibles();
+    try {
+        const response = await axios.put(
+            `/api/reemplazarDetallesOrden/${ordenActual.id_orden_trabajo}`,
+            { id_sucursal: ordenActual.id_sucursal, items: payload }
+        );
+
+        if (!response.data.ok) {
+            mostrarMensajeConsumo(response.data.mensaje || 'No se pudieron guardar los cambios', 'text-danger');
+            return false;
+        }
+
+        consumoServidorSerializado = serializado;
+        consumoPendienteDeSincronizar = false;
+        eliminarConsumoLocal(ordenActual.id_orden_trabajo);
+        mostrarMensajeConsumo('');
+        return true;
+    } catch (error) {
+        const mensaje = error.response?.data?.mensaje || 'No se pudo guardar el consumo';
+        mostrarMensajeConsumo(mensaje, 'text-danger');
+        console.error('Error guardando el consumo:', error);
+        return false;
+    } finally {
+        sincronizandoConsumo = false;
+    }
+}
+
+/* ==========================================
+   EVENTOS DE PRODUCTOS Y SERVICIOS
+========================================== */
+
+document.addEventListener('input', function (event) {
+    if (event.target.matches('#inputBuscarServicioOT')) {
+        busquedaServicioOT = event.target.value.trim();
+        poblarListaServiciosOT();
+    }
+
+    if (event.target.matches('#inputBuscarProductoOT')) {
+        busquedaProductoOT = event.target.value.trim();
+        poblarListaProductosOT();
+    }
 });
 
-// Maneja el evento click del control .btn-agregar-producto-lista.
 document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-agregar-producto-lista');
-    if (!boton) return;
+    const botonServicio = event.target.closest('.btn-agregar-servicio-ot');
+    if (botonServicio) {
+        if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
 
-    const idProducto = boton.dataset.id;
-    if (!idProducto) return;
+        const servicio = listadoGeneralServicios.find(item =>
+            Number(item.id_servicio) === Number(botonServicio.dataset.id)
+        );
+        if (!servicio) return;
 
-    const producto = listadoGeneralProductos.find(p => p.id_producto == idProducto);
+        const precio = Number(servicio.precio_regular || servicio.precio_base || 0);
+        const existente = itemsOT.find(item =>
+            Number(item.id_servicio) === Number(servicio.id_servicio)
+        );
+
+        if (existente) {
+            existente.cantidad++;
+            existente.subtotal = existente.precio_unitario * existente.cantidad;
+        } else {
+            itemsOT.push({
+                id_producto: null,
+                id_servicio: Number(servicio.id_servicio),
+                tipo: 'SERVICIO',
+                descripcion: servicio.nombre,
+                cantidad: 1,
+                precio_unitario: precio,
+                subtotal: precio
+            });
+        }
+
+        listarItemsOT();
+        recalcularTotalesOT();
+        guardarCambiosConsumoLocal();
+        document.querySelector('#inputBuscarServicioOT').value = '';
+        busquedaServicioOT = '';
+        poblarListaServiciosOT();
+        return;
+    }
+
+    const botonProducto = event.target.closest('.btn-agregar-producto-ot');
+    if (!botonProducto) return;
+    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
+
+    const producto = listadoGeneralProductos.find(item =>
+        Number(item.id_producto) === Number(botonProducto.dataset.id)
+    );
     if (!producto) return;
 
     const precio = Number(producto.precio_venta || 0);
-
-    // Si ya existe el producto en la lista → solo incrementar cantidad
-    const existente = itemsCotizacion.find(it => it.id_producto == idProducto);
+    const existente = itemsOT.find(item =>
+        Number(item.id_producto) === Number(producto.id_producto)
+    );
 
     if (existente) {
-        existente.cantidad = Number(existente.cantidad) + 1;
-        existente.subtotal = Number(existente.precio_unitario) * existente.cantidad;
+        existente.cantidad++;
+        existente.subtotal = existente.precio_unitario * existente.cantidad;
     } else {
-        itemsCotizacion.push({
-            id_producto: Number(idProducto),
+        itemsOT.push({
+            id_producto: Number(producto.id_producto),
             id_servicio: null,
             tipo: 'PRODUCTO',
             descripcion: producto.nombre,
@@ -2717,2417 +1627,557 @@ document.addEventListener('click', function (event) {
         });
     }
 
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-
-    // Reset búsqueda productos
-    busquedaProductoCotizacion = '';
-    const inp = document.querySelector('#inputBuscarProductoCotizacion');
-    if (inp) inp.value = '';
-    poblarListaProductosDisponibles();
+    listarItemsOT();
+    recalcularTotalesOT();
+    guardarCambiosConsumoLocal();
+    document.querySelector('#inputBuscarProductoOT').value = '';
+    busquedaProductoOT = '';
+    poblarListaProductosOT();
 });
 
-// Maneja el evento click del control .btn-sumar-item.
 document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-sumar-item');
-    if (!boton) return;
+    const boton = event.target.closest('.btn-sumar-ot, .btn-restar-ot, .btn-quitar-ot');
+    if (!boton || !ordenActual || ordenActual.estado !== 'EN PROCESO') return;
 
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
+    const indice = Number(boton.dataset.index);
+    const item = itemsOT[indice];
+    if (!Number.isInteger(indice) || !item) return;
 
-    const item = itemsCotizacion[index];
-    if (!item) return;
-
-    item.cantidad = Number(item.cantidad) + 1;
-    item.subtotal = Number(item.precio_unitario) * item.cantidad;
-
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-});
-
-// Maneja el evento click del control .btn-restar-item.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-restar-item');
-    if (!boton) return;
-
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
-
-    const item = itemsCotizacion[index];
-    if (!item) return;
-
-    item.cantidad = Number(item.cantidad) - 1;
-    if (item.cantidad < 1) item.cantidad = 1;
-    item.subtotal = Number(item.precio_unitario) * item.cantidad;
-
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-});
-
-// Maneja el evento change del control .input-cantidad-item.
-document.addEventListener('change', function (event) {
-    const input = event.target.closest('.input-cantidad-item');
-    if (!input) return;
-
-    const index = Number(input.dataset.index);
-    if (isNaN(index)) return;
-
-    const item = itemsCotizacion[index];
-    if (!item) return;
-
-    let cant = Number(input.value);
-    if (!cant || cant < 1) cant = 1;
-
-    item.cantidad = cant;
-    item.subtotal = Number(item.precio_unitario) * cant;
-
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-});
-
-// Maneja el evento click del control .btn-quitar-item.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-quitar-item');
-    if (!boton) return;
-
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
-
-    itemsCotizacion.splice(index, 1);
-
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-});
-
-// Registra una cotización después de validar cliente, vehículo, fecha e ítems.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnGenerarCotizacion');
-    if (!boton || _enviandoCotizacion) return;
-
-    _enviandoCotizacion = true;
-    boton.disabled = true;
-    try {
-        const idVehiculo = vehiculoActualCotizacion ? vehiculoActualCotizacion.id_vehiculo : null;
-        const idPersona = clienteActual ? clienteActual.id_persona : null;
-        if (!idPersona || !idVehiculo) {
-            mostrarToast('advertencia', 'Falta vehículo', 'Busque y seleccione la placa antes de generar la cotización.');
-            return;
-        }
-
-        const fechaCotizacion = document.querySelector('#inputFechaCotizacion').value;
-        if (!fechaCotizacion) {
-            mostrarToast('advertencia', 'Falta fecha', 'Seleccione una fecha para la cotización.');
-            return;
-        }
-        if (!itemsCotizacion.length) {
-            mostrarToast('advertencia', 'Sin conceptos', 'Agregue al menos un servicio o producto.');
-            return;
-        }
-        const itemsValidos = itemsCotizacion.every(item =>
-            Number.isFinite(Number(item.cantidad)) && Number(item.cantidad) > 0 &&
-            Number.isFinite(Number(item.precio_unitario)) && Number(item.precio_unitario) >= 0
-        );
-        if (!itemsValidos) {
-            mostrarToast('advertencia', 'Ítems inválidos', 'Revise cantidades y precios de los conceptos agregados.');
-            return;
-        }
-
-        await cargarCotizaciones();
-        const cotizacionActiva = listadoGeneralCotizaciones.find(cotizacion =>
-            Number(cotizacion.id_vehiculo) === Number(idVehiculo) &&
-            Number(cotizacion.id_sucursal) === Number(sucursalActual.id_sucursal) &&
-            ['PENDIENTE', 'APROBADA'].includes(String(cotizacion.estado || '').toUpperCase()) &&
-            Number(cotizacion.tiene_ot) !== 1
-        );
-        if (cotizacionActiva) {
-            const codigo = 'COT-' + String(cotizacionActiva.id_cotizacion).padStart(4, '0');
-            mostrarToast('advertencia', 'Cotización activa existente', 'El vehículo ya tiene la cotización ' + codigo + ' activa.');
-            return;
-        }
-
-        const observacion = document.querySelector('#textareaObservacionesCotizacion').value.trim();
-        const res = await axios.post('/api/registrarCotizacion', {
-            id_persona: idPersona,
-            id_sucursal: sucursalActual.id_sucursal,
-            id_vehiculo: idVehiculo,
-            observacion,
-            fecha_cotizacion: fechaCotizacion,
-            items: itemsCotizacion.map(item => ({
-                id_producto: item.id_producto,
-                id_servicio: item.id_servicio,
-                cantidad: Number(item.cantidad),
-                precio_unitario: Number(item.precio_unitario),
-                observacion: null
-            }))
-        });
-        if (!res.data || !res.data.ok) {
-            mostrarToast('error', 'No se pudo crear la cotización', res.data?.mensaje || 'Revise los datos e inténtelo nuevamente.');
-            return;
-        }
-
-        await cargarCotizaciones();
-        listarCotizacionesSidebar();
-        limpiarFormularioCotizacion();
-        mostrarToast('exito', 'Cotización registrada',
-            'COT-' + String(res.data.id_cotizacion).padStart(4, '0') + ' creada correctamente.');
-    } catch (error) {
-        console.error(error);
-        mostrarToast('error', 'Error de cotización', error.response?.data?.mensaje || 'No se pudo registrar la cotización.');
-    } finally {
-        _enviandoCotizacion = false;
-        boton.disabled = false;
+    if (boton.classList.contains('btn-quitar-ot')) {
+        if (itemsOT.length <= 1) return;
+        itemsOT.splice(indice, 1);
+    } else if (boton.classList.contains('btn-sumar-ot')) {
+        item.cantidad++;
+    } else {
+        item.cantidad = Math.max(1, item.cantidad - 1);
     }
+
+    if (!boton.classList.contains('btn-quitar-ot')) {
+        item.subtotal = item.precio_unitario * item.cantidad;
+    }
+
+    listarItemsOT();
+    recalcularTotalesOT();
+    guardarCambiosConsumoLocal();
 });
 
-// Maneja el evento click del control #btnLimpiarCotizacion.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnLimpiarCotizacion');
-    if (!boton) return;
+document.addEventListener('change', function (event) {
+    const input = event.target.closest('.input-cantidad-ot');
+    if (!input || !ordenActual || ordenActual.estado !== 'EN PROCESO') return;
 
-    limpiarFormularioCotizacion();
+    const indice = Number(input.dataset.index);
+    const item = itemsOT[indice];
+    if (!Number.isInteger(indice) || !item) return;
+
+    item.cantidad = Math.max(1, parseInt(input.value, 10) || 1);
+    item.subtotal = item.precio_unitario * item.cantidad;
+    listarItemsOT();
+    recalcularTotalesOT();
+    guardarCambiosConsumoLocal();
 });
 
-// Maneja el evento click del control .btn-aprobar-cotizacion.
+/* ==========================================
+   GUARDAR KILOMETRAJE DE LA OT
+========================================== */
+
 document.addEventListener('click', async function (event) {
-    const botonAprobar   = event.target.closest('.btn-aprobar-cotizacion');
-    const botonRechazar  = event.target.closest('.btn-rechazar-cotizacion');
-    const botonPendiente = event.target.closest('.btn-pendiente-cotizacion');
+    const boton = event.target.closest('#btnGuardarKilometrajeOrden');
+    if (!boton || !ordenActual) return;
 
-    const boton = botonAprobar || botonRechazar || botonPendiente;
-    if (!boton) return;
+    if (!['PENDIENTE', 'EN PROCESO'].includes(ordenActual.estado)) return;
 
-    if (boton.disabled) return;
+    const input = document.querySelector('#inputKilometrajeOrden');
+    const estado = document.querySelector('#estadoKilometrajeOrden');
+    const texto = input.value.trim();
 
-    const idCotizacion = boton.dataset.id;
-    if (!idCotizacion) return;
-
-    const cot = listadoGeneralCotizaciones.find(c => Number(c.id_cotizacion) === Number(idCotizacion));
-    if (cot && (cot.tiene_ot || cot.estado === 'APROBADA')) {
-        mostrarToast('advertencia', 'No permitido',
-            'La cotización está aprobada u ocupada; solo puede visualizarse.');
+    if (!/^\d+$/.test(texto)) {
+        estado.textContent = 'Ingresa un kilometraje entero.';
+        input.focus();
         return;
     }
 
-    let nuevoEstado = 'PENDIENTE';
-    if (botonAprobar) nuevoEstado = 'APROBADA';
-    if (botonRechazar) nuevoEstado = 'RECHAZADA';
+    const kilometraje = Number(texto);
+    if (!Number.isSafeInteger(kilometraje) || kilometraje > 4294967295) {
+        estado.textContent = 'El valor debe estar entre 0 y 4294967295 km.';
+        input.focus();
+        return;
+    }
+
+    if (enviandoKilometrajeOrden) return;
+
+    enviandoKilometrajeOrden = true;
+    boton.disabled = true;
+    input.disabled = true;
+    estado.textContent = '';
 
     try {
-        const res = await axios.patch('/api/actualizarEstadoCotizacion/' + idCotizacion, {
+        const response = await axios.put(`/api/editarOrden/${ordenActual.id_orden_trabajo}`, {
+            observacion: ordenActual.observacion || null,
+            fecha_atencion: ordenActual.fecha_atencion || null,
+            kilometraje
+        });
+
+        if (!response.data.ok) {
+            estado.textContent = response.data.mensaje || 'No se pudo guardar.';
+            return;
+        }
+
+        ordenActual.kilometraje = kilometraje;
+        document.querySelector('#consumoOrdenKilometraje').textContent =
+            `${kilometraje.toLocaleString('es-PE')} km`;
+        estado.textContent = '';
+        await cargarOrdenes();
+        listarOrdenesListado();
+    } catch (error) {
+        estado.textContent = error.response?.data?.mensaje || 'No se pudo guardar.';
+        console.error('Error guardando el kilometraje:', error);
+    } finally {
+        enviandoKilometrajeOrden = false;
+        aplicarEstadoAccionesOrden(ordenActual);
+    }
+});
+
+// Ajustar botones y controles a las transiciones válidas para el estado actual de la OT.
+function aplicarEstadoAccionesOrden(orden) {
+    const botonIniciar = document.querySelector('#contenedorAccionesOrden [data-estado="EN PROCESO"]');
+    const botonFinalizar = document.querySelector('#btnFinalizarOrden');
+    const footerFinalizar = document.querySelector('#contenedorFooterConsumo');
+    const listasDisponibles = document.querySelector('#contenedorListasDisponiblesOT');
+    const contenedorKilometraje = document.querySelector('#contenedorKilometrajeOrden');
+    const inputKilometraje = document.querySelector('#inputKilometrajeOrden');
+    const botonGuardarKilometraje = document.querySelector('#btnGuardarKilometrajeOrden');
+    const contenedorEvidencias = document.querySelector('#contenedorEvidencias');
+    const botonSubirEvidencias = document.querySelector('#btnSubirEvidencias');
+    const botonGuardarEvidencias = document.querySelector('#btnGuardarEvidencias');
+
+    const ordenActiva = ['PENDIENTE', 'EN PROCESO'].includes(orden.estado);
+    const puedeEditarConsumo = orden.estado === 'EN PROCESO';
+
+    if (contenedorEvidencias) contenedorEvidencias.classList.toggle('d-none', !puedeEditarConsumo);
+    if (botonSubirEvidencias) botonSubirEvidencias.disabled = !puedeEditarConsumo;
+    if (botonGuardarEvidencias) botonGuardarEvidencias.disabled = !puedeEditarConsumo || enviandoEvidencias;
+
+    if (botonIniciar) {
+        botonIniciar.classList.toggle('d-none', orden.estado !== 'PENDIENTE');
+    }
+
+    if (listasDisponibles) {
+        listasDisponibles.classList.toggle('d-none', !puedeEditarConsumo);
+    }
+
+    if (contenedorKilometraje) {
+        contenedorKilometraje.classList.toggle('d-none', !ordenActiva);
+    }
+
+    if (inputKilometraje) {
+        inputKilometraje.disabled = !ordenActiva || enviandoKilometrajeOrden;
+    }
+
+    if (botonGuardarKilometraje) {
+        botonGuardarKilometraje.disabled = !ordenActiva || enviandoKilometrajeOrden;
+    }
+
+    if (botonFinalizar && footerFinalizar) {
+        botonFinalizar.classList.toggle('d-none', !puedeEditarConsumo);
+        footerFinalizar.classList.toggle('d-none', !puedeEditarConsumo);
+    }
+}
+
+/* ==========================================
+   CAMBIAR ESTADO DE LA OT
+========================================== */
+
+// Cambiar estado de la orden usando las transiciones permitidas por el backend.
+// Al finalizarla, este flujo recupera el ticket y abre su vista para impresión o descarga.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.cambiar-estado-orden');
+    if (!boton || !ordenActual) return;
+
+    const nuevoEstado = boton.dataset.estado;
+    const transicionesPermitidas = {
+        'PENDIENTE': ['EN PROCESO'],
+        'EN PROCESO': ['FINALIZADA']
+    };
+    const estadosPermitidos = transicionesPermitidas[ordenActual.estado] || [];
+
+    if (!estadosPermitidos.includes(nuevoEstado)) {
+        console.error(`Transición no permitida: ${ordenActual.estado} → ${nuevoEstado}`);
+        return;
+    }
+
+    const confirmar = await confirmarAccionModal({
+        titulo: nuevoEstado === 'FINALIZADA' ? 'Finalizar orden' : 'Iniciar orden',
+        mensaje: nuevoEstado === 'FINALIZADA'
+            ? '¿Deseas finalizar esta orden?'
+            : '¿Deseas iniciar esta orden?',
+        textoConfirmar: nuevoEstado === 'FINALIZADA' ? 'Finalizar' : 'Iniciar'
+    });
+    if (!confirmar) return;
+
+    boton.disabled = true;
+
+    if (nuevoEstado === 'FINALIZADA') {
+        const consumoGuardado = await sincronizarConsumoConServidor();
+        if (!consumoGuardado) {
+            boton.disabled = false;
+            mostrarToast('error', 'Consumo pendiente', 'No se pudo guardar el consumo. Revisa el indicador antes de finalizar la orden.');
+            return;
+        }
+    }
+
+    try {
+        const idOrden = ordenActual.id_orden_trabajo;
+        const response = await axios.patch(`/api/cambiarEstadoOrden/${idOrden}`, {
             estado: nuevoEstado
         });
 
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
+        if (!response.data.ok) {
+            const mensaje = response.data.mensaje || 'No se pudo actualizar el estado';
+            console.error(mensaje);
+            mostrarToast('error', 'No se pudo actualizar la orden', mensaje);
             return;
         }
 
-        await cargarCotizaciones();
-        listarCotizacionesSidebar();
-
-        mostrarToast('exito', 'Correcto', 'Estado actualizado a ' + nuevoEstado);
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Maneja el evento click del control .item-cotizacion.
-document.addEventListener('click', async function (event) {
-    const itemCotizacion = event.target.closest('.item-cotizacion');
-    if (!itemCotizacion) return;
-
-    if (event.target.closest('.btn-aprobar-cotizacion')
-        || event.target.closest('.btn-rechazar-cotizacion')
-        || event.target.closest('.btn-pendiente-cotizacion')) {
-        return;
-    }
-
-    const idCotizacion = itemCotizacion.dataset.id;
-    if (!idCotizacion) return;
-
-    try {
-        const res = await axios.get('/api/buscarCotizacionConDetalle/' + idCotizacion);
-        if (!res.data.ok || !res.data.cotizacion) {
-            mostrarToast('error', 'Error', 'No se pudo cargar la cotización');
-            return;
-        }
-
-        const cot = res.data.cotizacion;
-        cotizacionActual = cot;
-        setTexto('#contenedorPlacaActiva', cot.placa || '--');
-
-        const persona = {
-            id_persona: cot.id_persona,
-            nombres: cot.cliente_nombres,
-            apellidos: cot.cliente_apellidos,
-            correo: cot.cliente_correo,
-            telefono: cot.cliente_telefono
-        };
-
-        let vehiculo = {
-            id_vehiculo: cot.id_vehiculo,
-            placa: cot.placa,
-            marca: cot.marca,
-            modelo: cot.modelo,
-            anio: cot.anio,
-            color: cot.color || null,
-            vin: cot.vin || null,
-            numero_motor: cot.numero_motor || null,
-            numero_chasis: cot.numero_chasis || null,
-            observaciones: cot.observaciones || null
-        };
-
-        try {
-            const resVeh = await axios.get('/api/buscarVehiculoPorId/' + cot.id_vehiculo);
-            if (resVeh.data.ok && resVeh.data.vehiculo) {
-                vehiculo = resVeh.data.vehiculo;
-            }
-        } catch (e) {
-            // nos quedamos con lo que trajo la cotización
-        }
-
-        clienteActual = persona;
-        vehiculoActualCotizacion = vehiculo;
-        mostrarInfoClienteCotizacion(persona, vehiculo);
-
-        document.querySelector('#inputPlacaCotizacion').value = cot.placa || '';
-        document.querySelector('#inputFechaCotizacion').value =
-            cot.fecha_cotizacion ? fechaISO(new Date(cot.fecha_cotizacion)) : fechaISO(new Date());
-        document.querySelector('#textareaObservacionesCotizacion').value = cot.observacion || '';
-
-        itemsCotizacion = (cot.items || []).map(it => ({
-            id_producto: it.id_producto,
-            id_servicio: it.id_servicio,
-            tipo: it.tipo,
-            descripcion: it.descripcion,
-            cantidad: Number(it.cantidad),
-            precio_unitario: Number(it.precio_unitario),
-            subtotal: Number(it.subtotal)
-        }));
-
-        listarItemsCotizacion();
-        recalcularTotalesCotizacion();
-        listarCotizacionesSidebar();
-        alternarModoSoloLecturaCotizacion(true);
-        abrirModal('#modalGestionCotizaciones');
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Maneja el evento click de los filtros de la lista de cotizaciones.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.filtro-cotizacion-listado');
-    if (!boton) return;
-
-    document.querySelectorAll('.filtro-cotizacion-listado').forEach(b => {
-        b.classList.toggle('active', b.dataset.filtro === boton.dataset.filtro);
-    });
-
-    aplicarFiltroCotizacion(boton.dataset.filtro);
-});
-
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarCotizacionListado');
-    if (!input) return;
-    busquedaCotizacionListado = input.value.trim();
-    paginaCotizacionesListado = 1;
-    listarCotizacionesListado();
-});
-
-document.addEventListener('change', function (event) {
-    const selector = event.target.closest('#porPaginaCotizacionesListado');
-    if (!selector) return;
-    porPaginaCotizacionesListado = Number(selector.value) || 10;
-    paginaCotizacionesListado = 1;
-    listarCotizacionesListado();
-});
-
-document.addEventListener('click', function (event) {
-    const anterior = event.target.closest('#btnCotizacionesListadoAnterior');
-    const siguiente = event.target.closest('#btnCotizacionesListadoSiguiente');
-    if (!anterior && !siguiente) return;
-    paginaCotizacionesListado += siguiente ? 1 : -1;
-    listarCotizacionesListado();
-});
-
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnNuevaCotizacionListado');
-    if (!boton) return;
-    limpiarFormularioCotizacion();
-    alternarModoSoloLecturaCotizacion(false);
-    abrirModal('#modalGestionCotizaciones');
-});
-
-// Maneja el evento keypress del control #inputIrPaginaCotizaciones.
-document.addEventListener('keypress', function (event) {
-    const input = event.target.closest('#inputIrPaginaCotizaciones');
-    if (!input) return;
-    if (event.key !== 'Enter') return;
-
-    event.preventDefault();
-    const pagina = Number(input.value);
-    if (!pagina || isNaN(pagina) || pagina < 1) return;
-
-    let base = [...listadoGeneralCotizaciones];
-    if (filtroCotizacionActual && filtroCotizacionActual !== 'todas') {
-        const estadoMap = {
-            aprobada: 'APROBADA',
-            pendiente: 'PENDIENTE',
-            rechazada: 'RECHAZADA'
-        };
-        const estadoBuscado = estadoMap[filtroCotizacionActual];
-        if (estadoBuscado) {
-            base = base.filter(c => c.estado === estadoBuscado);
-        }
-    }
-
-    const totalPaginas = Math.max(1, Math.ceil(base.length / porPaginaCotizaciones));
-    paginaCotizacionesActual = Math.min(pagina, totalPaginas);
-    listarCotizacionesSidebar();
-});
-
-// ============================================================
-// HELPERS COTIZACIONES
-// ============================================================
-// Aplica el filtro de estado seleccionado a las cotizaciones.
-function aplicarFiltroCotizacion(filtro) {
-    filtroCotizacionActual = filtro || 'todas';
-    paginaCotizacionesActual = 1;
-    paginaCotizacionesListado = 1;
-    listarCotizacionesSidebar();
-}
-
-// Bloquea la edición al consultar una cotización existente.
-function alternarModoSoloLecturaCotizacion(soloLectura) {
-    const modal = document.querySelector('#modalGestionCotizaciones');
-    if (!modal) return;
-    modal.classList.toggle('modo-solo-lectura', soloLectura);
-    modal.querySelectorAll('.modal-body input, .modal-body textarea, .modal-body select, .modal-body button').forEach(control => {
-        if (control.id === 'btnAgendarCitaCotizacion') return;
-        control.disabled = soloLectura;
-    });
-    const generar = modal.querySelector('#btnGenerarCotizacion');
-    const limpiar = modal.querySelector('#btnLimpiarCotizacion');
-    if (generar) generar.classList.toggle('d-none', soloLectura);
-    if (limpiar) limpiar.classList.toggle('d-none', soloLectura);
-    const agendar = modal.querySelector('#btnAgendarCitaCotizacion');
-    const puedeAgendar = soloLectura && Boolean(cotizacionActual);
-    if (agendar) {
-        agendar.disabled = !puedeAgendar;
-        agendar.classList.toggle('d-none', !puedeAgendar);
-    }
-}
-
-// Recalcula subtotales, impuestos y total de la cotización.
-function recalcularTotalesCotizacion() {
-    const totalConceptos = sumarImportesItems(itemsCotizacion);
-    const totales = desglosarIgvIncluido(totalConceptos, obtenerTasaIgv(cotizacionActual));
-
-    setTexto('#contenedorSubtotalCotizacion', 'S/ ' + totales.total.toFixed(2));
-    setTexto('#contenedorResumenSubtotal', 'S/ ' + totales.subtotal.toFixed(2));
-    setTexto('#contenedorResumenIGV', 'S/ ' + totales.igv.toFixed(2));
-    setTexto('#contenedorTotalFinalCotizacion', 'S/ ' + totales.total.toFixed(2));
-    setTexto('#pillTotalCotizacion', 'S/ ' + totales.total.toFixed(2));
-    setTexto('#etiquetaIGVCotizacion', 'IGV (' + totales.tasa_igv + '%):');
-}
-
-// Muestra el cliente y vehículo asociados a la cotización.
-function mostrarInfoClienteCotizacion(persona, vehiculo) {
-    const contCliente  = document.querySelector('#contenedorInfoClienteCotizacion');
-    const vacio        = document.querySelector('#contenedorVacioCliente');
-    if (!contCliente || !vacio) return;
-
-    const personaRegistrada = listadoGeneralPersonas.find(p =>
-        Number(p.id_persona) === Number(persona.id_persona)
-    );
-    const documento = persona.documento
-        || persona.cliente_documento
-        || persona.documento_persona
-        || (personaRegistrada && personaRegistrada.documento);
-
-    contCliente.classList.remove('d-none');
-    vacio.classList.add('d-none');
-
-    document.querySelector('#clienteNombre').textContent =
-        `${persona.nombres || ''} ${persona.apellidos || ''}`.trim() || '—';
-    document.querySelector('#clienteDocumento').textContent = documento || '—';
-    document.querySelector('#clienteTelefono').textContent = persona.telefono || '—';
-
-    document.querySelector('#vehiculoPlaca').textContent = vehiculo.placa || '—';
-    document.querySelector('#vehiculoMarcaModelo').textContent =
-        `${vehiculo.marca || ''} ${vehiculo.modelo || ''}`.trim() || '—';
-    document.querySelector('#vehiculoAnio').textContent = vehiculo.anio || '—';
-    document.querySelector('#vehiculoVin').textContent = vehiculo.vin || '—';
-    document.querySelector('#vehiculoMotor').textContent = vehiculo.numero_motor || '—';
-    document.querySelector('#vehiculoChasis').textContent = vehiculo.numero_chasis || '—';
-    document.querySelector('#vehiculoObservaciones').textContent = vehiculo.observaciones || '—';
-}
-
-// Quita de la vista el cliente y vehículo seleccionados.
-function limpiarInfoClienteCotizacion() {
-    const contCliente  = document.querySelector('#contenedorInfoClienteCotizacion');
-    const vacio        = document.querySelector('#contenedorVacioCliente');
-    if (!contCliente || !vacio) return;
-
-    contCliente.classList.add('d-none');
-    vacio.classList.remove('d-none');
-
-    document.querySelector('#clienteNombre').textContent = '--';
-    document.querySelector('#clienteDocumento').textContent = '--';
-    document.querySelector('#clienteTelefono').textContent = '--';
-
-    document.querySelector('#vehiculoPlaca').textContent = '--';
-    document.querySelector('#vehiculoMarcaModelo').textContent = '--';
-    document.querySelector('#vehiculoAnio').textContent = '--';
-    document.querySelector('#vehiculoVin').textContent = '--';
-    document.querySelector('#vehiculoMotor').textContent = '--';
-    document.querySelector('#vehiculoChasis').textContent = '--';
-    document.querySelector('#vehiculoObservaciones').textContent = '--';
-}
-
-// Restablece el formulario y los artículos de la cotización.
-function limpiarFormularioCotizacion() {
-    itemsCotizacion = [];
-    cotizacionActual = null;
-    clienteActual = null;
-    vehiculoActualCotizacion = null;
-    const btnAgendarCita = document.querySelector('#btnAgendarCitaCotizacion');
-    if (btnAgendarCita) {
-        btnAgendarCita.disabled = true;
-        btnAgendarCita.classList.add('d-none');
-    }
-
-    const inputPlaca = document.querySelector('#inputPlacaCotizacion');
-    if (inputPlaca) inputPlaca.value = '';
-
-    const fecha = document.querySelector('#inputFechaCotizacion');
-    if (fecha) fecha.value = fechaISO(new Date());
-    const obs = document.querySelector('#textareaObservacionesCotizacion');
-    if (obs) obs.value = '';
-
-    setTexto('#contenedorPlacaActiva', '--');
-    limpiarInfoClienteCotizacion();
-
-    busquedaServicioCotizacion = '';
-    busquedaProductoCotizacion = '';
-    const inpServCot = document.querySelector('#inputBuscarServicioCotizacion');
-    if (inpServCot) inpServCot.value = '';
-    const inpProdCot = document.querySelector('#inputBuscarProductoCotizacion');
-    if (inpProdCot) inpProdCot.value = '';
-
-    poblarListasDisponiblesCotizacion();
-    listarItemsCotizacion();
-    recalcularTotalesCotizacion();
-    listarCotizacionesSidebar();
-    alternarModoSoloLecturaCotizacion(false);
-}
-
-// ============================================================
-// SECCION ORDENES DE TRABAJO
-// ============================================================
-// Muestra la búsqueda por placa solo al iniciar una orden nueva.
-function alternarBuscadorVehiculoOT(mostrar) {
-    const contenedor = document.querySelector('#contenedorBuscarVehiculoOT');
-    if (!contenedor) return;
-
-    contenedor.classList.toggle('d-none', !mostrar);
-
-    if (!mostrar) {
-        const input = document.querySelector('#inputBuscarOrden');
-        if (input) input.value = '';
-    }
-}
-
-// Inserta la vista de órdenes y prepara sus filtros y controles.
-function renderOrdenes() {
-    // Flush del autoguardado pendiente antes de salir de la vista
-    if (_autoguardadoConsumoPendiente) {
-        if (_autoguardadoConsumoTimer) {
-            clearTimeout(_autoguardadoConsumoTimer);
-            _autoguardadoConsumoTimer = null;
-        }
-        ejecutarAutoguardadoConsumo();
-    }
-
-    contenedorReactivo.innerHTML = "";
-    const clone = templateContenedorOrdenes.cloneNode(true);
-    fragmento.appendChild(clone);
-    contenedorReactivo.appendChild(fragmento);
-
-    ordenActual = null;
-    itemsOT = [];
-    evidenciasGuardadas = [];
-    evidenciasPendientes = [];
-    archivosEvidenciaPendientes = [];
-    idInformeActual = null;
-    paginaOrdenesActual = 1;
-    filtroOrdenActual = 'todas';
-    busquedaOrdenListadoActual = '';
-    paginaOrdenesListado = 1;
-    porPaginaOrdenesListado = 10;
-    const inputBusquedaOrden = document.querySelector('#inputBuscarOrdenListado');
-    if (inputBusquedaOrden) inputBusquedaOrden.value = '';
-    const selectorTamanoOrden = document.querySelector('#porPaginaOrdenesListado');
-    if (selectorTamanoOrden) selectorTamanoOrden.value = '10';
-
-    busquedaServicioOT = '';
-    busquedaProductoOT = '';
-    const inpServOT = document.querySelector('#inputBuscarServicioOT');
-    if (inpServOT) inpServOT.value = '';
-    const inpProdOT = document.querySelector('#inputBuscarProductoOT');
-    if (inpProdOT) inpProdOT.value = '';
-
-    const botonesFiltro = document.querySelectorAll('.filtro-orden-listado');
-    botonesFiltro.forEach(b => b.classList.remove('active'));
-    const btnTodas = document.querySelector('.filtro-orden-listado[data-filtro="todas"]');
-    if (btnTodas) btnTodas.classList.add('active');
-
-    const inputBuscar = document.querySelector('#inputBuscarOrden');
-    if (inputBuscar) inputBuscar.value = '';
-    alternarBuscadorVehiculoOT(true);
-
-    sincronizarSelectPorPagina('ordenes', porPaginaOrdenes);
-
-    poblarListasOT();
-    listarOrdenes();
-    limpiarDetalleOrden();
-}
-
-// Limpia el panel de detalle de la orden seleccionada.
-function limpiarDetalleOrden() {
-    setTexto('#consumoOrdenCodigo', '--');
-    setTexto('#consumoOrdenFecha', '--');
-    setTexto('#consumoOrdenCliente', '--');
-    setTexto('#consumoOrdenDocumento', '--');
-    setTexto('#consumoOrdenVehiculo', '--');
-    setTexto('#consumoOrdenMecanico', '--');
-    setTexto('#consumoOrdenServicio', '--');
-    const descripcionOrden = document.querySelector('#consumoOrdenDescripcion');
-    if (descripcionOrden) descripcionOrden.value = '';
-
-    const badge = document.querySelector('#consumoOrdenEstado');
-    if (badge) {
-        badge.textContent = '--';
-        badge.className = 'badge badge-estado badge-estado-sin-definir badge-estado-compacto';
-    }
-
-    vehiculoBuscadoOT = null;
-    const accionCrearOT = document.querySelector('#contenedorAccionCrearOrdenDirecta');
-    if (accionCrearOT) accionCrearOT.classList.add('d-none');
-
-    const info = document.querySelector('#contenedorInfoOrden');
-    if (info) info.classList.add('d-none');
-
-    const vacioOrden = document.querySelector('#contenedorVacioOrden');
-    if (vacioOrden) vacioOrden.classList.remove('d-none');
-
-    const inicioNuevaOT = document.querySelector('#contenedorInicioNuevaOT');
-    if (inicioNuevaOT) inicioNuevaOT.classList.remove('d-none');
-    const infoNuevaOT = document.querySelector('#contenedorInfoNuevaOT');
-    if (infoNuevaOT) infoNuevaOT.classList.add('d-none');
-    const origenesNuevaOT = document.querySelector('#contenedorOrigenesNuevaOT');
-    if (origenesNuevaOT) origenesNuevaOT.classList.add('d-none');
-    const avisoOrdenActiva = document.querySelector('#avisoOrdenActivaOT');
-    if (avisoOrdenActiva) avisoOrdenActiva.classList.add('d-none');
-
-    const acciones = document.querySelector('#contenedorAccionesOrden');
-    if (acciones) acciones.classList.add('d-none');
-
-    const contEvid = document.querySelector('#contenedorEvidencias');
-    if (contEvid) contEvid.classList.add('d-none');
-
-    const observacionDirecta = document.querySelector('#contenedorObservacionOrdenDirecta');
-    if (observacionDirecta) observacionDirecta.classList.add('d-none');
-    const observacionOrden = document.querySelector('#contenedorObservacionOrdenActual');
-    if (observacionOrden) observacionOrden.classList.add('d-none');
-
-    const formListas = document.querySelector('#contenedorListasDisponiblesOT');
-    if (formListas) formListas.classList.add('d-none');
-
-    const vacioConsumo = document.querySelector('#contenedorVacioConsumo');
-    if (vacioConsumo) vacioConsumo.classList.remove('d-none');
-
-    const consumoActivo = document.querySelector('#contenedorConsumoActivo');
-    if (consumoActivo) consumoActivo.classList.add('d-none');
-
-    const vacioItems = document.querySelector('#contenedorVacioItemsConsumo');
-    if (vacioItems) vacioItems.classList.remove('d-none');
-
-    const tablaConsumo = document.querySelector('#contenedorTablaConsumo');
-    if (tablaConsumo) tablaConsumo.classList.add('d-none');
-
-    const footerConsumo = document.querySelector('#contenedorFooterConsumo');
-    if (footerConsumo) footerConsumo.classList.add('d-none');
-
-    const inputTitulo = document.querySelector('#inputTituloEvidencia');
-    if (inputTitulo) inputTitulo.value = '';
-    const txtDesc = document.querySelector('#textareaDescripcionEvidencia');
-    if (txtDesc) txtDesc.value = '';
-    const inpFile = document.querySelector('#inputEvidencias');
-    if (inpFile) inpFile.value = '';
-
-    const album = document.querySelector('#albumEvidencias');
-    if (album) {
-        album.innerHTML = '';
-        album.classList.add('d-none');
-    }
-
-    const contVacioEvid = document.querySelector('#contenedorVacioEvidencias');
-    if (contVacioEvid) contVacioEvid.classList.remove('d-none');
-
-    const footerEvid = document.querySelector('#contenedorFooterEvidencias');
-    if (footerEvid) footerEvid.classList.add('d-none');
-
-    setTexto('#contadorEvidencias', '0');
-    setTexto('#resumenSubtotalOT', 'S/ 0.00');
-    setTexto('#resumenIGVOT', 'S/ 0.00');
-    setTexto('#resumenTotalConsumo', 'S/ 0.00');
-
-    setIndicadorAutoguardado('');
-}
-
-// Filtra, pagina y pinta las órdenes de trabajo.
-function listarOrdenes() {
-    let contenedor = document.querySelector('#contenedorListaOrdenes');
-    if (!contenedor) return;
-    const templateItem = document.querySelector('#templateItemOrden').content;
-    contenedor.innerHTML = "";
-
-    let filtradas = [...listadoGeneralOrdenes];
-
-    if (filtroOrdenActual && filtroOrdenActual !== 'todas') {
-        const estadoMap = {
-            pendiente: 'PENDIENTE',
-            proceso: 'EN PROCESO',
-            finalizada: 'FINALIZADA'
-        };
-        const estadoBuscado = estadoMap[filtroOrdenActual];
-        if (estadoBuscado) {
-            filtradas = filtradas.filter(o => o.estado === estadoBuscado);
-        }
-    }
-
-    const totalPaginas = Math.max(1, Math.ceil(filtradas.length / porPaginaOrdenes));
-    if (paginaOrdenesActual > totalPaginas) paginaOrdenesActual = totalPaginas;
-    const inicio = (paginaOrdenesActual - 1) * porPaginaOrdenes;
-    const pagina = filtradas.slice(inicio, inicio + porPaginaOrdenes);
-
-    pagina.forEach(orden => {
-        const clone = templateItem.cloneNode(true);
-
-        clone.querySelector('.codigo-orden').textContent =
-            'OT-' + String(orden.id_orden_trabajo).padStart(4, '0');
-        clone.querySelector('.cliente-orden').textContent =
-            `${orden.cliente_nombres || ''} ${orden.cliente_apellidos || ''}`.trim();
-        clone.querySelector('.placa-orden').textContent =
-            `${orden.placa || ''} · ${orden.marca || ''} ${orden.modelo || ''}`.trim();
-
-        const badge = clone.querySelector('.estado-orden');
-        badge.textContent = textoEstadoBadge(orden.estado);
-        badge.className = 'estado-orden badge ' + claseBadgeEstado(orden.estado);
-
-        const btn = clone.querySelector('.item-orden');
-        btn.dataset.id = orden.id_orden_trabajo;
-
-        if (ordenActual && Number(ordenActual.id_orden_trabajo) === Number(orden.id_orden_trabajo)) {
-            btn.classList.add('active');
-        }
-
-        contenedor.appendChild(clone);
-    });
-
-    actualizarPaginacionOrdenes(paginaOrdenesActual, totalPaginas, filtradas.length, pagina.length);
-    listarOrdenesListado();
-}
-
-// Pinta la tabla principal de órdenes con los filtros y la paginación visibles.
-function listarOrdenesListado() {
-    const contenedor = document.querySelector('#tablaOrdenesListado');
-    if (!contenedor) return;
-
-    let filtradas = [...listadoGeneralOrdenes];
-    if (filtroOrdenActual && filtroOrdenActual !== 'todas') {
-        const estados = { pendiente: 'PENDIENTE', proceso: 'EN PROCESO', finalizada: 'FINALIZADA' };
-        filtradas = filtradas.filter(orden => orden.estado === estados[filtroOrdenActual]);
-    }
-
-    const busqueda = busquedaOrdenListadoActual.toLowerCase();
-    if (busqueda) {
-        filtradas = filtradas.filter(orden => {
-            const placa = String(orden.placa || '').toLowerCase();
-            return placa.includes(busqueda);
-        });
-    }
-
-    const total = filtradas.length;
-    const paginas = Math.max(1, Math.ceil(total / porPaginaOrdenesListado));
-    paginaOrdenesListado = Math.min(paginaOrdenesListado, paginas);
-    const inicio = (paginaOrdenesListado - 1) * porPaginaOrdenesListado;
-    const pagina = filtradas.slice(inicio, inicio + porPaginaOrdenesListado);
-    const plantilla = document.querySelector('#templateFilaOrdenListado').content;
-    contenedor.innerHTML = '';
-
-    pagina.forEach(orden => {
-        const clone = plantilla.cloneNode(true);
-        clone.querySelector('.codigo-orden').textContent = 'OT-' + String(orden.id_orden_trabajo).padStart(4, '0');
-        clone.querySelector('.fecha-orden').textContent = orden.fecha_atencion ? formatearFecha(orden.fecha_atencion) : '—';
-        clone.querySelector('.cliente-orden').textContent = `${orden.cliente_nombres || ''} ${orden.cliente_apellidos || ''}`.trim() || '—';
-        clone.querySelector('.vehiculo-orden').textContent = `${orden.placa || '—'} · ${orden.marca || ''} ${orden.modelo || ''}`.trim();
-
-        const estado = String(orden.estado || '').toUpperCase();
-        const badge = clone.querySelector('.estado-orden');
-        badge.textContent = textoEstadoBadge(orden.estado);
-        badge.className = 'estado-orden badge ' + claseBadgeEstado(orden.estado);
-        clone.querySelector('.descripcion-orden').textContent = orden.observacion || '—';
-
-        const botonContinuar = clone.querySelector('.btn-abrir-orden-listado');
-        const textoAccion = clone.querySelector('.texto-accion-orden');
-        const botonDetalle = clone.querySelector('.btn-ver-historial');
-        const botonComprobante = clone.querySelector('.btn-vista-comprobante-historial');
-        botonContinuar.dataset.id = orden.id_orden_trabajo;
-
-        if (estado === 'FINALIZADA') {
-            botonContinuar.classList.add('d-none');
-            botonDetalle.classList.remove('d-none');
-            botonComprobante.classList.remove('d-none');
-            botonDetalle.dataset.id = orden.id_orden_trabajo;
-            botonComprobante.dataset.id = orden.id_orden_trabajo;
-        } else {
-            textoAccion.textContent = estado === 'PENDIENTE' ? 'Iniciar' : 'Continuar';
-            const etiquetaAccion = estado === 'PENDIENTE' ? 'Iniciar orden' : 'Continuar orden';
-            botonContinuar.title = etiquetaAccion;
-            botonContinuar.setAttribute('aria-label', etiquetaAccion);
-        }
-
-        contenedor.appendChild(clone);
-    });
-
-    setTexto('#contadorOrdenesListado', total);
-    const vacio = document.querySelector('#vacioOrdenesListado');
-    if (vacio) vacio.classList.toggle('d-none', total > 0);
-    setTexto('#infoPaginacionOrdenesListado', `${total ? inicio + 1 : 0}–${Math.min(inicio + pagina.length, total)} de ${total}`);
-    setTexto('#paginaOrdenesListado', `${paginaOrdenesListado} / ${paginas}`);
-    const anterior = document.querySelector('#btnOrdenesListadoAnterior');
-    const siguiente = document.querySelector('#btnOrdenesListadoSiguiente');
-    if (anterior) anterior.disabled = paginaOrdenesListado <= 1;
-    if (siguiente) siguiente.disabled = paginaOrdenesListado >= paginas;
-}
-
-// Actualiza controles y rango de la paginación de órdenes.
-function actualizarPaginacionOrdenes(pagina, totalPaginas, totalRegistros, registrosPagina) {
-    const btnNum = document.querySelector('#btnOrdenesPaginaNumero');
-    if (btnNum) btnNum.textContent = String(pagina);
-
-    actualizarBotonesPaginacion('Ordenes', pagina, totalPaginas);
-
-    const inicio = totalRegistros === 0 ? 0 : ((pagina - 1) * porPaginaOrdenes) + 1;
-    const fin    = totalRegistros === 0 ? 0 : inicio + registrosPagina - 1;
-    actualizarInfoRango('infoRangoOrdenes', inicio, fin, totalRegistros);
-    actualizarIrPagina('inputIrPaginaOrdenes', pagina, totalPaginas);
-}
-
-// Consulta y selecciona una orden para mostrar su detalle.
-async function cargarOrdenActual(idOrden) {
-    try {
-        const res = await axios.get('/api/buscarOrdenConDetalle/' + idOrden);
-        if (!res.data.ok || !res.data.orden) {
-            mostrarToast('error', 'Error', 'No se pudo cargar la orden');
-            return;
-        }
-
-        const orden = res.data.orden;
-        ordenActual = orden;
-        alternarBuscadorVehiculoOT(false);
-        vehiculoBuscadoOT = null;
-        const observacionDirecta = document.querySelector('#contenedorObservacionOrdenDirecta');
-        if (observacionDirecta) observacionDirecta.classList.add('d-none');
-
-        await cargarInformePorOrden(idOrden);
-
-        pintarDetalleOrden(orden);
-        const observacionOrden = document.querySelector('#contenedorObservacionOrdenActual');
-        if (observacionOrden) observacionOrden.classList.remove('d-none');
-
-        itemsOT = (orden.detalles || []).map(it => ({
-            id_producto: it.id_producto,
-            id_servicio: it.id_servicio,
-            tipo: it.tipo,
-            descripcion: it.descripcion,
-            cantidad: Number(it.cantidad),
-            precio_unitario: Number(it.precio_unitario),
-            subtotal: Number(it.subtotal)
-        }));
-
-        // Sincronizar estado del autoguardado con la orden cargada
-        _ultimoPayloadConsumo = JSON.stringify(construirPayloadConsumo());
-        _autoguardadoConsumoPendiente = false;
-        if (_autoguardadoConsumoTimer) {
-            clearTimeout(_autoguardadoConsumoTimer);
-            _autoguardadoConsumoTimer = null;
-        }
-        setIndicadorAutoguardado('guardado');
-
-        listarItemsOT();
-        recalcularTotalesOT();
-        pintarEvidenciasOT();
-
-        const info = document.querySelector('#contenedorInfoOrden');
-        if (info) info.classList.remove('d-none');
-        const vacioOrden = document.querySelector('#contenedorVacioOrden');
-        if (vacioOrden) vacioOrden.classList.add('d-none');
-        const acciones = document.querySelector('#contenedorAccionesOrden');
-        if (acciones) acciones.classList.remove('d-none');
-        const contEvid = document.querySelector('#contenedorEvidencias');
-        if (contEvid) contEvid.classList.remove('d-none');
-
-        const vacioConsumo = document.querySelector('#contenedorVacioConsumo');
-        if (vacioConsumo) vacioConsumo.classList.add('d-none');
-        const consumoActivo = document.querySelector('#contenedorConsumoActivo');
-        if (consumoActivo) consumoActivo.classList.remove('d-none');
-
-        aplicarReglasEstadoOrden(orden);
-
-        listarOrdenes();
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-}
-
-// Ajusta botones y campos disponibles según el estado de la orden.
-function aplicarReglasEstadoOrden(orden) {
-    const estado = orden.estado || '';
-    const esPendiente = estado === 'PENDIENTE';
-    const esEnProceso = estado === 'EN PROCESO';
-
-    document.querySelectorAll('.cambiar-estado-orden').forEach(b => {
-        const destino = b.dataset.estado || '';
-        b.classList.add('d-none');
-        b.disabled = false;
-
-        if (esPendiente && destino === 'EN PROCESO') {
-            b.classList.remove('d-none');
-        }
-        if (esEnProceso && destino === 'FINALIZADA') {
-            b.classList.remove('d-none');
-        }
-    });
-
-    const formListas = document.querySelector('#contenedorListasDisponiblesOT');
-    if (formListas) {
-        if (esEnProceso) formListas.classList.remove('d-none');
-        else formListas.classList.add('d-none');
-    }
-
-    const btnSubir = document.querySelector('#btnSubirEvidencias');
-    if (btnSubir) btnSubir.disabled = !esEnProceso;
-
-    const btnGuardarEvid = document.querySelector('#btnGuardarEvidencias');
-    if (btnGuardarEvid) btnGuardarEvid.disabled = !esEnProceso;
-
-    const inputTitulo = document.querySelector('#inputTituloEvidencia');
-    if (inputTitulo) inputTitulo.disabled = !esEnProceso;
-    const txtDesc = document.querySelector('#textareaDescripcionEvidencia');
-    if (txtDesc) txtDesc.disabled = !esEnProceso;
-
-    document.querySelectorAll('#albumEvidencias .evidencia-card-quitar').forEach(btn => {
-        if (btn.classList.contains('btn-quitar-evidencia-pendiente')) return;
-        btn.disabled = !esEnProceso;
-        btn.classList.toggle('d-none', !esEnProceso);
-    });
-
-    document.querySelectorAll('.btn-sumar-ot, .btn-restar-ot, .btn-quitar-ot, .input-cantidad-ot')
-        .forEach(el => {
-            el.disabled = !esEnProceso;
-            if (el.tagName === 'BUTTON') {
-                el.classList.toggle('d-none', !esEnProceso);
-            }
-        });
-}
-
-// Pinta la información principal de la orden seleccionada.
-function pintarDetalleOrden(orden) {
-    setTexto('#consumoOrdenCodigo', 'OT-' + String(orden.id_orden_trabajo).padStart(4, '0'));
-    setTexto('#consumoOrdenFecha', orden.fecha_atencion ? formatearFecha(orden.fecha_atencion) : '—');
-    setTexto('#consumoOrdenCliente',
-        `${orden.cliente_nombres || ''} ${orden.cliente_apellidos || ''}`.trim() || '—');
-    setTexto('#consumoOrdenDocumento', orden.documento || '—');
-    setTexto('#consumoOrdenVehiculo',
-        `${orden.placa || ''} · ${orden.marca || ''} ${orden.modelo || ''}`.trim() || '—');
-
-    const mecanicos = (orden.mecanicos || []).map(m =>
-        `${m.nombres || ''} ${m.apellidos || ''}`.trim()
-    ).filter(Boolean);
-    setTexto('#consumoOrdenMecanico', mecanicos.length ? mecanicos.join(', ') : '—');
-
-    setTexto('#consumoOrdenServicio', orden.observacion || '—');
-    const descripcionOrden = document.querySelector('#consumoOrdenDescripcion');
-    if (descripcionOrden) descripcionOrden.value = orden.observacion || '';
-
-    const badge = document.querySelector('#consumoOrdenEstado');
-    if (badge) {
-        badge.textContent = textoEstadoBadge(orden.estado);
-        badge.className = 'badge ' + claseBadgeEstado(orden.estado) + ' badge-estado-compacto';
-    }
-}
-
-// Prepara los productos y servicios disponibles para una orden.
-function poblarListasOT() {
-    poblarListaServiciosOT();
-    poblarListaProductosOT();
-}
-
-// Pinta los servicios que se pueden añadir a la orden.
-function poblarListaServiciosOT() {
-    let contenedor = document.querySelector('#listaServiciosOT');
-    if (!contenedor) return;
-
-    const wrap = document.querySelector('#contenedorResultadosServiciosOT');
-    const vacio = document.querySelector('#contenedorVacioServiciosOT');
-    if (!wrap || !vacio) return;
-
-    const q = busquedaServicioOT.toLowerCase().trim();
-
-    if (!q) {
-        wrap.classList.add('d-none');
-        contenedor.innerHTML = '';
-        vacio.classList.add('d-none');
-        return;
-    }
-
-    wrap.classList.remove('d-none');
-    contenedor.innerHTML = '';
-
-    const templateServicio = document.querySelector('#templateItemServicioDisponible').content;
-    const servicios = listadoGeneralServicios.filter(s =>
-        (s.nombre || '').toLowerCase().includes(q)
-    );
-
-    if (servicios.length === 0) {
-        vacio.classList.remove('d-none');
-        return;
-    }
-    vacio.classList.add('d-none');
-
-    servicios.forEach(serv => {
-        const precio = Number(serv.precio_regular || serv.precio_base || 0);
-        const clone = templateServicio.cloneNode(true);
-
-        clone.querySelector('.nombre-servicio').textContent = serv.nombre;
-        clone.querySelector('.precio-servicio').textContent = 'S/ ' + precio.toFixed(2);
-
-        const boton = clone.querySelector('.btn-agregar-servicio-lista');
-        boton.dataset.id = serv.id_servicio;
-        boton.setAttribute('aria-label', 'Agregar servicio ' + serv.nombre);
-        boton.title = 'Agregar servicio ' + serv.nombre;
-        boton.classList.remove('btn-agregar-servicio-lista');
-        boton.classList.add('btn-agregar-servicio-ot');
-
-        contenedor.appendChild(clone);
-    });
-}
-
-// Pinta los productos que se pueden añadir a la orden.
-function poblarListaProductosOT() {
-    let contenedor = document.querySelector('#listaProductosOT');
-    if (!contenedor) return;
-
-    const wrap = document.querySelector('#contenedorResultadosProductosOT');
-    const vacio = document.querySelector('#contenedorVacioProductosOT');
-    if (!wrap || !vacio) return;
-
-    const q = busquedaProductoOT.toLowerCase().trim();
-
-    if (!q) {
-        wrap.classList.add('d-none');
-        contenedor.innerHTML = '';
-        vacio.classList.add('d-none');
-        return;
-    }
-
-    wrap.classList.remove('d-none');
-    contenedor.innerHTML = '';
-
-    const templateProducto = document.querySelector('#templateItemProductoDisponible').content;
-    const productos = listadoGeneralProductos.filter(p =>
-        (p.nombre || '').toLowerCase().includes(q) ||
-        (p.marca || '').toLowerCase().includes(q) ||
-        (p.codigo || '').toLowerCase().includes(q)
-    );
-
-    if (productos.length === 0) {
-        vacio.classList.remove('d-none');
-        return;
-    }
-    vacio.classList.add('d-none');
-
-    productos.forEach(prod => {
-        const precio = Number(prod.precio_venta || 0);
-        const clone = templateProducto.cloneNode(true);
-
-        clone.querySelector('.nombre-producto').textContent = prod.nombre;
-        clone.querySelector('.precio-producto').textContent = 'S/ ' + precio.toFixed(2);
-
-        const boton = clone.querySelector('.btn-agregar-producto-lista');
-        boton.dataset.id = prod.id_producto;
-        boton.setAttribute('aria-label', 'Agregar producto ' + prod.nombre);
-        boton.title = 'Agregar producto ' + prod.nombre;
-        boton.classList.remove('btn-agregar-producto-lista');
-        boton.classList.add('btn-agregar-producto-ot');
-
-        contenedor.appendChild(clone);
-    });
-}
-
-// Pinta los productos y servicios registrados como consumo.
-function listarItemsOT() {
-    let contenedor = document.querySelector('#contenedorItemsConsumo');
-    if (!contenedor) return;
-    const templateFilaItem = document.querySelector('#templateFilaItemCotizacion').content;
-    contenedor.innerHTML = "";
-
-    const hayItems = itemsOT.length > 0;
-
-    const vacio = document.querySelector('#contenedorVacioItemsConsumo');
-    if (vacio) {
-        if (hayItems) vacio.classList.add('d-none');
-        else vacio.classList.remove('d-none');
-    }
-
-    const tabla = document.querySelector('#contenedorTablaConsumo');
-    if (tabla) {
-        if (hayItems) tabla.classList.remove('d-none');
-        else tabla.classList.add('d-none');
-    }
-
-    // Footer visible siempre que haya orden cargada (permite finalizar con consumo vacío)
-    const footer = document.querySelector('#contenedorFooterConsumo');
-    if (footer) {
-        if (ordenActual) footer.classList.remove('d-none');
-        else footer.classList.add('d-none');
-    }
-
-    itemsOT.forEach((item, index) => {
-        const clone = templateFilaItem.cloneNode(true);
-
-        clone.querySelector('.tipo-item').textContent = item.tipo;
-        clone.querySelector('.descripcion-item').textContent = item.descripcion;
-
-        const inputCant = clone.querySelector('.input-cantidad-item');
-        inputCant.value = item.cantidad;
-        inputCant.dataset.index = index;
-        inputCant.classList.remove('input-cantidad-item');
-        inputCant.classList.add('input-cantidad-ot');
-
-        clone.querySelector('.precio-item').textContent = 'S/ ' + Number(item.precio_unitario).toFixed(2);
-        clone.querySelector('.subtotal-item').textContent = 'S/ ' + Number(item.subtotal).toFixed(2);
-
-        const btnRestar = clone.querySelector('.btn-restar-item');
-        btnRestar.dataset.index = index;
-        btnRestar.classList.remove('btn-restar-item');
-        btnRestar.classList.add('btn-restar-ot');
-
-        const btnSumar = clone.querySelector('.btn-sumar-item');
-        btnSumar.dataset.index = index;
-        btnSumar.classList.remove('btn-sumar-item');
-        btnSumar.classList.add('btn-sumar-ot');
-
-        const btnQuitar = clone.querySelector('.btn-quitar-item');
-        btnQuitar.dataset.index = index;
-        btnQuitar.classList.remove('btn-quitar-item');
-        btnQuitar.classList.add('btn-quitar-ot');
-
-        contenedor.appendChild(clone);
-    });
-
-    if (ordenActual) aplicarReglasEstadoOrden(ordenActual);
-}
-
-// Recalcula los importes del consumo de la orden actual.
-function recalcularTotalesOT() {
-    const totalConceptos = sumarImportesItems(itemsOT);
-    const totales = desglosarIgvIncluido(totalConceptos, obtenerTasaIgv(ordenActual));
-    setTexto('#resumenSubtotalOT', 'S/ ' + totales.subtotal.toFixed(2));
-    setTexto('#resumenIGVOT', 'S/ ' + totales.igv.toFixed(2));
-    setTexto('#resumenTotalConsumo', 'S/ ' + totales.total.toFixed(2));
-    setTexto('#etiquetaIGVOT', 'IGV (' + totales.tasa_igv + '%):');
-}
-
-// ============================================================
-// AUTOGUARDADO DE CONSUMO (debounce)
-// ============================================================
-// Construye los datos que se guardan como consumo de la orden.
-function construirPayloadConsumo() {
-    return itemsOT.map(it => ({
-        id_producto: it.id_producto,
-        id_servicio: it.id_servicio,
-        cantidad: Number(it.cantidad),
-        precio_unitario: Number(it.precio_unitario),
-        subtotal: Number(it.subtotal),
-        observacion: null
-    }));
-}
-
-// Actualiza el mensaje visual del estado de autoguardado.
-function setIndicadorAutoguardado(estado) {
-    const el = document.querySelector('#indicadorAutoguardadoConsumo');
-    if (!el) return;
-
-    switch (estado) {
-        case 'guardando':
-            el.textContent = 'Guardando…';
-            el.className = 'd-block text-muted text-center mt-1';
-            break;
-        case 'guardado':
-            el.textContent = 'Guardado ✓';
-            el.className = 'd-block text-success text-center mt-1';
-            break;
-        case 'pendiente':
-            el.textContent = 'Cambios sin guardar';
-            el.className = 'd-block text-warning text-center mt-1';
-            break;
-        case 'error':
-            el.textContent = 'No se pudo guardar';
-            el.className = 'd-block text-danger text-center mt-1';
-            break;
-        default:
-            el.textContent = '';
-            el.className = 'd-block text-muted text-center mt-1';
-    }
-}
-
-// Programa el guardado tras una pausa en los cambios.
-function programarAutoguardadoConsumo() {
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    _autoguardadoConsumoPendiente = true;
-    setIndicadorAutoguardado('pendiente');
-
-    if (_autoguardadoConsumoTimer) clearTimeout(_autoguardadoConsumoTimer);
-    _autoguardadoConsumoTimer = setTimeout(ejecutarAutoguardadoConsumo, 700);
-}
-
-// Envía al servidor el consumo pendiente de la orden.
-async function ejecutarAutoguardadoConsumo() {
-    if (!_autoguardadoConsumoPendiente) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') {
-        _autoguardadoConsumoPendiente = false;
-        return;
-    }
-    if (_enviandoConsumo) return;
-
-    const itemsPayload = construirPayloadConsumo();
-    const serializado = JSON.stringify(itemsPayload);
-
-    if (serializado === _ultimoPayloadConsumo) {
-        _autoguardadoConsumoPendiente = false;
-        setIndicadorAutoguardado('guardado');
-        return;
-    }
-
-    _enviandoConsumo = true;
-    setIndicadorAutoguardado('guardando');
-
-    try {
-        const res = await axios.put(
-            '/api/reemplazarDetallesOrden/' + ordenActual.id_orden_trabajo,
-            { id_sucursal: ordenActual.id_sucursal, items: itemsPayload }
-        );
-
-        if (!res.data.ok) {
-            setIndicadorAutoguardado('error');
-            mostrarToast('error', 'No se pudo guardar', res.data.mensaje);
-            return;
-        }
-
-        _ultimoPayloadConsumo = serializado;
-        _autoguardadoConsumoPendiente = false;
-        setIndicadorAutoguardado('guardado');
-
-    } catch (error) {
-        console.error(error);
-        setIndicadorAutoguardado('error');
-        if (error.response) {
-            mostrarToast('error', 'No se pudo guardar', error.response.data.mensaje);
-        }
-    } finally {
-        _enviandoConsumo = false;
-        if (_autoguardadoConsumoPendiente) {
-            programarAutoguardadoConsumo();
-        }
-    }
-}
-
-// Completa de inmediato el autoguardado que esté pendiente.
-async function flushAutoguardadoConsumo() {
-    if (_autoguardadoConsumoTimer) {
-        clearTimeout(_autoguardadoConsumoTimer);
-        _autoguardadoConsumoTimer = null;
-    }
-    if (_autoguardadoConsumoPendiente) {
-        await ejecutarAutoguardadoConsumo();
-    }
-}
-
-// Pinta las evidencias guardadas y pendientes de la orden.
-function pintarEvidenciasOT() {
-    const album    = document.querySelector('#albumEvidencias');
-    const contVacio= document.querySelector('#contenedorVacioEvidencias');
-    const footer   = document.querySelector('#contenedorFooterEvidencias');
-
-    if (!album) return;
-    album.innerHTML = '';
-
-    const total = evidenciasGuardadas.length + evidenciasPendientes.length;
-
-    if (total === 0) {
-        album.classList.add('d-none');
-        if (contVacio) contVacio.classList.remove('d-none');
-        if (footer) footer.classList.add('d-none');
-    } else {
-        album.classList.remove('d-none');
-        if (contVacio) contVacio.classList.add('d-none');
-        if (footer && evidenciasPendientes.length > 0) footer.classList.remove('d-none');
-        else if (footer) footer.classList.add('d-none');
-    }
-
-    setTexto('#contadorEvidencias', String(total));
-
-    const templateGuardada = document.querySelector('#templateEvidenciaGuardada').content;
-    evidenciasGuardadas.forEach(ev => {
-        const clone = templateGuardada.cloneNode(true);
-
-        clone.querySelector('.evidencia-card-img').src = ev.url_archivo || '';
-        clone.querySelector('.evidencia-card-desc').textContent = ev.descripcion || '';
-        clone.querySelector('.evidencia-card-fecha').textContent =
-            ev.fecha_registro ? formatearFecha(ev.fecha_registro) : '';
-
-        clone.querySelector('.evidencia-card-quitar').dataset.id = ev.id_evidencia;
-
-        album.appendChild(clone);
-    });
-
-    const templatePendiente = document.querySelector('#templateEvidenciaPendiente').content;
-    evidenciasPendientes.forEach((ev, index) => {
-        const clone = templatePendiente.cloneNode(true);
-
-        clone.querySelector('.evidencia-card-img').src = ev.urlPreview || '';
-
-        const btn = clone.querySelector('.evidencia-card-quitar');
-        btn.dataset.index = index;
-        btn.classList.add('btn-quitar-evidencia-pendiente');
-
-        album.appendChild(btn ? clone : clone);
-    });
-
-    if (ordenActual) aplicarReglasEstadoOrden(ordenActual);
-}
-
-// Maneja los filtros de la lista principal de órdenes.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.filtro-orden-listado');
-    if (!boton) return;
-
-    document.querySelectorAll('.filtro-orden-listado').forEach(b => {
-        b.classList.toggle('active', b.dataset.filtro === boton.dataset.filtro);
-    });
-
-    filtroOrdenActual = boton.dataset.filtro || 'todas';
-    paginaOrdenesActual = 1;
-    paginaOrdenesListado = 1;
-    listarOrdenes();
-});
-
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarOrdenListado');
-    if (!input) return;
-    busquedaOrdenListadoActual = input.value.trim();
-    paginaOrdenesListado = 1;
-    listarOrdenesListado();
-});
-
-document.addEventListener('change', function (event) {
-    const selector = event.target.closest('#porPaginaOrdenesListado');
-    if (!selector) return;
-    porPaginaOrdenesListado = Number(selector.value) || 10;
-    paginaOrdenesListado = 1;
-    listarOrdenesListado();
-});
-
-document.addEventListener('click', function (event) {
-    const anterior = event.target.closest('#btnOrdenesListadoAnterior');
-    const siguiente = event.target.closest('#btnOrdenesListadoSiguiente');
-    if (!anterior && !siguiente) return;
-    paginaOrdenesListado += siguiente ? 1 : -1;
-    listarOrdenesListado();
-});
-
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnNuevaOrdenListado');
-    if (!boton) return;
-    await flushAutoguardadoConsumo();
-    ordenActual = null;
-    itemsOT = [];
-    evidenciasGuardadas = [];
-    evidenciasPendientes = [];
-    archivosEvidenciaPendientes = [];
-    idInformeActual = null;
-    limpiarDetalleOrden();
-    alternarBuscadorVehiculoOT(true);
-    const busqueda = document.querySelector('#inputBuscarOrden');
-    if (busqueda) busqueda.value = '';
-    abrirModal('#modalNuevaOrdenOT');
-});
-
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-abrir-orden-listado');
-    if (!boton) return;
-    const idOrden = boton.dataset.id;
-    if (!idOrden) return;
-
-    await flushAutoguardadoConsumo();
-    await cargarOrdenActual(idOrden);
-    if (ordenActual && Number(ordenActual.id_orden_trabajo) === Number(idOrden)) {
-        abrirModal('#modalGestionOrdenes');
-    }
-});
-
-// Muestra únicamente las citas y cotizaciones disponibles para crear la OT.
-function pintarOrigenesVehiculoOT(vehiculo) {
-    const contenedor = document.querySelector('#listaOrigenesVehiculoOT');
-    const mensajeVacio = document.querySelector('#mensajeSinOrigenVehiculoOT');
-    const avisoCotizacionPendiente = document.querySelector('#avisoCotizacionPendienteOT');
-    const textoCotizacionPendiente = document.querySelector('#textoCotizacionPendienteOT');
-    const botonCrear = document.querySelector('#btnCrearOrdenDesdeVehiculo');
-    const contenedorAccionCrear = document.querySelector('#contenedorAccionCrearOrdenDirecta');
-    if (!contenedor) return;
-
-    contenedor.innerHTML = '';
-    const sucursalId = Number(sucursalActual.id_sucursal);
-    const citasDisponibles = listadoGeneralCitas
-        .filter(cita => Number(cita.id_vehiculo) === Number(vehiculo.id_vehiculo) &&
-            Number(cita.id_sucursal) === sucursalId &&
-            ['PENDIENTE', 'CONFIRMADA'].includes(String(cita.estado || '').toUpperCase()) &&
-            Number(cita.tiene_ot) !== 1)
-        .sort((a, b) => Number(b.id_cita) - Number(a.id_cita));
-    const cotizacionesDisponibles = listadoGeneralCotizaciones
-        .filter(cotizacion => Number(cotizacion.id_vehiculo) === Number(vehiculo.id_vehiculo) &&
-            Number(cotizacion.id_sucursal) === sucursalId &&
-            String(cotizacion.estado || '').toUpperCase() === 'APROBADA' &&
-            Number(cotizacion.tiene_ot) !== 1)
-        .sort((a, b) => Number(b.id_cotizacion) - Number(a.id_cotizacion));
-    const cotizacionesPendientes = listadoGeneralCotizaciones
-        .filter(cotizacion => Number(cotizacion.id_vehiculo) === Number(vehiculo.id_vehiculo) &&
-            Number(cotizacion.id_sucursal) === sucursalId &&
-            String(cotizacion.estado || '').toUpperCase() === 'PENDIENTE' &&
-            Number(cotizacion.tiene_ot) !== 1)
-        .sort((a, b) => Number(b.id_cotizacion) - Number(a.id_cotizacion));
-
-    if (avisoCotizacionPendiente && textoCotizacionPendiente) {
-        const codigos = cotizacionesPendientes
-            .map(cotizacion => 'COT-' + String(cotizacion.id_cotizacion).padStart(4, '0'));
-        textoCotizacionPendiente.textContent = cotizacionesPendientes.length
-            ? 'Hay ' + (cotizacionesPendientes.length > 1 ? 'cotizaciones pendientes' : 'una cotización pendiente') +
-                ' (' + codigos.join(', ') + '). Debe aprobarse antes de incorporar sus servicios y productos a la OT.'
-            : '';
-        avisoCotizacionPendiente.classList.toggle('d-none', cotizacionesPendientes.length === 0);
-    }
-
-    const agregarOpcion = (tipo, registro, seleccionada) => {
-        const id = tipo === 'CITA' ? registro.id_cita : registro.id_cotizacion;
-        const opcion = document.createElement('label');
-        opcion.className = 'opcion-origen-ot form-check';
-
-        const icono = document.createElement('span');
-        icono.className = 'opcion-origen-ot-icono';
-        icono.innerHTML = tipo === 'CITA'
-            ? '<i class="bi bi-calendar-check"></i>'
-            : '<i class="bi bi-file-earmark-text"></i>';
-
-        const texto = document.createElement('span');
-        texto.className = 'opcion-origen-ot-texto';
-        const titulo = document.createElement('strong');
-        const detalle = document.createElement('small');
-
-        if (tipo === 'CITA') {
-            titulo.textContent = 'Cita disponible';
-            const fecha = registro.fecha_cita ? formatearFecha(registro.fecha_cita) : '—';
-            detalle.textContent = 'N° ' + registro.id_cita + ' · ' + fecha +
-                (registro.hora_cita ? ' · ' + registro.hora_cita : '');
-        } else {
-            titulo.textContent = 'Cotización disponible';
-            const fecha = registro.fecha_cotizacion ? formatearFecha(registro.fecha_cotizacion) : '—';
-            detalle.textContent = 'COT-' + String(registro.id_cotizacion).padStart(4, '0') +
-                ' · ' + fecha + ' · S/ ' + Number(registro.monto_cotizacion || 0).toFixed(2);
-        }
-
-        texto.append(titulo, detalle);
-        opcion.append(icono, texto);
-
-        const radio = document.createElement('input');
-        radio.type = 'checkbox';
-        radio.className = 'form-check-input';
-        radio.name = 'origenOrdenVehiculo';
-        radio.value = (tipo === 'CITA' ? 'CITA:' : 'COTIZACION:') + id;
-        radio.checked = seleccionada;
-        opcion.prepend(radio);
-        opcion.classList.toggle('is-seleccionada', seleccionada);
-        contenedor.appendChild(opcion);
-    };
-
-    const citaSeleccionada = citasDisponibles[0] || null;
-    const cotizacionSeleccionada = cotizacionesDisponibles[0] || null;
-
-    if (citaSeleccionada) agregarOpcion('CITA', citaSeleccionada, false);
-    if (cotizacionSeleccionada) agregarOpcion('COTIZACION', cotizacionSeleccionada, false);
-
-    if (mensajeVacio) {
-        mensajeVacio.classList.toggle('d-none', Boolean(citaSeleccionada || cotizacionSeleccionada));
-    }
-
-    const tieneOrdenActiva = Number(vehiculo.tiene_orden_activa) === 1 ||
-        vehiculo.tiene_orden_activa === true;
-    const vehiculoActivo = String(vehiculo.estado || '').toUpperCase() === 'ACTIVO';
-    const avisoOrdenActiva = document.querySelector('#avisoOrdenActivaOT');
-    const textoAvisoOrdenActiva = avisoOrdenActiva ? avisoOrdenActiva.querySelector('span') : null;
-    const contenedorOrigenes = document.querySelector('#contenedorOrigenesNuevaOT');
-    const inicioNuevaOT = document.querySelector('#contenedorInicioNuevaOT');
-    const mostrarBloqueo = tieneOrdenActiva || !vehiculoActivo;
-    if (avisoOrdenActiva) avisoOrdenActiva.classList.toggle('d-none', !mostrarBloqueo);
-    if (textoAvisoOrdenActiva) {
-        textoAvisoOrdenActiva.textContent = tieneOrdenActiva
-            ? 'Este vehículo ya tiene una orden de trabajo activa. No se puede crear otra.'
-            : 'El vehículo está inactivo y no puede recibir una nueva orden.';
-    }
-    if (contenedorOrigenes) contenedorOrigenes.classList.toggle('d-none', mostrarBloqueo);
-    if (inicioNuevaOT) inicioNuevaOT.classList.add('d-none');
-    if (botonCrear) botonCrear.disabled = mostrarBloqueo;
-    if (contenedorAccionCrear) contenedorAccionCrear.classList.toggle('d-none', mostrarBloqueo);
-}
-// Mantiene visible la selección actual del origen.
-document.addEventListener('change', function (event) {
-    const radio = event.target.closest('input[name="origenOrdenVehiculo"]');
-    if (!radio) return;
-    document.querySelectorAll('.opcion-origen-ot').forEach(opcion => {
-        opcion.classList.toggle('is-seleccionada', opcion.contains(radio));
-    });
-});
-
-// Busca un vehículo por placa para iniciar una OT desde la misma vista.
-async function buscarVehiculoParaNuevaOrden() {
-    const input = document.querySelector('#inputBuscarOrden');
-    const placa = input ? input.value.trim().toUpperCase() : '';
-    if (!placa) {
-        mostrarToast('advertencia', 'Falta la placa', 'Ingresa la placa del vehículo para buscarlo.');
-        return;
-    }
-
-    try {
-        const respuesta = await axios.get('/api/buscarVehiculoPorPlaca/' + encodeURIComponent(placa));
-        const vehiculo = respuesta.data && respuesta.data.vehiculo;
-        if (!respuesta.data.ok || !vehiculo) throw new Error('No se encontró un vehículo con esa placa.');
-        await Promise.all([cargarCitas(), cargarCotizaciones()]);
-
-        if (ordenActual) {
-            await flushAutoguardadoConsumo();
-            if (_autoguardadoConsumoPendiente) {
-                mostrarToast('advertencia', 'Guardado pendiente', 'Espera a que se guarden los cambios de la orden actual.');
-                return;
-            }
-        }
-
-        ordenActual = null;
-        itemsOT = [];
-        limpiarDetalleOrden();
-        vehiculoBuscadoOT = vehiculo;
-        document.querySelectorAll('.item-orden').forEach(item => item.classList.remove('active'));
-
-        setTexto('#vehiculoBuscadoPlaca', vehiculo.placa || placa);
-        setTexto('#vehiculoBuscadoCliente', ((vehiculo.cliente_nombres || '') + ' ' + (vehiculo.cliente_apellidos || '')).trim() || '—');
-        setTexto('#vehiculoBuscadoDocumento', vehiculo.cliente_documento || '—');
-        setTexto('#vehiculoBuscadoDescripcion', ((vehiculo.marca || '') + ' ' + (vehiculo.modelo || '')).trim() || '—');
-        setTexto('#vehiculoBuscadoAnioColor', [vehiculo.anio, vehiculo.color].filter(Boolean).join(' · ') || '—');
-        setTexto('#vehiculoBuscadoFecha', formatearFecha(new Date()));
-        setTexto('#vehiculoBuscadoMecanico', mecanicoActual
-            ? ((mecanicoActual.nombres || '') + ' ' + (mecanicoActual.apellidos || '')).trim() || '—'
-            : '—');
-        const infoNuevaOT = document.querySelector('#contenedorInfoNuevaOT');
-        if (infoNuevaOT) infoNuevaOT.classList.remove('d-none');
-        pintarOrigenesVehiculoOT(vehiculo);
-
-        const inicioNuevaOT = document.querySelector('#contenedorInicioNuevaOT');
-        if (inicioNuevaOT) inicioNuevaOT.classList.add('d-none');
-        const botonCrear = document.querySelector('#btnCrearOrdenDesdeVehiculo');
-        const observacionDirecta = document.querySelector('#contenedorObservacionOrdenDirecta');
-        if (observacionDirecta) observacionDirecta.classList.toggle('d-none', !botonCrear || botonCrear.disabled);
-        if (botonCrear) botonCrear.title = botonCrear.disabled
-            ? (Number(vehiculo.tiene_orden_activa) === 1 ? 'El vehículo ya tiene una orden activa' : 'El vehículo está inactivo')
-            : '';
-
-        const observacion = document.querySelector('#textareaObservacionOrdenDirecta');
-        if (observacion) observacion.value = '';
-    } catch (error) {
-        console.error(error);
-        vehiculoBuscadoOT = null;
-        const inicioNuevaOT = document.querySelector('#contenedorInicioNuevaOT');
-        if (inicioNuevaOT) inicioNuevaOT.classList.remove('d-none');
-        const infoNuevaOT = document.querySelector('#contenedorInfoNuevaOT');
-        if (infoNuevaOT) infoNuevaOT.classList.add('d-none');
-        const origenesNuevaOT = document.querySelector('#contenedorOrigenesNuevaOT');
-        if (origenesNuevaOT) origenesNuevaOT.classList.add('d-none');
-        const accionCrearOT = document.querySelector('#contenedorAccionCrearOrdenDirecta');
-        if (accionCrearOT) accionCrearOT.classList.add('d-none');
-        const observacionDirecta = document.querySelector('#contenedorObservacionOrdenDirecta');
-        if (observacionDirecta) observacionDirecta.classList.add('d-none');
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
-        mostrarToast('error', 'No se encontró el vehículo', mensaje || error.message || 'Verifica la placa e inténtalo nuevamente.');
-    }
-}
-
-// Ejecuta la búsqueda desde el botón al lado del buscador.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnBuscarVehiculoOT');
-    if (!boton) return;
-    await buscarVehiculoParaNuevaOrden();
-});
-
-// También permite buscar la placa presionando Enter.
-document.addEventListener('keydown', async function (event) {
-    const input = event.target.closest('#inputBuscarOrden');
-    if (!input || event.key !== 'Enter') return;
-    event.preventDefault();
-    await buscarVehiculoParaNuevaOrden();
-});
-
-// Crea una OT desde el origen elegido o genera una cita de ingreso automáticamente.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnCrearOrdenDesdeVehiculo');
-    if (!boton || !vehiculoBuscadoOT || boton.disabled) return;
-
-    boton.disabled = true;
-    const observacion = document.querySelector('#textareaObservacionOrdenDirecta')?.value.trim();
-    const body = {
-        id_persona: vehiculoBuscadoOT.id_persona,
-        id_sucursal: sucursalActual.id_sucursal,
-        id_vehiculo: vehiculoBuscadoOT.id_vehiculo,
-        observacion: observacion || ('Ingreso directo del vehículo ' + vehiculoBuscadoOT.placa + '.'),
-        fecha_atencion: fechaISO(new Date()),
-        ids_mecanicos: mecanicoActual ? [mecanicoActual.id_mecanico] : [],
-        items: []
-    };
-
-    try {
-        const origenesElegidos = Array.from(document.querySelectorAll('input[name="origenOrdenVehiculo"]:checked'));
-        const origenesDisponibles = document.querySelectorAll('input[name="origenOrdenVehiculo"]').length;
-        if (origenesElegidos.length === 0 && origenesDisponibles > 0) {
-            mostrarToast('advertencia', 'Seleccione un origen', 'Marque la cita, la cotización aprobada o ambas antes de crear la OT.');
-            return;
-        }
-        if (origenesElegidos.length === 0) {
-            const citaActiva = listadoGeneralCitas.find(cita =>
-                Number(cita.id_vehiculo) === Number(vehiculoBuscadoOT.id_vehiculo) &&
-                Number(cita.id_sucursal) === Number(sucursalActual.id_sucursal) &&
-                ['PENDIENTE', 'CONFIRMADA'].includes(String(cita.estado || '').toUpperCase()) &&
-                Number(cita.tiene_ot) !== 1 && !citaTieneOrden(cita.id_cita)
-            );
-            if (citaActiva) {
-                mostrarToast('advertencia', 'Cita activa existente', 'Seleccione la cita activa que ya tiene este vehículo.');
-                return;
-            }
-            body.crear_cita_automatica = true;
-        } else {
-            for (const origenElegido of origenesElegidos) {
-                const [tipo, id] = origenElegido.value.split(':');
-                if (tipo === 'CITA') {
-                    const cita = listadoGeneralCitas.find(item => Number(item.id_cita) === Number(id));
-                    if (!cita || Number(cita.id_vehiculo) !== Number(vehiculoBuscadoOT.id_vehiculo)) throw new Error('La cita seleccionada ya no está disponible.');
-                    body.id_cita = Number(cita.id_cita);
-                    if (!observacion && cita.motivo) body.observacion = cita.motivo;
-                } else {
-                    const respuesta = await axios.get('/api/buscarCotizacionConDetalle/' + id);
-                    const cot = respuesta.data && respuesta.data.cotizacion;
-                    if (!respuesta.data.ok || !cot || Number(cot.id_vehiculo) !== Number(vehiculoBuscadoOT.id_vehiculo) ||
-                        Number(cot.id_persona) !== Number(vehiculoBuscadoOT.id_persona) || Number(cot.id_sucursal) !== Number(sucursalActual.id_sucursal)) {
-                        throw new Error('La cotización seleccionada ya no está disponible para este vehículo.');
-                    }
-                    body.id_cotizacion = Number(cot.id_cotizacion);
-                    if (!observacion && !body.id_cita && cot.observacion) body.observacion = cot.observacion;
-                    body.items = (cot.items || []).map(item => ({ id_producto: item.id_producto, id_servicio: item.id_servicio, cantidad: Number(item.cantidad), precio_unitario: Number(item.precio_unitario), observacion: item.observacion || null }));
-                }
-            }
-        }
-
-        const respuesta = await axios.post('/api/registrarOrden', body);
-        if (!respuesta.data || !respuesta.data.ok || !respuesta.data.id_orden_trabajo) {
-            throw new Error((respuesta.data && respuesta.data.mensaje) || 'No se pudo crear la orden.');
-        }
-
-        mostrarToast('exito', 'Orden creada', 'La orden de trabajo quedó vinculada a su origen.');
-        const accionCrearOT = document.querySelector('#contenedorAccionCrearOrdenDirecta');
-        if (accionCrearOT) accionCrearOT.classList.add('d-none');
-        vehiculoBuscadoOT = null;
-        filtroOrdenActual = 'todas';
-        document.querySelectorAll('.filtro-orden-listado').forEach(filtro => {
-            filtro.classList.toggle('active', filtro.dataset.filtro === 'todas');
-        });
-        await Promise.all([cargarOrdenes(), cargarCitas(), cargarCotizaciones()]);
-        listarOrdenes();
-        await cargarOrdenActual(respuesta.data.id_orden_trabajo);
-        if (ordenActual) {
-            const modalNuevaOT = document.querySelector('#modalNuevaOrdenOT');
-            if (modalNuevaOT && modalNuevaOT.classList.contains('show')) {
-                await new Promise(resolve => {
-                    modalNuevaOT.addEventListener('hidden.bs.modal', resolve, { once: true });
-                    cerrarModal('#modalNuevaOrdenOT');
-                });
-            }
-            abrirModal('#modalGestionOrdenes');
+        await cargarOrdenes();
+        listarOrdenesListado();
+        await cargarDetalleOrden(idOrden);
+
+        if (nuevoEstado === 'FINALIZADA') {
+            await cerrarModalOrdenAntesDeMostrarTicket();
+            await mostrarTicketTrasFinalizar(idOrden);
         }
     } catch (error) {
-        console.error(error);
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
-        mostrarToast('error', 'No se pudo crear la orden', mensaje || error.message || 'Inténtalo nuevamente.');
+        console.error('Error cambiando el estado de la orden:', error);
+        mostrarToast('error', 'No se pudo actualizar la orden', error.response?.data?.mensaje || 'Ocurrió un error al cambiar su estado.');
     } finally {
         boton.disabled = false;
     }
 });
 
-// Maneja el evento input del control #inputBuscarServicioOT.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarServicioOT');
-    if (!input) return;
-    busquedaServicioOT = input.value.trim();
-    poblarListaServiciosOT();
-});
+// Cerrar el detalle de la OT antes de abrir el visor del ticket.
+function cerrarModalOrdenAntesDeMostrarTicket() {
+    const modal = document.querySelector('#modalGestionOrdenes');
+    if (!modal?.classList.contains('show')) return Promise.resolve();
 
-// Maneja el evento input del control #inputBuscarProductoOT.
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputBuscarProductoOT');
-    if (!input) return;
-    busquedaProductoOT = input.value.trim();
-    poblarListaProductosOT();
-});
+    return new Promise(resolve => {
+        modal.addEventListener('hidden.bs.modal', resolve, { once: true });
+        bootstrap.Modal.getOrCreateInstance(modal).hide();
+    });
+}
 
-// Maneja el evento click del control .item-orden.
-document.addEventListener('click', async function (event) {
-    const item = event.target.closest('.item-orden');
-    if (!item) return;
-
-    const idOrden = item.dataset.id;
-    if (!idOrden) return;
-
-    // Flush del consumo pendiente antes de cambiar de orden
-    await flushAutoguardadoConsumo();
-
-    document.querySelectorAll('.item-orden').forEach(b => b.classList.remove('active'));
-    item.classList.add('active');
-
-    await cargarOrdenActual(idOrden);
-});
-
-// Maneja el evento keypress del control #inputIrPaginaOrdenes.
-document.addEventListener('keypress', function (event) {
-    const input = event.target.closest('#inputIrPaginaOrdenes');
-    if (!input) return;
-    if (event.key !== 'Enter') return;
-
-    event.preventDefault();
-    const pagina = Number(input.value);
-    if (!pagina || isNaN(pagina) || pagina < 1) return;
-
-    const totalPaginas = Math.max(1, Math.ceil(listadoGeneralOrdenes.length / porPaginaOrdenes));
-    paginaOrdenesActual = Math.min(pagina, totalPaginas);
-    listarOrdenes();
-});
-
-// Obtiene o crea el ticket de una orden finalizada y devuelve sus datos.
+// Obtener el comprobante de ticket que corresponde a una OT finalizada.
 async function obtenerTicketOT(idOrden) {
-    const respuesta = await axios.post('/api/emitirTicketOT/' + idOrden);
-    const ticket = respuesta.data && respuesta.data.ticket;
+    const response = await axios.post(`/api/emitirTicketOT/${idOrden}`);
+    const ticket = response.data?.ticket;
 
-    if (!respuesta.data || !respuesta.data.ok || !ticket || !ticket.id_comprobante) {
-        throw new Error((respuesta.data && respuesta.data.mensaje) || 'No se pudo preparar el ticket.');
+    if (!response.data?.ok || !ticket?.id_comprobante) {
+        throw new Error(response.data?.mensaje || 'No se pudo preparar el ticket.');
     }
 
     return ticket;
 }
 
-// Carga el PDF dentro del modal para verlo y descargarlo desde la misma página.
-async function mostrarPDFTicketOT(idComprobante, tipo = 'general', mostrarFiltrosFinalizacion = false, formato = ticketPDFActualFormato) {
-    const modal = document.querySelector('#modalTicketPDF');
-    const visor = document.querySelector('#iframeTicketPDF');
-    const botonDescargar = document.querySelector('#btnDescargarTicketPDF');
-    const selectorFormato = document.querySelector('#contenedorFormatoTicket');
-    const filtrosFinalizacion = document.querySelector('#contenedorFiltrosTicketFinalizacion');
-
-    if (!modal || !visor || !botonDescargar) throw new Error('No se encontró la ventana del ticket en la página.');
-
-    const respuesta = await axios.get('/api/descargarTicketPDFOT/' + idComprobante, {
-        params: { tipo, formato },
-        responseType: 'blob'
-    });
-    const archivo = new Blob([respuesta.data], { type: 'application/pdf' });
-    const urlArchivo = URL.createObjectURL(archivo);
-    const disposicion = respuesta.headers && respuesta.headers['content-disposition'];
-    const coincidencia = /filename="?([^";]+)"?/i.exec(disposicion || '');
-
-    if (ticketPDFActualURL) URL.revokeObjectURL(ticketPDFActualURL);
-    ticketPDFActualURL = urlArchivo;
-    ticketPDFActualComprobante = idComprobante;
-    ticketPDFActualTipo = tipo;
-    ticketPDFActualFormato = formato;
-    ticketPDFActualNombre = coincidencia ? coincidencia[1] : 'ticket-ot-' + idComprobante + '-' + tipo + '-' + formato + '.pdf';
-    visor.src = urlArchivo;
-    botonDescargar.disabled = false;
-    if (selectorFormato) selectorFormato.classList.remove('d-none');
-    document.querySelectorAll('.filtro-formato-ticket').forEach(boton => {
-        const seleccionado = boton.dataset.formato === formato;
-        boton.classList.toggle('active', seleccionado);
-        boton.setAttribute('aria-pressed', String(seleccionado));
-    });
-    if (filtrosFinalizacion) filtrosFinalizacion.classList.toggle('d-none', !mostrarFiltrosFinalizacion);
-    if (mostrarFiltrosFinalizacion) {
-        document.querySelectorAll('.filtro-ticket-finalizacion').forEach(boton => {
-            boton.classList.toggle('active', boton.dataset.tipo === tipo);
-        });
-    }
-    bootstrap.Modal.getOrCreateInstance(modal).show();
-}
-
-// Cambia el tamaño de página manteniendo el contenido seleccionado del ticket.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.filtro-formato-ticket');
-    if (!boton || !ticketPDFActualComprobante || ticketPDFCargando) return;
-
-    const formato = boton.dataset.formato || '80mm';
-    if (formato === ticketPDFActualFormato) return;
-
-    const filtrosFinalizacion = document.querySelector('#contenedorFiltrosTicketFinalizacion');
-    const mostrarFiltrosFinalizacion = Boolean(filtrosFinalizacion && !filtrosFinalizacion.classList.contains('d-none'));
-    ticketPDFCargando = true;
-    document.querySelectorAll('.filtro-formato-ticket').forEach(item => { item.disabled = true; });
-
-    try {
-        await mostrarPDFTicketOT(ticketPDFActualComprobante, ticketPDFActualTipo, mostrarFiltrosFinalizacion, formato);
-    } catch (error) {
-        console.error(error);
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
-        mostrarToast('error', 'No se pudo cambiar el formato', mensaje || error.message || 'Inténtalo nuevamente.');
-    } finally {
-        ticketPDFCargando = false;
-        document.querySelectorAll('.filtro-formato-ticket').forEach(item => { item.disabled = false; });
-    }
-});
-
-// Habilita solo los formatos que tienen conceptos en la orden recién finalizada.
+// Habilitar los filtros del ticket según los conceptos de la OT finalizada.
 function prepararFiltrosTicketFinalizacion(ticket) {
-    const items = ticket.items || [];
+    const items = Array.isArray(ticket.items) ? ticket.items : itemsOT;
     const disponibles = {
-        general: items.length > 0,
-        servicios: items.some(item => String(item.descripcion || '').startsWith('Servicio:')),
-        productos: items.some(item => String(item.descripcion || '').startsWith('Producto:'))
+        general: true,
+        servicios: items.some(item => String(item.tipo || '').toUpperCase() === 'SERVICIO' || item.id_servicio != null || /^servicio:/i.test(String(item.descripcion || ''))),
+        productos: items.some(item => String(item.tipo || '').toUpperCase() === 'PRODUCTO' || item.id_producto != null || /^producto:/i.test(String(item.descripcion || '')))
     };
     const contenedor = document.querySelector('#contenedorFiltrosTicketFinalizacion');
-    if (contenedor) contenedor.classList.remove('d-none');
+    contenedor?.classList.remove('d-none');
+
     document.querySelectorAll('.filtro-ticket-finalizacion').forEach(boton => {
         boton.dataset.disponible = String(Boolean(disponibles[boton.dataset.tipo]));
         boton.disabled = !disponibles[boton.dataset.tipo];
-        boton.classList.toggle('active', boton.dataset.tipo === 'general');
+        const activo = boton.dataset.tipo === 'general';
+        boton.classList.toggle('active', activo);
+        boton.setAttribute('aria-pressed', String(activo));
     });
 }
 
-// Cambia la vista previa al tipo seleccionado después de finalizar la orden.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.filtro-ticket-finalizacion');
-    const contenedor = document.querySelector('#contenedorFiltrosTicketFinalizacion');
-    if (!boton || !contenedor || contenedor.classList.contains('d-none') || boton.disabled || ticketPDFCargando) return;
-    if (!ticketPDFActualComprobante) return;
-
-    ticketPDFCargando = true;
-    document.querySelectorAll('.filtro-ticket-finalizacion').forEach(item => { item.disabled = true; });
-    try {
-        await mostrarPDFTicketOT(ticketPDFActualComprobante, boton.dataset.tipo || 'general', true);
-    } catch (error) {
-        console.error(error);
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
-        mostrarToast('error', 'No se pudo cambiar el ticket', mensaje || error.message || 'Inténtalo nuevamente.');
-    } finally {
-        ticketPDFCargando = false;
-        document.querySelectorAll('.filtro-ticket-finalizacion').forEach(item => {
-            item.disabled = item.dataset.disponible !== 'true';
-        });
-    }
-});
-
-// Libera el PDF cuando se cierra el modal.
-function limpiarTicketPDFActual() {
-    const visor = document.querySelector('#iframeTicketPDF');
-    const botonDescargar = document.querySelector('#btnDescargarTicketPDF');
-    if (visor) visor.src = 'about:blank';
-    if (botonDescargar) botonDescargar.disabled = true;
-    const filtrosFinalizacion = document.querySelector('#contenedorFiltrosTicketFinalizacion');
-    const selectorFormato = document.querySelector('#contenedorFormatoTicket');
-    if (filtrosFinalizacion) filtrosFinalizacion.classList.add('d-none');
-    if (selectorFormato) selectorFormato.classList.add('d-none');
-    ticketPDFActualComprobante = null;
-    ticketPDFActualTipo = 'general';
-    ticketPDFActualFormato = '80mm';
-    ticketPDFCargando = false;
-    document.querySelectorAll('.filtro-formato-ticket').forEach(boton => {
-        const seleccionado = boton.dataset.formato === '80mm';
-        boton.classList.toggle('active', seleccionado);
-        boton.setAttribute('aria-pressed', String(seleccionado));
-        boton.disabled = false;
-    });
-
-    if (ticketPDFActualURL) {
-        const urlAnterior = ticketPDFActualURL;
-        ticketPDFActualURL = null;
-        setTimeout(() => URL.revokeObjectURL(urlAnterior), 1000);
-    }
-}
-
-// Crea el ticket y lo muestra en el modal después de finalizar la orden.
+// Abrir el ticket PDF al finalizar; el historial permite reintentarlo si falla.
 async function mostrarTicketTrasFinalizar(idOrden) {
     try {
         const ticket = await obtenerTicketOT(idOrden);
         prepararFiltrosTicketFinalizacion(ticket);
         await mostrarPDFTicketOT(ticket.id_comprobante, 'general', true);
     } catch (error) {
-        console.error(error);
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
+        console.error('Error preparando el ticket de la OT finalizada:', error);
         mostrarToast(
             'advertencia',
             'Orden finalizada',
-            (mensaje || error.message || 'No se pudo preparar el ticket.') + ' Puedes reintentarlo desde el historial.'
+            (error.response?.data?.mensaje || error.message || 'No se pudo preparar el ticket.') + ' Puedes reintentarlo desde el historial.'
         );
     }
 }
 
-// Maneja el evento click del control .cambiar-estado-orden.
+// El historial es de solo lectura: presenta el consumo, las evidencias y el ticket de una OT cerrada.
+// Mostrar detalle, evidencias y ticket de una orden finalizada.
 document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.cambiar-estado-orden');
-    if (!boton) return;
-    if (!ordenActual) return;
-    if (boton.disabled) return;
+    const boton = event.target.closest('.btn-ver-historial');
+    if (!boton || !boton.dataset.id) return;
 
-    const nuevoEstado = boton.dataset.estado;
-    if (!nuevoEstado) return;
-
-    const transicionesPermitidas = {
-        'PENDIENTE':  ['EN PROCESO'],
-        'EN PROCESO': ['FINALIZADA'],
-        'FINALIZADA': [],
-        'CANCELADA':  []
-    };
-    const permitidos = transicionesPermitidas[ordenActual.estado] || [];
-    if (!permitidos.includes(nuevoEstado)) {
-        mostrarToast('advertencia', 'No permitido', `No se puede pasar de ${ordenActual.estado} a ${nuevoEstado}`);
-        return;
-    }
-
-    const mensaje = nuevoEstado === 'FINALIZADA'
-        ? '¿Finalizar esta orden? Ya no podrá modificar el consumo.'
-        : `¿Cambiar el estado de la orden a "${nuevoEstado}"?`;
-    const confirmar = await confirmarAccionModal({
-        titulo: nuevoEstado === 'FINALIZADA' ? 'Finalizar orden' : 'Cambiar estado de orden',
-        mensaje: mensaje,
-        textoConfirmar: nuevoEstado === 'FINALIZADA' ? 'Finalizar orden' : 'Cambiar estado',
-        peligro: nuevoEstado === 'FINALIZADA'
-    });
-    if (!confirmar) return;
-
-    // Si vamos a finalizar, asegurar que el consumo esté persistido
-    if (nuevoEstado === 'FINALIZADA') {
-        await flushAutoguardadoConsumo();
-        if (_autoguardadoConsumoPendiente) {
-            mostrarToast('advertencia', 'Guardado pendiente',
-                'No se pudo guardar el consumo. Revisa y reintenta antes de finalizar.');
-            return;
-        }
-    }
-
-    const idOrdenActualizada = ordenActual.id_orden_trabajo;
-
+    boton.disabled = true;
     try {
-        const res = await axios.patch('/api/cambiarEstadoOrden/' + idOrdenActualizada, {
-            estado: nuevoEstado
+        const response = await axios.get(`/api/buscarOrdenConDetalle/${boton.dataset.id}`);
+        const orden = response.data.orden;
+        if (!response.data.ok || !orden) throw new Error(response.data.mensaje || 'No se pudo cargar la orden.');
+
+        ordenHistorialActual = orden;
+        detallesTicketHistorial = orden.detalles || [];
+        tipoTicketHistorialActual = 'general';
+        const modal = document.querySelector('#modalVerHistorial');
+        modal.dataset.idOrden = orden.id_orden_trabajo;
+        document.querySelectorAll('.filtro-ticket-historial').forEach(filtro => {
+            const activo = filtro.dataset.filtroTicket === 'general';
+            filtro.classList.toggle('active', activo);
+            filtro.setAttribute('aria-pressed', String(activo));
         });
 
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
-            return;
-        }
-
-        if (nuevoEstado === 'FINALIZADA') {
-            await mostrarTicketTrasFinalizar(idOrdenActualizada);
-        } else {
-            mostrarToast('exito', 'Correcto', 'Estado actualizado a ' + nuevoEstado);
-        }
-
-        await cargarOrdenes();
-        await cargarCitas();
-        await cargarOrdenActual(idOrdenActualizada);
-        listarOrdenes();
-
+        document.querySelector('#verHistorialCodigo').textContent = `OT-${String(orden.id_orden_trabajo).padStart(4, '0')}`;
+        document.querySelector('#verHistorialFecha').textContent = formatearFechaDashboard(orden.fecha_atencion);
+        document.querySelector('#verHistorialCliente').textContent = [orden.cliente_nombres, orden.cliente_apellidos].filter(Boolean).join(' ') || '—';
+        document.querySelector('#verHistorialVehiculo').textContent = [orden.placa, [orden.marca, orden.modelo].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || '—';
+        document.querySelector('#verHistorialDescripcion').textContent = orden.observacion || '—';
+        renderDetallesTicketHistorial();
+        await cargarEvidenciasHistorial(orden.id_orden_trabajo);
+        bootstrap.Modal.getOrCreateInstance(modal).show();
     } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Maneja el evento click del control .btn-agregar-servicio-ot.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-agregar-servicio-ot');
-    if (!boton) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    const idServicio = boton.dataset.id;
-    if (!idServicio) return;
-
-    const servicio = listadoGeneralServicios.find(s => s.id_servicio == idServicio);
-    if (!servicio) return;
-
-    const precio = Number(servicio.precio_regular || servicio.precio_base || 0);
-
-    // Si ya existe el servicio en la lista → solo incrementar cantidad
-    const existente = itemsOT.find(it => it.id_servicio == idServicio);
-
-    if (existente) {
-        existente.cantidad = Number(existente.cantidad) + 1;
-        existente.subtotal = Number(existente.precio_unitario) * existente.cantidad;
-    } else {
-        itemsOT.push({
-            id_producto: null,
-            id_servicio: Number(idServicio),
-            tipo: 'SERVICIO',
-            descripcion: servicio.nombre,
-            cantidad: 1,
-            precio_unitario: precio,
-            subtotal: precio
-        });
-    }
-
-    listarItemsOT();
-    recalcularTotalesOT();
-    programarAutoguardadoConsumo();
-
-    // Reset búsqueda servicios OT
-    busquedaServicioOT = '';
-    const inp = document.querySelector('#inputBuscarServicioOT');
-    if (inp) inp.value = '';
-    poblarListaServiciosOT();
-});
-
-// Maneja el evento click del control .btn-agregar-producto-ot.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-agregar-producto-ot');
-    if (!boton) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    const idProducto = boton.dataset.id;
-    if (!idProducto) return;
-
-    const producto = listadoGeneralProductos.find(p => p.id_producto == idProducto);
-    if (!producto) return;
-
-    const precio = Number(producto.precio_venta || 0);
-
-    // Si ya existe el producto en la lista → solo incrementar cantidad
-    const existente = itemsOT.find(it => it.id_producto == idProducto);
-
-    if (existente) {
-        existente.cantidad = Number(existente.cantidad) + 1;
-        existente.subtotal = Number(existente.precio_unitario) * existente.cantidad;
-    } else {
-        itemsOT.push({
-            id_producto: Number(idProducto),
-            id_servicio: null,
-            tipo: 'PRODUCTO',
-            descripcion: producto.nombre,
-            cantidad: 1,
-            precio_unitario: precio,
-            subtotal: precio
-        });
-    }
-
-    listarItemsOT();
-    recalcularTotalesOT();
-    programarAutoguardadoConsumo();
-
-    // Reset búsqueda productos OT
-    busquedaProductoOT = '';
-    const inp = document.querySelector('#inputBuscarProductoOT');
-    if (inp) inp.value = '';
-    poblarListaProductosOT();
-});
-
-// Maneja el evento click del control .btn-sumar-ot.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-sumar-ot');
-    if (!boton) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
-
-    const item = itemsOT[index];
-    if (!item) return;
-
-    item.cantidad = Number(item.cantidad) + 1;
-    item.subtotal = Number(item.precio_unitario) * item.cantidad;
-
-    listarItemsOT();
-    recalcularTotalesOT();
-    programarAutoguardadoConsumo();
-});
-
-// Maneja el evento click del control .btn-restar-ot.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-restar-ot');
-    if (!boton) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
-
-    const item = itemsOT[index];
-    if (!item) return;
-
-    item.cantidad = Number(item.cantidad) - 1;
-    if (item.cantidad < 1) item.cantidad = 1;
-    item.subtotal = Number(item.precio_unitario) * item.cantidad;
-
-    listarItemsOT();
-    recalcularTotalesOT();
-    programarAutoguardadoConsumo();
-});
-
-// Maneja el evento change del control .input-cantidad-ot.
-document.addEventListener('change', function (event) {
-    const input = event.target.closest('.input-cantidad-ot');
-    if (!input) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    const index = Number(input.dataset.index);
-    if (isNaN(index)) return;
-
-    const item = itemsOT[index];
-    if (!item) return;
-
-    let cant = Number(input.value);
-    if (!cant || cant < 1) cant = 1;
-
-    item.cantidad = cant;
-    item.subtotal = Number(item.precio_unitario) * cant;
-
-    listarItemsOT();
-    recalcularTotalesOT();
-    programarAutoguardadoConsumo();
-});
-
-// Maneja el evento click del control .btn-quitar-ot.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-quitar-ot');
-    if (!boton) return;
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') return;
-
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
-
-    itemsOT.splice(index, 1);
-
-    listarItemsOT();
-    recalcularTotalesOT();
-    programarAutoguardadoConsumo();
-});
-
-// Maneja el evento click del control #btnSubirEvidencias.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('#btnSubirEvidencias');
-    if (!boton) return;
-
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') {
-        mostrarToast('advertencia', 'No permitido', 'Solo puede subir evidencias cuando la orden está EN PROCESO');
-        return;
-    }
-
-    const input = document.querySelector('#inputEvidencias');
-    if (!input) return;
-
-    input.click();
-});
-
-// Maneja el evento change del control #inputEvidencias.
-document.addEventListener('change', function (event) {
-    const input = event.target.closest('#inputEvidencias');
-    if (!input) return;
-
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') {
-        input.value = '';
-        return;
-    }
-
-    const archivos = Array.from(input.files || []);
-    if (archivos.length === 0) return;
-
-    const titulo = (document.querySelector('#inputTituloEvidencia').value || '').trim();
-    const descripcion = (document.querySelector('#textareaDescripcionEvidencia').value || '').trim();
-
-    for (const archivo of archivos) {
-        if (!archivo.type || !archivo.type.startsWith('image/')) {
-            mostrarToast('advertencia', 'Formato no permitido', archivo.name + ' no es un archivo de imagen.');
-            continue;
-        }
-        if (archivo.size <= 0) {
-            mostrarToast('advertencia', 'Archivo vacío', archivo.name + ' no contiene datos.');
-            continue;
-        }
-        if (archivo.size > MAX_MB_EVIDENCIA * 1024 * 1024) {
-            mostrarToast('advertencia', 'Archivo muy grande',
-                `${archivo.name} supera ${MAX_MB_EVIDENCIA} MB`);
-            continue;
-        }
-
-        if (evidenciasGuardadas.length + evidenciasPendientes.length >= MAX_EVIDENCIAS) {
-            mostrarToast('advertencia', 'Límite alcanzado',
-                `Máximo ${MAX_EVIDENCIAS} evidencias por orden`);
-            break;
-        }
-
-        const urlPreview = URL.createObjectURL(archivo);
-
-        evidenciasPendientes.push({
-            archivo,
-            titulo,
-            descripcion,
-            urlPreview
-        });
-        archivosEvidenciaPendientes.push(archivo);
-    }
-
-    const inputTitulo = document.querySelector('#inputTituloEvidencia');
-    if (inputTitulo) inputTitulo.value = '';
-    const txtDesc = document.querySelector('#textareaDescripcionEvidencia');
-    if (txtDesc) txtDesc.value = '';
-
-    input.value = '';
-    pintarEvidenciasOT();
-});
-
-// Maneja el evento click del control .btn-quitar-evidencia-pendiente.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-quitar-evidencia-pendiente');
-    if (!boton) return;
-
-    const index = Number(boton.dataset.index);
-    if (isNaN(index)) return;
-
-    const eliminada = evidenciasPendientes.splice(index, 1)[0];
-    if (eliminada && eliminada.urlPreview) {
-        URL.revokeObjectURL(eliminada.urlPreview);
-    }
-
-    pintarEvidenciasOT();
-});
-
-// Maneja el evento click del control .evidencia-card-quitar.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.evidencia-card-quitar');
-    if (!boton) return;
-    if (boton.classList.contains('btn-quitar-evidencia-pendiente')) return;
-
-    if (!ordenActual || ordenActual.estado !== 'EN PROCESO') {
-        mostrarToast('advertencia', 'No permitido', 'Solo puede eliminar evidencias cuando la orden está EN PROCESO');
-        return;
-    }
-
-    const idEvidencia = boton.dataset.id;
-    if (!idEvidencia) return;
-
-    const confirmar = await confirmarAccionModal({
-        titulo: 'Eliminar evidencia',
-        mensaje: '¿Eliminar esta evidencia?',
-        textoConfirmar: 'Eliminar',
-        peligro: true
-    });
-    if (!confirmar) return;
-
-    try {
-        const res = await axios.delete('/api/eliminarEvidencia/' + idEvidencia);
-
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
-            return;
-        }
-
-        mostrarToast('exito', 'Correcto', 'Evidencia eliminada');
-
-        await cargarInformePorOrden(ordenActual.id_orden_trabajo);
-        pintarEvidenciasOT();
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
-    }
-});
-
-// Maneja el evento click del control #btnGuardarEvidencias.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnGuardarEvidencias');
-    if (!boton) return;
-    if (!ordenActual) return;
-
-    if (ordenActual.estado !== 'EN PROCESO') {
-        mostrarToast('advertencia', 'No permitido', 'Solo puede guardar evidencias cuando la orden está EN PROCESO');
-        return;
-    }
-
-    if (evidenciasPendientes.length === 0) {
-        mostrarToast('advertencia', 'Sin evidencias', 'Suba al menos una imagen');
-        return;
-    }
-
-    if (_enviandoEvidencias) return;
-    _enviandoEvidencias = true;
-
-    try {
-        if (!idInformeActual) {
-            if (!mecanicoActual) {
-                mostrarToast('error', 'Error', 'No se encontró tu registro de mecánico');
-                return;
-            }
-
-            const resCrear = await axios.post(
-                '/api/obtenerOCrearInforme/' + ordenActual.id_orden_trabajo,
-                { id_mecanico: mecanicoActual.id_mecanico }
-            );
-
-            if (!resCrear.data.ok || !resCrear.data.informe) {
-                mostrarToast('error', 'Error', 'No se pudo crear el informe');
-                return;
-            }
-
-            idInformeActual = resCrear.data.informe.id_informe;
-        }
-
-        const formData = new FormData();
-
-        evidenciasPendientes.forEach(ev => {
-            formData.append('evidencias', ev.archivo);
-
-            let descripcion = '';
-            if (ev.titulo) descripcion += ev.titulo;
-            if (ev.descripcion) {
-                if (descripcion) descripcion += ' — ';
-                descripcion += ev.descripcion;
-            }
-            formData.append('descripciones[]', descripcion);
-        });
-
-        const res = await axios.post(
-            '/api/agregarEvidencias/' + idInformeActual,
-            formData,
-            { headers: { 'Content-Type': 'multipart/form-data' } }
-        );
-
-        if (!res.data.ok) {
-            mostrarToast('error', 'Error', res.data.mensaje);
-            return;
-        }
-
-        mostrarToast('exito', 'Correcto', 'Evidencias guardadas');
-
-        evidenciasPendientes.forEach(ev => {
-            if (ev.urlPreview) URL.revokeObjectURL(ev.urlPreview);
-        });
-        evidenciasPendientes = [];
-        archivosEvidenciaPendientes = [];
-
-        await cargarInformePorOrden(ordenActual.id_orden_trabajo);
-        pintarEvidenciasOT();
-
-    } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
+        mostrarToast('error', 'No se pudo abrir la orden', error.response?.data?.mensaje || error.message || 'Ocurrió un error al cargarla.');
     } finally {
-        _enviandoEvidencias = false;
+        boton.disabled = false;
     }
 });
 
-// Filtra la tabla del historial y recalcula el monto del PDF seleccionado.
-function renderDetallesTicketHistorial() {
-    const contenedor = document.querySelector('#contenedorVerHistorialConsumo');
-    const template = document.querySelector('#templateFilaConsumoHistorial');
-    const botonImprimir = document.querySelector('#btnImprimirTicketHistorial');
-    if (!contenedor || !template) return;
-
-    const tipo = tipoTicketHistorialActual;
-    const items = detallesTicketHistorial.filter(item => {
-        if (tipo === 'general') return true;
-        const esProducto = String(item.tipo || '').toUpperCase() === 'PRODUCTO' || item.id_producto != null;
-        return tipo === 'productos' ? esProducto : !esProducto;
-    });
-
-    contenedor.innerHTML = '';
-    items.forEach(item => {
-        const cantidad = Number(item.cantidad || 0);
-        const precio = Number(item.precio_unitario || 0);
-        const subtotal = Number(item.subtotal || precio * cantidad);
-        const clone = template.content.cloneNode(true);
-        clone.querySelector('.nombre-consumo').textContent = item.descripcion || '—';
-        clone.querySelector('.cantidad-consumo').textContent = cantidad;
-        clone.querySelector('.precio-consumo').textContent = 'S/ ' + precio.toFixed(2);
-        clone.querySelector('.subtotal-consumo').textContent = 'S/ ' + subtotal.toFixed(2);
-        contenedor.appendChild(clone);
-    });
-
-    if (items.length === 0) {
-        const fila = document.createElement('tr');
-        fila.innerHTML = '<td colspan="4" class="text-center text-muted py-3">No hay conceptos de este tipo en la orden.</td>';
-        contenedor.appendChild(fila);
-    }
-
-    const totalConceptos = sumarImportesItems(items);
-    const totales = desglosarIgvIncluido(totalConceptos, obtenerTasaIgv(ordenHistorialActual));
-    setTexto('#verHistorialSubtotalConsumo', 'S/ ' + totales.subtotal.toFixed(2));
-    setTexto('#verHistorialIgvConsumo', 'S/ ' + totales.igv.toFixed(2));
-    setTexto('#verHistorialTotalConsumo', 'S/ ' + totales.total.toFixed(2));
-    setTexto('#etiquetaIGVHistorial', 'IGV (' + totales.tasa_igv + '%):');
-    if (botonImprimir) botonImprimir.disabled = items.length === 0;
-}
-
-// Cambia el filtro que se usará tanto en la tabla como en el PDF.
+// Cambiar el filtro de conceptos del detalle histórico.
 document.addEventListener('click', function (event) {
     const boton = event.target.closest('.filtro-ticket-historial');
     if (!boton) return;
-
     tipoTicketHistorialActual = boton.dataset.filtroTicket || 'general';
-    document.querySelectorAll('.filtro-ticket-historial').forEach(item => {
-        item.classList.toggle('active', item === boton);
+    document.querySelectorAll('.filtro-ticket-historial').forEach(filtro => {
+        const activo = filtro === boton;
+        filtro.classList.toggle('active', activo);
+        filtro.setAttribute('aria-pressed', String(activo));
     });
     renderDetallesTicketHistorial();
 });
 
-// Abre el ticket de una orden finalizada desde el historial.
+// Renderizar el consumo filtrado y sus importes.
+function renderDetallesTicketHistorial() {
+    const contenedor = document.querySelector('#contenedorVerHistorialConsumo');
+    const plantilla = document.querySelector('#templateFilaConsumoHistorial');
+    const botonImprimir = document.querySelector('#btnImprimirTicketHistorial');
+    if (!contenedor || !plantilla) return;
+
+    const items = detallesTicketHistorial.filter(item => {
+        if (tipoTicketHistorialActual === 'general') return true;
+        const esProducto = String(item.tipo || '').toUpperCase() === 'PRODUCTO' || item.id_producto != null;
+        return tipoTicketHistorialActual === 'productos' ? esProducto : !esProducto;
+    });
+    contenedor.innerHTML = '';
+    items.forEach(item => {
+        const cantidad = Number(item.cantidad || 0);
+        const precio = Number(item.precio_unitario || 0);
+        const subtotal = Number(item.subtotal ?? precio * cantidad);
+        const fila = plantilla.content.cloneNode(true);
+        fila.querySelector('.nombre-consumo').textContent = item.descripcion || '—';
+        fila.querySelector('.cantidad-consumo').textContent = String(cantidad);
+        fila.querySelector('.precio-consumo').textContent = `S/ ${precio.toFixed(2)}`;
+        fila.querySelector('.subtotal-consumo').textContent = `S/ ${subtotal.toFixed(2)}`;
+        contenedor.appendChild(fila);
+    });
+    if (!items.length) {
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 4;
+        celda.className = 'text-center text-muted py-3';
+        celda.textContent = 'No hay conceptos de este tipo en la orden.';
+        fila.appendChild(celda);
+        contenedor.appendChild(fila);
+    }
+
+    const total = items.reduce((suma, item) => suma + Number(item.subtotal ?? Number(item.precio_unitario || 0) * Number(item.cantidad || 0)), 0);
+    const tasa = Number(ordenHistorialActual?.tasa_igv ?? ordenHistorialActual?.sucursal_igv ?? 18);
+    const subtotal = tasa > 0 ? total / (1 + tasa / 100) : total;
+    document.querySelector('#verHistorialSubtotalConsumo').textContent = `S/ ${subtotal.toFixed(2)}`;
+    document.querySelector('#verHistorialIgvConsumo').textContent = `S/ ${(total - subtotal).toFixed(2)}`;
+    document.querySelector('#verHistorialTotalConsumo').textContent = `S/ ${total.toFixed(2)}`;
+    document.querySelector('#etiquetaIGVHistorial').textContent = `IGV (${tasa}%):`;
+    if (botonImprimir) botonImprimir.disabled = items.length === 0;
+}
+
+// Cargar evidencias históricas en modo de solo lectura.
+async function cargarEvidenciasHistorial(idOrden) {
+    const contenedor = document.querySelector('#contenedorEvidenciasHistorial');
+    const album = document.querySelector('#albumEvidenciasHistorial');
+    album.innerHTML = '';
+    contenedor.classList.add('d-none');
+    try {
+        const response = await axios.get(`/api/buscarInformePorOrden/${idOrden}`);
+        const evidencias = response.data.informe?.evidencias || [];
+        const plantilla = document.querySelector('#templateEvidenciaGuardada').content;
+        evidencias.forEach(evidencia => {
+            const clone = plantilla.cloneNode(true);
+            clone.querySelector('.evidencia-card-img').src = evidencia.url_archivo || '';
+            clone.querySelector('.evidencia-card-desc').textContent = evidencia.descripcion || '';
+            clone.querySelector('.evidencia-card-fecha').textContent = evidencia.fecha_registro ? formatearFechaDashboard(evidencia.fecha_registro) : '';
+            clone.querySelector('.evidencia-card-quitar')?.remove();
+            album.appendChild(clone);
+        });
+        contenedor.classList.toggle('d-none', evidencias.length === 0);
+    } catch (error) {
+        if (error.response?.status !== 404) console.error('Error cargando evidencias del historial:', error);
+    }
+}
+
+// Formatear importes de la vista visual de boleta o factura.
+function formatearMontoComprobanteVisual(valor) {
+    const importe = Number(valor);
+    return `S/ ${(Number.isFinite(importe) ? importe : 0).toFixed(2)}`;
+}
+
+// Esta boleta/factura es una vista visual referencial; no emite ni guarda un comprobante tributario.
+// Pintar la muestra referencial sin emitir ni guardar un comprobante.
+function renderVistaPreviaComprobanteVisual() {
+    const orden = ordenHistorialActual;
+    if (!orden) return;
+
+    const esFactura = tipoComprobanteVisualActual === 'FACTURA';
+    const nombreCliente = [orden.cliente_nombres, orden.cliente_apellidos].filter(Boolean).join(' ').trim() || '—';
+    const items = Array.isArray(orden.detalles) ? orden.detalles : [];
+    const totalItems = items.reduce((suma, item) => {
+        const cantidad = Number(item.cantidad || 0);
+        const precio = Number(item.precio_unitario || 0);
+        const subtotal = Number(item.subtotal ?? cantidad * precio);
+        return suma + (Number.isFinite(subtotal) ? subtotal : 0);
+    }, 0);
+    const total = Number(orden.total ?? orden.monto_total ?? totalItems);
+    const tasaConfigurada = Number(orden.tasa_igv ?? orden.sucursal_igv ?? sucursalActual?.igv ?? 18);
+    const tasa = Number.isFinite(tasaConfigurada) && tasaConfigurada >= 0 ? tasaConfigurada : 18;
+    const totalValido = Number.isFinite(total) ? total : totalItems;
+    const subtotal = tasa > 0 ? totalValido / (1 + tasa / 100) : totalValido;
+    const igv = totalValido - subtotal;
+    const tipoDocumento = String(orden.tipo_documento || '').trim().toUpperCase();
+    const documentoRegistrado = String(orden.documento || '').trim();
+    const rucRegistradoValido = tipoDocumento === 'RUC' && /^\d{11}$/.test(documentoRegistrado);
+    const inputRuc = document.querySelector('#inputRucFacturaVisual');
+    const rucIngresado = String(inputRuc?.value || '').trim();
+    const rucValido = rucRegistradoValido || /^\d{11}$/.test(rucIngresado);
+    const rucFactura = rucRegistradoValido ? documentoRegistrado : rucIngresado;
+    const campoRuc = document.querySelector('#campoRucFacturaVisual');
+    const avisoRuc = document.querySelector('#avisoRucFacturaVisual');
+    const sucursalCoincide = !orden.id_sucursal || Number(orden.id_sucursal) === Number(sucursalActual?.id_sucursal);
+    const rucEmisor = orden.sucursal_ruc || orden.ruc_sucursal || (sucursalCoincide ? sucursalActual?.ruc : null);
+    const direccionEmisor = orden.sucursal_direccion || orden.direccion_sucursal || (sucursalCoincide ? sucursalActual?.direccion : null);
+
+    document.querySelector('#previewEmisorComprobante').textContent = orden.sucursal_nombre || (sucursalCoincide ? sucursalActual?.nombre : null) || 'Taller';
+    document.querySelector('#previewRucEmisor').textContent = rucEmisor || 'No disponible en esta vista';
+    document.querySelector('#previewDireccionEmisor').textContent = direccionEmisor || '';
+    document.querySelector('#previewTipoComprobante').textContent = esFactura ? 'FACTURA' : 'BOLETA DE VENTA';
+    document.querySelector('#previewSerieNumero').textContent = `${esFactura ? 'F001' : 'B001'}-00000000`;
+    document.querySelector('#previewClienteComprobante').textContent = nombreCliente;
+    document.querySelector('#previewEtiquetaDocumento').textContent = esFactura ? 'RUC:' : `${orden.tipo_documento || 'Documento'}:`;
+    document.querySelector('#previewDocumentoComprobante').textContent = esFactura
+        ? (rucValido ? rucFactura : 'Ingrese un RUC válido')
+        : (documentoRegistrado || '—');
+    document.querySelector('#previewFechaComprobante').textContent = formatearFechaDashboard(obtenerFechaActualISO());
+    document.querySelector('#previewOrdenComprobante').textContent = `OT-${String(orden.id_orden_trabajo || '').padStart(4, '0')}`;
+    document.querySelector('#previewVehiculoComprobante').textContent = [
+        orden.placa,
+        [orden.marca, orden.modelo].filter(Boolean).join(' ')
+    ].filter(Boolean).join(' · ') || '—';
+
+    campoRuc?.classList.toggle('d-none', !esFactura || rucRegistradoValido);
+    if (inputRuc) {
+        inputRuc.required = esFactura && !rucRegistradoValido;
+        inputRuc.disabled = rucRegistradoValido;
+        inputRuc.setAttribute('aria-invalid', String(esFactura && !rucValido));
+    }
+    avisoRuc?.classList.toggle('d-none', !esFactura || rucValido);
+
+    const contenedorItems = document.querySelector('#contenedorItemsComprobanteVisual');
+    contenedorItems.replaceChildren();
+    items.forEach(item => {
+        const cantidad = Number(item.cantidad || 0);
+        const precio = Number(item.precio_unitario || 0);
+        const importe = Number(item.subtotal ?? cantidad * precio);
+        const fila = document.createElement('tr');
+        [cantidad, item.descripcion || item.observacion || 'Concepto de OT', formatearMontoComprobanteVisual(precio), formatearMontoComprobanteVisual(importe)].forEach((valor, indice) => {
+            const celda = document.createElement('td');
+            celda.textContent = String(valor);
+            if (indice > 1) celda.classList.add('text-end');
+            fila.appendChild(celda);
+        });
+        contenedorItems.appendChild(fila);
+    });
+    if (!items.length) {
+        const fila = document.createElement('tr');
+        const celda = document.createElement('td');
+        celda.colSpan = 4;
+        celda.textContent = 'La orden no tiene conceptos registrados.';
+        fila.appendChild(celda);
+        contenedorItems.appendChild(fila);
+    }
+
+    document.querySelector('#previewSubtotalComprobante').textContent = formatearMontoComprobanteVisual(subtotal);
+    document.querySelector('#previewIgvComprobante').textContent = formatearMontoComprobanteVisual(igv);
+    document.querySelector('#previewTotalComprobante').textContent = formatearMontoComprobanteVisual(totalValido);
+    document.querySelectorAll('.btn-tipo-comprobante-visual').forEach(boton => {
+        const seleccionado = boton.dataset.tipoComprobanteVisual === tipoComprobanteVisualActual;
+        boton.classList.toggle('active', seleccionado);
+        boton.setAttribute('aria-pressed', String(seleccionado));
+    });
+}
+
+// Cambiar el tipo de documento mostrado en la muestra visual.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('.btn-tipo-comprobante-visual');
+    if (!boton) return;
+    tipoComprobanteVisualActual = boton.dataset.tipoComprobanteVisual || 'BOLETA';
+    renderVistaPreviaComprobanteVisual();
+});
+
+// Actualizar la muestra cuando se ingresa el RUC para una factura.
+document.addEventListener('input', function (event) {
+    const input = event.target.closest('#inputRucFacturaVisual');
+    if (!input) return;
+    input.value = input.value.replace(/\D/g, '').slice(0, 11);
+    renderVistaPreviaComprobanteVisual();
+});
+
+// Cargar los datos de la OT finalizada y abrir su ejemplo visual.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-vista-comprobante-historial');
+    if (!boton || !boton.dataset.id || boton.disabled) return;
+
+    boton.disabled = true;
+    try {
+        const response = await axios.get(`/api/buscarOrdenConDetalle/${boton.dataset.id}`);
+        const orden = response.data?.orden;
+        if (!response.data?.ok || !orden) {
+            throw new Error(response.data?.mensaje || 'No se encontraron los datos de la orden.');
+        }
+
+        ordenHistorialActual = orden;
+        tipoComprobanteVisualActual = 'BOLETA';
+        const inputRuc = document.querySelector('#inputRucFacturaVisual');
+        if (inputRuc) {
+            inputRuc.value = '';
+            inputRuc.disabled = false;
+        }
+        renderVistaPreviaComprobanteVisual();
+        bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalVistaPreviaComprobante')).show();
+    } catch (error) {
+        console.error('Error cargando los datos del ejemplo visual:', error);
+        mostrarToast('error', 'No se pudo abrir el ejemplo', error.response?.data?.mensaje || error.message || 'Ocurrió un error al cargar la orden.');
+    } finally {
+        boton.disabled = false;
+    }
+});
+
+// Emitir el ticket y abrir el PDF para vista previa, impresión o descarga.
 document.addEventListener('click', async function (event) {
     const botonDescargar = event.target.closest('#btnDescargarTicketPDF');
     if (botonDescargar) {
@@ -5142,318 +2192,205 @@ document.addEventListener('click', async function (event) {
     }
 
     const boton = event.target.closest('#btnImprimirTicketHistorial');
-    if (!boton || boton.disabled) return;
-
-    const modalHistorial = document.querySelector('#modalVerHistorial');
-    const idOrden = modalHistorial && modalHistorial.dataset.idOrden;
+    if (!boton || boton.disabled || ticketPDFCargando) return;
+    const idOrden = document.querySelector('#modalVerHistorial')?.dataset.idOrden;
     if (!idOrden) return;
-
+    ticketPDFCargando = true;
     boton.disabled = true;
     try {
         const ticket = await obtenerTicketOT(idOrden);
-        await mostrarPDFTicketOT(ticket.id_comprobante, tipoTicketHistorialActual);
+        prepararFiltrosTicketFinalizacion(ticket);
+        await mostrarPDFTicketOT(ticket.id_comprobante, tipoTicketHistorialActual, true, ticketPDFActualFormato);
     } catch (error) {
-        console.error(error);
-        const mensaje = error.response && error.response.data && error.response.data.mensaje;
-        mostrarToast('error', 'No se pudo abrir el ticket', mensaje || error.message || 'Inténtalo nuevamente.');
+        mostrarToast('error', 'No se pudo abrir el ticket', error.response?.data?.mensaje || error.message || 'Ocurrió un error al generar el PDF.');
     } finally {
-        boton.disabled = false;
+        ticketPDFCargando = false;
         renderDetallesTicketHistorial();
     }
 });
-function formatearMontoComprobanteVisual(valor) {
-    return 'S/ ' + Number(valor || 0).toFixed(2);
-}
 
-// Actualiza solo la muestra visual; no crea ni modifica comprobantes.
-function renderVistaPreviaComprobanteVisual() {
-    const orden = ordenHistorialActual;
-    if (!orden) return;
-
-    const esFactura = tipoComprobanteVisualActual === 'FACTURA';
-    const nombreCliente = [orden.cliente_nombres, orden.cliente_apellidos].filter(Boolean).join(' ').trim() || '—';
-    const campoRucFactura = document.querySelector('#campoRucFacturaVisual');
-    const inputRucFactura = document.querySelector('#inputRucFacturaVisual');
-    const rucClienteRegistrado = String(orden.tipo_documento || '').trim().toUpperCase() === 'RUC';
-    const rucRegistradoValido = rucClienteRegistrado && /^\d{11}$/.test(String(orden.documento || '').trim());
-    const rucFactura = rucRegistradoValido
-        ? String(orden.documento || '').trim()
-        : String(inputRucFactura ? inputRucFactura.value : '').trim();
-    const rucFacturaValido = /^\d{11}$/.test(rucFactura);
-    const nombreVehiculo = [orden.marca, orden.modelo].filter(Boolean).join(' ') || '—';
-    const items = orden.detalles || [];
-    const totalReferencial = Number(orden.total ?? sumarImportesItems(items));
-    const totales = desglosarIgvIncluido(totalReferencial, obtenerTasaIgv(orden));
-    const emisor = sucursalActual || {};
-
-    document.querySelector('#previewEmisorComprobante').textContent = orden.sucursal_nombre || emisor.nombre || 'Taller';
-    document.querySelector('#previewRucEmisor').textContent = emisor.ruc || 'No disponible en esta vista';
-    document.querySelector('#previewDireccionEmisor').textContent = emisor.direccion || '';
-    document.querySelector('#previewTipoComprobante').textContent = esFactura ? 'FACTURA' : 'BOLETA DE VENTA';
-    document.querySelector('#previewSerieNumero').textContent = (esFactura ? 'F001' : 'B001') + '-00000000';
-    document.querySelector('#previewClienteComprobante').textContent = nombreCliente;
-    document.querySelector('#previewEtiquetaDocumento').textContent = esFactura ? 'RUC:' : (orden.tipo_documento || 'Documento:') + ':';
-    document.querySelector('#previewDocumentoComprobante').textContent = esFactura
-        ? (rucFacturaValido ? rucFactura : 'Ingrese un RUC válido')
-        : (orden.documento || '—');
-    document.querySelector('#previewFechaComprobante').textContent = formatearFecha(fechaISO(new Date()));
-    document.querySelector('#previewOrdenComprobante').textContent = 'OT-' + String(orden.id_orden_trabajo || '').padStart(4, '0');
-    document.querySelector('#previewVehiculoComprobante').textContent = [orden.placa, nombreVehiculo].filter(Boolean).join(' · ') || '—';
-
-    const avisoRuc = document.querySelector('#avisoRucFacturaVisual');
-    campoRucFactura.classList.toggle('d-none', !esFactura || rucRegistradoValido);
-    if (inputRucFactura) inputRucFactura.required = esFactura && !rucRegistradoValido;
-    const botonFactura = document.querySelector('.btn-tipo-comprobante-visual[data-tipo-comprobante-visual="FACTURA"]');
-    botonFactura.disabled = false;
-    botonFactura.title = '';
-    avisoRuc.classList.toggle('d-none', !esFactura || rucFacturaValido);
-
-    const contenedorItems = document.querySelector('#contenedorItemsComprobanteVisual');
-    contenedorItems.innerHTML = '';
-    items.forEach(item => {
-        const fila = document.createElement('tr');
-        const valores = [
-            Number(item.cantidad || 0),
-            item.descripcion || item.observacion || 'Concepto de OT',
-            formatearMontoComprobanteVisual(item.precio_unitario),
-            formatearMontoComprobanteVisual(item.subtotal)
-        ];
-        valores.forEach((valor, indice) => {
-            const celda = document.createElement('td');
-            celda.textContent = valor;
-            if (indice > 1) celda.classList.add('text-end');
-            fila.appendChild(celda);
-        });
-        contenedorItems.appendChild(fila);
-    });
-    if (items.length === 0) {
-        const fila = document.createElement('tr');
-        const celda = document.createElement('td');
-        celda.colSpan = 4;
-        celda.textContent = 'La orden no tiene conceptos registrados.';
-        fila.appendChild(celda);
-        contenedorItems.appendChild(fila);
-    }
-
-    document.querySelector('#previewSubtotalComprobante').textContent = formatearMontoComprobanteVisual(totales.subtotal);
-    document.querySelector('#previewIgvComprobante').textContent = formatearMontoComprobanteVisual(totales.igv);
-    document.querySelector('#previewTotalComprobante').textContent = formatearMontoComprobanteVisual(totales.total);
-
-    document.querySelectorAll('.btn-tipo-comprobante-visual').forEach(boton => {
-        const seleccionado = boton.dataset.tipoComprobanteVisual === tipoComprobanteVisualActual;
-        boton.classList.toggle('active', seleccionado);
-        boton.setAttribute('aria-pressed', String(seleccionado));
-    });
-}
-
-document.addEventListener('click', function (event) {
-    const selectorTipo = event.target.closest('.btn-tipo-comprobante-visual');
-    if (!selectorTipo || selectorTipo.disabled) return;
-    tipoComprobanteVisualActual = selectorTipo.dataset.tipoComprobanteVisual || 'BOLETA';
-    renderVistaPreviaComprobanteVisual();
-});
-
-document.addEventListener('input', function (event) {
-    const input = event.target.closest('#inputRucFacturaVisual');
-    if (!input) return;
-    renderVistaPreviaComprobanteVisual();
-});
-
+// Cambiar el formato del PDF manteniendo el filtro activo.
 document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-vista-comprobante-historial');
-    if (!boton) return;
-
-    const idOrden = boton.dataset.id;
-    if (!idOrden) return;
-
-    boton.disabled = true;
+    const boton = event.target.closest('.filtro-formato-ticket');
+    if (!boton || boton.disabled || !ticketPDFActualComprobante || ticketPDFCargando) return;
+    const formato = boton.dataset.formato || '80mm';
+    if (formato === ticketPDFActualFormato) return;
+    ticketPDFCargando = true;
     try {
-        const respuesta = await axios.get('/api/buscarOrdenConDetalle/' + idOrden);
-        if (!respuesta.data || !respuesta.data.ok || !respuesta.data.orden) {
-            mostrarToast('error', 'No se pudo cargar el ejemplo', 'No se encontraron los datos de la orden.');
-            return;
-        }
-
-        ordenHistorialActual = respuesta.data.orden;
-        tipoComprobanteVisualActual = 'BOLETA';
-        document.querySelector('#inputRucFacturaVisual').value = '';
-        renderVistaPreviaComprobanteVisual();
-        abrirModal('#modalVistaPreviaComprobante');
+        await mostrarPDFTicketOT(ticketPDFActualComprobante, ticketPDFActualTipo, true, formato);
     } catch (error) {
-        console.error('Error cargando datos para la vista previa del comprobante:', error);
-        const mensaje = error.response && error.response.data
-            ? error.response.data.mensaje
-            : 'No se pudo conectar con el servidor.';
-        mostrarToast('error', 'No se pudo abrir el ejemplo', mensaje);
+        mostrarToast('error', 'No se pudo cambiar el formato', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
     } finally {
-        boton.disabled = false;
+        ticketPDFCargando = false;
     }
 });
 
-// Maneja el evento click del control .btn-ver-historial.
+// Actualizar el tipo de conceptos del PDF desde el modal del ticket.
 document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('.btn-ver-historial');
-    if (!boton) return;
+    const boton = event.target.closest('.filtro-ticket-finalizacion');
+    if (!boton || boton.disabled || !ticketPDFActualComprobante || ticketPDFCargando) return;
+    const tipo = boton.dataset.tipo || 'general';
+    if (tipo === ticketPDFActualTipo) return;
 
-    const idOrden = boton.dataset.id;
-    if (!idOrden) return;
-
+    ticketPDFCargando = true;
+    document.querySelectorAll('.filtro-ticket-finalizacion').forEach(filtro => {
+        filtro.disabled = true;
+    });
     try {
-        const res = await axios.get('/api/buscarOrdenConDetalle/' + idOrden);
-        if (!res.data.ok || !res.data.orden) {
-            mostrarToast('error', 'Error', 'No se pudo cargar la orden');
-            return;
-        }
-
-        const orden = res.data.orden;
-        ordenHistorialActual = orden;
-        const modalHistorial = document.querySelector('#modalVerHistorial');
-        if (modalHistorial) modalHistorial.dataset.idOrden = idOrden;
-        tipoTicketHistorialActual = 'general';
-        detallesTicketHistorial = orden.detalles || [];
-        document.querySelectorAll('.filtro-ticket-historial').forEach(btn => {
-            btn.classList.toggle('active', btn.dataset.filtroTicket === 'general');
-        });
-        setTexto('#verHistorialCodigo', 'OT-' + String(orden.id_orden_trabajo).padStart(4, '0'));
-        setTexto('#verHistorialFecha', orden.fecha_atencion ? formatearFecha(orden.fecha_atencion) : '—');
-        setTexto('#verHistorialCliente',
-            `${orden.cliente_nombres || ''} ${orden.cliente_apellidos || ''}`.trim() || '—');
-        setTexto('#verHistorialVehiculo',
-            `${orden.placa || ''} · ${orden.marca || ''} ${orden.modelo || ''}`.trim() || '—');
-        setTexto('#verHistorialDescripcion', orden.observacion || '—');
-
-        renderDetallesTicketHistorial();
-
-        const contEvid = document.querySelector('#contenedorEvidenciasHistorial');
-        const album = document.querySelector('#albumEvidenciasHistorial');
-        if (album) album.innerHTML = '';
-
-        try {
-            const resInf = await axios.get('/api/buscarInformePorOrden/' + idOrden);
-            const informe = resInf.data.ok ? resInf.data.informe : null;
-            const evidencias = informe ? (informe.evidencias || []) : [];
-
-            if (evidencias.length > 0 && album) {
-                const templateEv = document.querySelector('#templateEvidenciaGuardada').content;
-                evidencias.forEach(ev => {
-                    const clone = templateEv.cloneNode(true);
-
-                    clone.querySelector('.evidencia-card-img').src = ev.url_archivo || '';
-                    clone.querySelector('.evidencia-card-desc').textContent = ev.descripcion || '';
-                    clone.querySelector('.evidencia-card-fecha').textContent =
-                        ev.fecha_registro ? formatearFecha(ev.fecha_registro) : '';
-
-                    const btn = clone.querySelector('.evidencia-card-quitar');
-                    if (btn) btn.remove();
-
-                    album.appendChild(clone);
-                });
-                if (contEvid) contEvid.classList.remove('d-none');
-            } else {
-                if (contEvid) contEvid.classList.add('d-none');
-            }
-        } catch (e) {
-            if (contEvid) contEvid.classList.add('d-none');
-        }
-
-        abrirModal('#modalVerHistorial');
-
+        await mostrarPDFTicketOT(ticketPDFActualComprobante, tipo, true, ticketPDFActualFormato);
     } catch (error) {
-        console.error(error);
-        if (error.response) {
-            mostrarToast('error', 'Error', error.response.data.mensaje);
-        }
+        mostrarToast('error', 'No se pudo cambiar el contenido', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
+    } finally {
+        ticketPDFCargando = false;
+        document.querySelectorAll('.filtro-ticket-finalizacion').forEach(filtro => {
+            filtro.disabled = filtro.dataset.disponible !== 'true';
+        });
     }
 });
 
-// ============================================================
-// SECCIONES MI AVANCE Y AGENDA
-// ============================================================
-// Inserta la vista visual de avance sin solicitar datos al servidor.
-function renderMiAvance() {
-    if (!contenedorReactivo) return;
+async function mostrarPDFTicketOT(idComprobante, tipo = 'general', mostrarFiltrosFinalizacion = false, formato = ticketPDFActualFormato) {
+    const modal = document.querySelector('#modalTicketPDF');
+    const visor = document.querySelector('#iframeTicketPDF');
+    const botonDescargar = document.querySelector('#btnDescargarTicketPDF');
+    const selectorFormato = document.querySelector('#contenedorFormatoTicket');
+    const filtrosFinalizacion = document.querySelector('#contenedorFiltrosTicketFinalizacion');
 
+    if (!modal || !visor || !botonDescargar) throw new Error('No se encontró el visor del ticket PDF.');
+    const response = await axios.get(`/api/descargarTicketPDFOT/${idComprobante}`, {
+        params: { tipo, formato },
+        responseType: 'blob'
+    });
+    const archivo = new Blob([response.data], { type: 'application/pdf' });
+    const urlArchivo = URL.createObjectURL(archivo);
+    const disposicion = response.headers?.['content-disposition'] || '';
+    const coincidencia = /filename="?([^";]+)"?/i.exec(disposicion);
+
+    if (ticketPDFActualURL) URL.revokeObjectURL(ticketPDFActualURL);
+    ticketPDFActualURL = urlArchivo;
+    ticketPDFActualComprobante = idComprobante;
+    ticketPDFActualTipo = tipo;
+    ticketPDFActualFormato = formato;
+    ticketPDFActualNombre = coincidencia?.[1] || `ticket-ot-${idComprobante}-${tipo}-${formato}.pdf`;
+    visor.src = urlArchivo;
+    botonDescargar.disabled = false;
+    selectorFormato?.classList.remove('d-none');
+    filtrosFinalizacion?.classList.toggle('d-none', !mostrarFiltrosFinalizacion);
+    document.querySelectorAll('.filtro-formato-ticket').forEach(filtro => {
+        const activo = filtro.dataset.formato === formato;
+        filtro.classList.toggle('active', activo);
+        filtro.setAttribute('aria-pressed', String(activo));
+    });
+    if (mostrarFiltrosFinalizacion) {
+        document.querySelectorAll('.filtro-ticket-finalizacion').forEach(filtro => {
+            const activo = filtro.dataset.tipo === tipo;
+            filtro.classList.toggle('active', activo);
+            filtro.setAttribute('aria-pressed', String(activo));
+        });
+    }
+    bootstrap.Modal.getOrCreateInstance(modal).show();
+}
+
+document.querySelector('#modalTicketPDF').addEventListener('hidden.bs.modal', function () {
+    if (ticketPDFActualURL) URL.revokeObjectURL(ticketPDFActualURL);
+    ticketPDFActualURL = null;
+    ticketPDFActualComprobante = null;
+    ticketPDFActualTipo = 'general';
+    ticketPDFActualFormato = '80mm';
+    document.querySelector('#iframeTicketPDF').src = 'about:blank';
+    document.querySelector('#btnDescargarTicketPDF').disabled = true;
+});
+
+// MÓDULO DE MI AVANCE
+// Resume el volumen y estado de las órdenes asignadas; no modifica las órdenes.
+/* ==========================================
+   CARGAR Y MOSTRAR MI AVANCE
+========================================== */
+
+btnMenuAvance.addEventListener('click', async function (event) {
+    event.preventDefault();
     contenedorReactivo.innerHTML = '';
-    const clone = templateContenedorMiAvance.cloneNode(true);
+    const clone = templateContenedorAvance.cloneNode(true);
     fragmento.appendChild(clone);
     contenedorReactivo.appendChild(fragmento);
 
+    await cargarOrdenes();
     actualizarVistaMiAvance();
-}
+    cerrarMenuEnMovil();
+});
 
-// Calcula los indicadores y la actividad con las órdenes ya cargadas del mecánico.
+/* ==========================================
+   CALCULAR INDICADORES DE ÓRDENES
+========================================== */
+
 function actualizarVistaMiAvance() {
-    const ordenes = Array.isArray(listadoGeneralOrdenes) ? listadoGeneralOrdenes : [];
-    const estadoOrden = orden => String(orden.estado || '').trim().toUpperCase();
-    const pendientes = ordenes.filter(orden => estadoOrden(orden) === 'PENDIENTE');
-    const enProceso = ordenes.filter(orden => estadoOrden(orden) === 'EN PROCESO');
-    const finalizadas = ordenes.filter(orden => estadoOrden(orden) === 'FINALIZADA');
-    const hoy = fechaISO(new Date());
-
-    const fechaOrden = orden => {
-        const valor = String(orden.fecha_atencion || '');
-        const fechaCorta = valor.slice(0, 10);
-        return /^\d{4}-\d{2}-\d{2}$/.test(fechaCorta)
-            ? fechaCorta
-            : fechaISO(new Date(orden.fecha_atencion));
-    };
-
-    const finalizadasHoy = finalizadas.filter(orden => fechaOrden(orden) === hoy);
-    const placasFinalizadasHoy = new Set(
-        finalizadasHoy
-            .map(orden => String(orden.placa || '').trim().toUpperCase())
-            .filter(Boolean)
+    const ordenes = listadoGeneralOrdenes;
+    const pendientes = ordenes.filter(orden =>
+        String(orden.estado || '').toUpperCase() === 'PENDIENTE'
+    );
+    const enProceso = ordenes.filter(orden =>
+        String(orden.estado || '').toUpperCase() === 'EN PROCESO'
+    );
+    const finalizadas = ordenes.filter(orden =>
+        String(orden.estado || '').toUpperCase() === 'FINALIZADA'
     );
 
-    setTexto('#avanceVehiculosHoy', placasFinalizadasHoy.size);
-    setTexto('#avanceOrdenesPendientes', pendientes.length);
-    setTexto('#avanceOrdenesProceso', enProceso.length);
-    setTexto('#avanceOrdenesFinalizadas', finalizadas.length);
-    setTexto('#avanceTotalFinalizadas', finalizadas.length);
-    setTexto('#avanceTotalOrdenes', ordenes.length);
+    document.querySelector('#avanceVehiculosHoy').textContent = '—';
+    document.querySelector('#avanceOrdenesPendientes').textContent = pendientes.length;
+    document.querySelector('#avanceOrdenesProceso').textContent = enProceso.length;
+    document.querySelector('#avanceOrdenesFinalizadas').textContent = finalizadas.length;
+    document.querySelector('#avanceTotalFinalizadas').textContent = finalizadas.length;
+    document.querySelector('#avanceTotalOrdenes').textContent = ordenes.length;
 
-    const montoFinalizadasEnCentimos = finalizadas.reduce((total, orden) => {
-        const monto = Number(orden.total);
-        return total + (Number.isFinite(monto) ? Math.round(monto * 100) : 0);
+    const totalFinalizadasEnCentimos = finalizadas.reduce((total, orden) => {
+        const importe = Number(orden.total || 0);
+        return total + (Number.isFinite(importe) ? Math.round(importe * 100) : 0);
     }, 0);
-    setTexto('#avanceMontoFinalizadas', 'S/ ' + (montoFinalizadasEnCentimos / 100).toFixed(2));
+    document.querySelector('#avanceMontoFinalizadas').textContent =
+        `S/ ${(totalFinalizadasEnCentimos / 100).toFixed(2)}`;
 
     const porcentaje = ordenes.length
         ? Math.round((finalizadas.length / ordenes.length) * 100)
         : 0;
-    setTexto('#avancePorcentaje', porcentaje + '%');
+
+    document.querySelector('#avancePorcentaje').textContent = `${porcentaje}%`;
 
     const barra = document.querySelector('#barraAvanceOrdenes');
-    const rellenoBarra = barra?.querySelector('.progress-bar');
-    if (barra && rellenoBarra) {
-        barra.setAttribute('aria-valuenow', String(porcentaje));
-        rellenoBarra.style.width = porcentaje + '%';
-    }
+    barra.setAttribute('aria-valuenow', String(porcentaje));
+    barra.querySelector('.progress-bar').style.width = `${porcentaje}%`;
 
-    const cuerpo = document.querySelector('#tablaActividadAvance');
+    listarActividadReciente(ordenes);
+}
+
+/* ==========================================
+   LISTAR ACTIVIDAD RECIENTE
+========================================== */
+
+function listarActividadReciente(ordenes) {
+    const tbodyActividadAvance = document.querySelector('#tablaActividadAvance');
     const mensajeVacio = document.querySelector('#vacioActividadAvance');
-    if (!cuerpo) return;
 
-    while (cuerpo.firstChild) cuerpo.removeChild(cuerpo.firstChild);
+    tbodyActividadAvance.innerHTML = '';
 
     const recientes = [...ordenes]
         .sort((a, b) => Number(b.id_orden_trabajo || 0) - Number(a.id_orden_trabajo || 0))
         .slice(0, 10);
-    setTexto('#contadorActividadAvance', String(recientes.length));
+
+    document.querySelector('#contadorActividadAvance').textContent = recientes.length;
+    mensajeVacio.classList.toggle('d-none', recientes.length > 0);
+
+    if (recientes.length === 0) return;
+
     const filas = document.createDocumentFragment();
 
     recientes.forEach(orden => {
         const fila = document.createElement('tr');
-        const codigo = 'OT-' + String(orden.id_orden_trabajo || '').padStart(4, '0');
-        const vehiculo = [orden.placa, [orden.marca, orden.modelo].filter(Boolean).join(' ')]
-            .filter(Boolean)
-            .join(' · ') || '—';
-        const cliente = `${orden.cliente_nombres || ''} ${orden.cliente_apellidos || ''}`.trim() || '—';
         const valores = [
-            codigo,
-            orden.fecha_atencion ? formatearFecha(orden.fecha_atencion) : '—',
-            vehiculo,
-            cliente,
+            `OT-${String(orden.id_orden_trabajo).padStart(4, '0')}`,
+            formatearFechaDashboard(orden.fecha_atencion),
+            [orden.placa, [orden.marca, orden.modelo].filter(Boolean).join(' ')]
+                .filter(Boolean).join(' · ') || '—',
+            [orden.cliente_nombres, orden.cliente_apellidos]
+                .filter(Boolean).join(' ') || '—',
             orden.observacion || '—'
         ];
 
@@ -5465,121 +2402,2527 @@ function actualizarVistaMiAvance() {
 
         const celdaEstado = document.createElement('td');
         celdaEstado.className = 'text-center';
+
         const badge = document.createElement('span');
-        badge.className = 'badge ' + claseBadgeEstado(orden.estado);
-        badge.textContent = textoEstadoBadge(orden.estado);
+        badge.className = `badge badge-estado ${obtenerClaseEstado(orden.estado)}`;
+        badge.textContent = orden.estado || 'Sin definir';
+
         celdaEstado.appendChild(badge);
         fila.appendChild(celdaEstado);
         filas.appendChild(fila);
     });
 
-    cuerpo.appendChild(filas);
-    if (mensajeVacio) mensajeVacio.classList.toggle('d-none', recientes.length > 0);
+    tbodyActividadAvance.appendChild(filas);
 }
 
-// Inserta la vista de agenda y muestra el nombre del mecánico.
-function renderAgenda() {
-    contenedorReactivo.innerHTML = "";
+// MÓDULO DE AGENDA
+// Inserta la plantilla de agenda; las operaciones concretas de citas están en el módulo siguiente.
+btnMenuAgenda.addEventListener('click', function (event) {
+    event.preventDefault();
+    contenedorReactivo.innerHTML = '';
     const clone = templateContenedorAgenda.cloneNode(true);
     fragmento.appendChild(clone);
     contenedorReactivo.appendChild(fragmento);
+    cerrarMenuEnMovil();
+});
 
-    if (mecanicoActual) {
-        setTexto('#agendaNombreMecanico',
-            `${mecanicoActual.nombres || ''} ${mecanicoActual.apellidos || ''}`.trim() || 'Mecánico');
+// MÓDULO DE CITAS
+// Permite listar, buscar, registrar y administrar citas; una cita pendiente puede convertirse en OT.
+btnMenuCitas.addEventListener('click', async function (event) {
+    event.preventDefault();
+    contenedorReactivo.innerHTML = '';
+    const clone = templateContenedorCitas.cloneNode(true);
+    fragmento.appendChild(clone);
+    contenedorReactivo.appendChild(fragmento);
+    sincronizarSelectorPorPagina('citas', porPaginaCitasListado);
+    busquedaCitasListadoActual = '';
+    paginaCitasListado = 1;
+    document.querySelector('#inputBuscarCita').value = '';
+    await cargarCitas();
+    inicializarEventosCitas();
+    listarCitas();
+    cerrarMenuEnMovil();
+});
+
+/* ==========================================
+   LISTAR Y FILTRAR CITAS
+========================================== */
+
+// Construir una fila de cita y configurar sus acciones según el estado y la OT asociada.
+function crearFilaCitaListado(cita) {
+    const fila = templateFilaCita.cloneNode(true);
+    const elemento = fila.querySelector('tr');
+    const cliente = [cita.cliente_nombres, cita.cliente_apellidos].filter(Boolean).join(' ');
+    const vehiculo = [cita.placa, [cita.marca, cita.modelo].filter(Boolean).join(' ')]
+        .filter(Boolean).join(' · ');
+    const estado = fila.querySelector('.estado-cita');
+    const tieneOrden = Number(cita.tiene_ot) === 1 ||
+        listadoGeneralOrdenes.some(orden => Number(orden.id_cita) === Number(cita.id_cita));
+
+    fila.querySelector('.id-cita').textContent = `CIT-${String(cita.id_cita).padStart(4, '0')}`;
+    fila.querySelector('.cliente-cita').textContent = cliente || '—';
+    fila.querySelector('.telefono-cita').textContent = cita.cliente_telefono || '—';
+    fila.querySelector('.vehiculo-cita').textContent = vehiculo || '—';
+    fila.querySelector('.fecha-cita').textContent = formatearFechaDashboard(cita.fecha_cita);
+    fila.querySelector('.hora-cita').textContent = String(cita.hora_cita || '—').slice(0, 5);
+    estado.classList.add(obtenerClaseEstado(cita.estado));
+    estado.textContent = cita.estado || 'Sin definir';
+
+    elemento.dataset.idCita = cita.id_cita;
+    fila.querySelectorAll('.acciones-cita button').forEach(boton => {
+        boton.dataset.id = cita.id_cita;
+    });
+
+    fila.querySelector('.btn-tomar-cita').classList.toggle(
+        'd-none', String(cita.estado).toUpperCase() !== 'PENDIENTE' || tieneOrden
+    );
+    fila.querySelector('.btn-cancelar-cita').classList.toggle(
+        'd-none', !['PENDIENTE', 'CONFIRMADA'].includes(String(cita.estado).toUpperCase()) || tieneOrden
+    );
+    fila.querySelector('.btn-eliminar-cita').classList.toggle(
+        'd-none', String(cita.estado).toUpperCase() === 'ATENDIDA' || tieneOrden
+    );
+
+    return fila;
+}
+
+function listarCitas() {
+    const tbodyCitas = document.querySelector('#contenedorTablaCitas');
+    if (!tbodyCitas) return;
+
+    const textoBusqueda = busquedaCitasListadoActual.trim().toLowerCase();
+    const citasFiltradas = listadoGeneralCitas.filter(cita => {
+        const datosCita = [
+            cita.cliente_nombres,
+            cita.cliente_apellidos,
+            cita.cliente_telefono,
+            cita.placa
+        ].join(' ').toLowerCase();
+
+        return datosCita.includes(textoBusqueda);
+    });
+    const paginacion = renderizarListadoPaginado(
+        citasFiltradas,
+        paginaCitasListado,
+        porPaginaCitasListado,
+        tbodyCitas,
+        crearFilaCitaListado
+    );
+    paginaCitasListado = paginacion.pagina;
+
+    document.querySelector('#contadorCitas').textContent = paginacion.totalRegistros;
+    actualizarPaginacionListado(paginacion, {
+        info: document.querySelector('#infoRangoCitas'),
+        pagina: document.querySelector('#btnCitasPaginaNumero'),
+        salto: document.querySelector('.input-ir-pagina-listado[data-vista="citas"]'),
+        anterior: document.querySelector('#btnCitasPaginaAnterior'),
+        siguiente: document.querySelector('#btnCitasPaginaSiguiente')
+    });
+
+    if (paginacion.totalRegistros === 0) {
+        const filaVacia = document.createElement('tr');
+        filaVacia.innerHTML = '<td colspan="8" class="text-center py-4">No se encontraron citas.</td>';
+        tbodyCitas.appendChild(filaVacia);
     }
 }
 
-// ============================================================
-// HANDLER GLOBAL: PAGINACIÓN (flechas / número / ir a página)
-// ============================================================
-// Maneja el evento click delegado en los controles de la vista.
-document.addEventListener('click', function (event) {
-    const item = event.target.closest(
-        '#contenedorPaginacionOrdenes [data-pagina], ' +
-        '#contenedorPaginacionClientes [data-pagina], ' +
-        '#contenedorPaginacionCitas [data-pagina], ' +
-        '#contenedorPaginacionCotizaciones [data-pagina]'
+function inicializarEventosCitas() {
+    const inputBuscar = document.querySelector('#inputBuscarCita');
+    const selectorPorPagina = document.querySelector('[data-vista="citas"]');
+    const botonNuevaCita = document.querySelector('#btnNuevaCita');
+
+    inputBuscar?.addEventListener('input', function () {
+        busquedaCitasListadoActual = this.value;
+        paginaCitasListado = 1;
+        listarCitas();
+    });
+
+    botonNuevaCita?.addEventListener('click', abrirFormularioNuevaCita);
+    document.querySelector('#btnRegistrarCita')?.addEventListener('click', registrarCita);
+    prepararBuscadorSelect(
+        document.querySelector('#inputBuscarPersonaCita'),
+        document.querySelector('#selectPersonaCita')
     );
+    prepararBuscadorSelect(
+        document.querySelector('#inputBuscarVehiculoCita'),
+        document.querySelector('#selectVehiculoCita')
+    );
+    document.querySelector('#selectPersonaCita')?.addEventListener('change', async function () {
+        await cargarVehiculosParaCita(this.value);
+    });
+
+    enlazarBotonesPaginacion(
+        document.querySelector('#btnCitasPaginaAnterior'),
+        document.querySelector('#btnCitasPaginaSiguiente'),
+        () => paginaCitasListado,
+        pagina => { paginaCitasListado = pagina; },
+        listarCitas
+    );
+
+    selectorPorPagina?.addEventListener('change', function () {
+        porPaginaCitasListado = Number(this.value) || 10;
+        guardarPreferenciaPaginacion('citas', porPaginaCitasListado);
+        paginaCitasListado = 1;
+        listarCitas();
+    });
+}
+
+// Buscador reutilizable para los selectores de cliente y vehículo del formulario de cita.
+// Filtra las opciones y mantiene sincronizados el texto escrito y la selección válida.
+// Preparar un campo reutilizable para filtrar las opciones de un select.
+function prepararBuscadorSelect(input, selector) {
+    if (!input || !selector || input.dataset.buscadorPreparado === 'true') return;
+    const contenedor = input.closest('.input-style');
+    if (!contenedor) return;
+
+    const esVehiculo = selector.id === 'selectVehiculoCita';
+    const idResultados = esVehiculo ? 'resultadosVehiculoCita' : 'resultadosPersonaCita';
+    let resultados = contenedor.querySelector('.buscador-cita-resultados');
+    let mensaje = contenedor.querySelector('.buscador-cita-mensaje');
+    let cerrarResultadosAlEnfocar = false;
+
+    if (!resultados) {
+        resultados = document.createElement('div');
+        resultados.id = idResultados;
+        resultados.className = 'buscador-cita-resultados d-none';
+        resultados.setAttribute('role', 'listbox');
+        input.insertAdjacentElement('afterend', resultados);
+    }
+    if (!mensaje) {
+        mensaje = document.createElement('small');
+        mensaje.className = 'buscador-cita-mensaje';
+        input.insertAdjacentElement('afterend', mensaje);
+    }
+
+    input.dataset.buscadorPreparado = 'true';
+    input.classList.add('buscador-cita-input');
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-controls', resultados.id || idResultados);
+    input.setAttribute('aria-haspopup', 'listbox');
+    input.setAttribute('aria-required', 'true');
+    if (mensaje.id) input.setAttribute('aria-describedby', mensaje.id);
+    input.dataset.selectId = selector.id;
+    selector.classList.add('select-cita-oculto');
+    selector.tabIndex = -1;
+    selector.setAttribute('aria-hidden', 'true');
+
+    input.addEventListener('input', function () {
+        cerrarResultadosAlEnfocar = false;
+        const opcionSeleccionada = selector.selectedOptions[0];
+        if (selector.value && normalizarTextoBusqueda(input.value) !== normalizarTextoBusqueda(opcionSeleccionada?.textContent)) {
+            const consulta = input.value;
+            selector.value = '';
+            selector.dispatchEvent(new Event('change', { bubbles: true }));
+            input.value = consulta;
+        }
+        filtrarOpcionesSelect(input, selector);
+    });
+    selector.addEventListener('change', function () {
+        sincronizarBuscadorSelect(input, selector);
+    });
+    input.addEventListener('focus', function () {
+        if (cerrarResultadosAlEnfocar) {
+            cerrarResultadosAlEnfocar = false;
+            return;
+        }
+        if (selector.value) {
+            input.select();
+            mensaje.textContent = 'Escribe para cambiar la selección.';
+            return;
+        }
+        filtrarOpcionesSelect(input, selector);
+    });
+    input.addEventListener('keydown', function (event) {
+        const opciones = resultados.querySelectorAll('.buscador-cita-opcion');
+        if (event.key === 'ArrowDown' && opciones.length) {
+            event.preventDefault();
+            opciones[0].focus();
+        } else if (event.key === 'ArrowUp' && opciones.length) {
+            event.preventDefault();
+            opciones[opciones.length - 1].focus();
+        } else if (event.key === 'Enter') {
+            event.preventDefault();
+            if (opciones.length === 1) opciones[0].click();
+            else if (opciones.length) opciones[0].focus();
+        } else if (event.key === 'Escape') {
+            resultados.classList.add('d-none');
+            input.setAttribute('aria-expanded', 'false');
+        }
+    });
+    resultados.addEventListener('keydown', function (event) {
+        const opciones = [...resultados.querySelectorAll('.buscador-cita-opcion')];
+        const indice = opciones.indexOf(document.activeElement);
+        if (event.key === 'ArrowDown' && indice < opciones.length - 1) {
+            event.preventDefault();
+            opciones[indice + 1].focus();
+        } else if (event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (indice > 0) opciones[indice - 1].focus();
+            else input.focus();
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            resultados.classList.add('d-none');
+            input.setAttribute('aria-expanded', 'false');
+            cerrarResultadosAlEnfocar = true;
+            input.focus();
+        }
+    });
+    resultados.addEventListener('click', function (event) {
+        const opcion = event.target.closest('.buscador-cita-opcion');
+        if (!opcion) return;
+        const registro = [...selector.options].find(item => item.value === opcion.dataset.valor);
+        if (!registro) return;
+
+        selector.value = registro.value;
+        input.value = registro.textContent.trim();
+        resultados.classList.add('d-none');
+        input.setAttribute('aria-expanded', 'false');
+        mensaje.textContent = '';
+        selector.dispatchEvent(new Event('change', { bubbles: true }));
+        input.focus();
+    });
+    input.addEventListener('blur', function () {
+        setTimeout(function () {
+            if (contenedor.contains(document.activeElement)) return;
+            resultados.classList.add('d-none');
+            input.setAttribute('aria-expanded', 'false');
+        }, 0);
+    });
+
+    selector.setAttribute('aria-required', 'true');
+    sincronizarBuscadorSelect(input, selector);
+    filtrarOpcionesSelect(input, selector);
+}
+
+// Mantener sincronizado el texto visible con la opción seleccionada.
+function sincronizarBuscadorSelect(input, selector) {
+    if (!input || !selector) return;
+    const opcion = selector.selectedOptions[0];
+    const resultados = input.closest('.input-style')?.querySelector('.buscador-cita-resultados');
+    const mensaje = input.closest('.input-style')?.querySelector('.buscador-cita-mensaje');
+
+    input.value = opcion && !opcion.disabled ? opcion.textContent.trim() : '';
+    input.disabled = selector.disabled || selector.querySelectorAll('option:not([disabled])').length === 0;
+    input.removeAttribute('aria-invalid');
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+    resultados?.classList.add('d-none');
+    if (mensaje) {
+        mensaje.textContent = input.disabled
+            ? `No hay ${nombrePluralBuscador(selector)} disponibles.`
+            : '';
+    }
+}
+
+// Buscar sin distinguir mayúsculas, tildes o espacios sobrantes.
+function normalizarTextoBusqueda(valor) {
+    return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function nombrePluralBuscador(selector) {
+    return selector.id === 'selectVehiculoCita' ? 'vehículos' : 'clientes';
+}
+
+// Mostrar resultados, límites y mensajes dentro del buscador.
+function filtrarOpcionesSelect(input, selector) {
+    const contenedor = input?.closest('.input-style');
+    const resultados = contenedor?.querySelector('.buscador-cita-resultados');
+    const mensaje = contenedor?.querySelector('.buscador-cita-mensaje');
+    if (!input || !selector || !resultados || !mensaje) return;
+
+    resultados.replaceChildren();
+    if (selector.disabled || selector.querySelectorAll('option:not([disabled])').length === 0) {
+        resultados.classList.add('d-none');
+        input.setAttribute('aria-expanded', 'false');
+        mensaje.textContent = `No hay ${nombrePluralBuscador(selector)} disponibles.`;
+        return;
+    }
+    const consulta = normalizarTextoBusqueda(input.value);
+    if (consulta.length < 2) {
+        resultados.classList.add('d-none');
+        input.setAttribute('aria-expanded', 'false');
+        mensaje.textContent = consulta
+            ? 'Escribe al menos 2 caracteres para buscar.'
+            : `Escribe al menos 2 caracteres para buscar ${nombrePluralBuscador(selector)}.`;
+        return;
+    }
+
+    const coincidencias = [...selector.options].filter(opcion =>
+        opcion.value && !opcion.disabled &&
+        normalizarTextoBusqueda(`${opcion.textContent} ${opcion.dataset.detalle || ''}`).includes(consulta)
+    );
+    const limite = 30;
+    const resumen = document.createElement('div');
+    resumen.className = 'buscador-cita-resumen';
+    resumen.textContent = coincidencias.length > limite
+        ? `Mostrando ${limite} de ${coincidencias.length} resultados. Escribe más para afinar.`
+        : `${coincidencias.length} ${coincidencias.length === 1 ? 'resultado' : 'resultados'}`;
+    resultados.appendChild(resumen);
+
+    if (!coincidencias.length) {
+        const vacio = document.createElement('div');
+        vacio.className = 'buscador-cita-sin-resultados';
+        vacio.textContent = `No se encontraron ${nombrePluralBuscador(selector)} con esa búsqueda.`;
+        resultados.appendChild(vacio);
+    } else {
+        coincidencias.slice(0, limite).forEach((registro, indice) => {
+            const boton = document.createElement('button');
+            boton.type = 'button';
+            boton.className = 'buscador-cita-opcion';
+            boton.id = `${resultados.id}-opcion-${indice + 1}`;
+            boton.dataset.valor = registro.value;
+            boton.setAttribute('role', 'option');
+            boton.setAttribute('aria-selected', 'false');
+
+            const nombre = document.createElement('span');
+            nombre.textContent = registro.textContent.trim();
+            boton.appendChild(nombre);
+            if (registro.dataset.detalle) {
+                const detalle = document.createElement('small');
+                detalle.textContent = registro.dataset.detalle;
+                boton.appendChild(detalle);
+            }
+            resultados.appendChild(boton);
+        });
+    }
+
+    resultados.classList.remove('d-none');
+    input.setAttribute('aria-expanded', 'true');
+    mensaje.textContent = '';
+}
+
+/* ------------------------------------------
+   CREAR Y CONSULTAR CITAS
+------------------------------------------ */
+
+// Abrir el formulario y cargar la lista de clientes disponibles.
+function abrirFormularioNuevaCita() {
+    const formulario = document.querySelector('#formNuevaCita');
+    const contexto = document.querySelector('#contextoCitaCotizacion');
+    if (!formulario) return;
+
+    formulario.reset();
+    if (contexto) {
+        contexto.textContent = '';
+        contexto.classList.add('d-none');
+    }
+
+    const selectorPersona = document.querySelector('#selectPersonaCita');
+    const selectorVehiculo = document.querySelector('#selectVehiculoCita');
+    const inputBuscarPersona = document.querySelector('#inputBuscarPersonaCita');
+    const inputBuscarVehiculo = document.querySelector('#inputBuscarVehiculoCita');
+    selectorPersona.innerHTML = '<option value="" selected disabled></option>';
+    selectorVehiculo.innerHTML = '<option value="" selected disabled></option>';
+    selectorPersona.disabled = false;
+    selectorVehiculo.disabled = true;
+    if (inputBuscarPersona) inputBuscarPersona.value = '';
+    if (inputBuscarVehiculo) {
+        inputBuscarVehiculo.value = '';
+        inputBuscarVehiculo.disabled = true;
+    }
+
+    listadoGeneralPersonas.forEach(persona => {
+        const opcion = templateOptionPersona.cloneNode(true);
+        const elemento = opcion.querySelector('option');
+        elemento.value = persona.id_persona;
+        elemento.textContent = [
+            [persona.nombres, persona.apellidos].filter(Boolean).join(' '),
+            persona.documento
+        ].filter(Boolean).join(' · ');
+        elemento.dataset.detalle = [persona.telefono, persona.correo].filter(Boolean).join(' · ');
+        selectorPersona.appendChild(opcion);
+    });
+    selectorPersona.disabled = listadoGeneralPersonas.length === 0;
+    if (inputBuscarPersona) {
+        sincronizarBuscadorSelect(inputBuscarPersona, selectorPersona);
+        filtrarOpcionesSelect(inputBuscarPersona, selectorPersona);
+    }
+    if (inputBuscarVehiculo) sincronizarBuscadorSelect(inputBuscarVehiculo, selectorVehiculo);
+
+    document.querySelector('#inputFechaCita').min = obtenerFechaActualISO();
+    abrirModalCita('#modalNuevaCita');
+}
+
+// Cargar los vehículos asociados al cliente elegido en el formulario.
+async function cargarVehiculosParaCita(idPersona) {
+    const selectorVehiculo = document.querySelector('#selectVehiculoCita');
+    const inputBuscarVehiculo = document.querySelector('#inputBuscarVehiculoCita');
+    if (!selectorVehiculo) return;
+
+    selectorVehiculo.innerHTML = '<option value="" selected disabled></option>';
+    selectorVehiculo.disabled = !idPersona;
+    if (inputBuscarVehiculo) {
+        inputBuscarVehiculo.value = '';
+        inputBuscarVehiculo.disabled = !idPersona;
+    }
+    if (inputBuscarVehiculo) sincronizarBuscadorSelect(inputBuscarVehiculo, selectorVehiculo);
+    if (!idPersona) return;
+
+    try {
+        const respuesta = await axios.get(`/api/listarVehiculosPorPersona/${idPersona}`);
+        if (!respuesta.data.ok) {
+            throw new Error(respuesta.data.mensaje || 'No se pudieron cargar los vehículos.');
+        }
+
+        const vehiculos = respuesta.data.vehiculos || [];
+        vehiculos.forEach(vehiculo => {
+            const opcion = templateOptionVehiculo.cloneNode(true);
+            const elemento = opcion.querySelector('option');
+            elemento.value = vehiculo.id_vehiculo;
+            elemento.textContent = [
+                vehiculo.placa,
+                [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(' ')
+            ].filter(Boolean).join(' · ');
+            elemento.dataset.detalle = [vehiculo.anio, vehiculo.vin].filter(Boolean).join(' · ');
+            selectorVehiculo.appendChild(opcion);
+        });
+        selectorVehiculo.disabled = vehiculos.length === 0;
+        if (inputBuscarVehiculo) {
+            sincronizarBuscadorSelect(inputBuscarVehiculo, selectorVehiculo);
+            filtrarOpcionesSelect(inputBuscarVehiculo, selectorVehiculo);
+        }
+
+        if (vehiculos.length === 0) {
+            mostrarToast('info', 'Sin vehículos registrados', 'Este cliente todavía no tiene vehículos asociados.');
+        }
+    } catch (error) {
+        selectorVehiculo.disabled = true;
+        if (inputBuscarVehiculo) sincronizarBuscadorSelect(inputBuscarVehiculo, selectorVehiculo);
+        console.error('Error cargando vehículos para la cita:', error);
+        mostrarToast('error', 'No se cargaron los vehículos', error.response?.data?.mensaje || error.message);
+    }
+}
+
+// Comprobar que la fecha y hora de la cita no sean anteriores al momento actual.
+function validarFechaHoraCita(fecha, hora) {
+    if (!fecha || !hora) {
+        mostrarToast('advertencia', 'Faltan datos', 'Seleccione la fecha y la hora de la cita.');
+        return false;
+    }
+
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    const [horas, minutos] = hora.split(':').map(Number);
+    const fechaHora = new Date(anio, mes - 1, dia, horas, minutos);
+
+    if (Number.isNaN(fechaHora.getTime()) || fechaHora < new Date()) {
+        mostrarToast('advertencia', 'Fecha u hora inválida', 'La cita debe programarse para ahora o una fecha futura.');
+        return false;
+    }
+
+    return true;
+}
+
+// Confirmar que el usuario haya seleccionado un resultado válido del buscador.
+function validarSeleccionBuscadorCita(input, selector, nombre) {
+    const opcion = [...selector.options].find(item => item.value === selector.value && !item.disabled);
+    const valido = Boolean(opcion) && !selector.disabled;
+    input.setAttribute('aria-invalid', String(!valido));
+
+    if (!valido) {
+        input.focus();
+        const mensaje = input.closest('.input-style')?.querySelector('.buscador-cita-mensaje');
+        if (mensaje) mensaje.textContent = `Busca y selecciona un ${nombre} de la lista.`;
+    }
+
+    return valido;
+}
+
+// Registrar una cita y actualizar el listado visible.
+async function registrarCita() {
+    if (enviandoCita) return;
+
+    const idPersona = document.querySelector('#selectPersonaCita').value;
+    const idVehiculo = document.querySelector('#selectVehiculoCita').value;
+    const fechaCita = document.querySelector('#inputFechaCita').value;
+    const horaCita = document.querySelector('#inputHoraCita').value;
+    const motivo = document.querySelector('#inputMotivoCita').value.trim();
+
+    const inputBuscarPersona = document.querySelector('#inputBuscarPersonaCita');
+    const inputBuscarVehiculo = document.querySelector('#inputBuscarVehiculoCita');
+    if (!validarSeleccionBuscadorCita(inputBuscarPersona, document.querySelector('#selectPersonaCita'), 'cliente')) {
+        mostrarToast('advertencia', 'Selecciona un cliente', 'Busca el cliente y elige uno de los resultados.');
+        return;
+    }
+    if (!validarSeleccionBuscadorCita(inputBuscarVehiculo, document.querySelector('#selectVehiculoCita'), 'vehículo')) {
+        mostrarToast('advertencia', 'Selecciona un vehículo', 'Busca el vehículo y elige uno de los resultados.');
+        return;
+    }
+    if (!sucursalActual?.id_sucursal) {
+        mostrarToast('error', 'Sucursal no disponible', 'No se pudo determinar la sucursal del mecánico.');
+        return;
+    }
+    if (!validarFechaHoraCita(fechaCita, horaCita)) return;
+
+    enviandoCita = true;
+    const boton = document.querySelector('#btnRegistrarCita');
+    boton.disabled = true;
+
+    try {
+        const respuesta = await axios.post('/api/registrarCita', {
+            id_persona: Number(idPersona),
+            id_sucursal: Number(sucursalActual.id_sucursal),
+            id_vehiculo: Number(idVehiculo),
+            fecha_cita: fechaCita,
+            hora_cita: horaCita,
+            motivo: motivo || null
+        });
+
+        if (!respuesta.data.ok) {
+            throw new Error(respuesta.data.mensaje || 'No se pudo registrar la cita.');
+        }
+
+        await cargarCitas();
+        listarCitas();
+        cerrarModalCita('#modalNuevaCita');
+        mostrarToast('exito', 'Cita registrada', 'La cita se registró correctamente.');
+    } catch (error) {
+        console.error('Error registrando cita:', error);
+        mostrarToast('error', 'No se pudo registrar la cita', error.response?.data?.mensaje || error.message);
+    } finally {
+        enviandoCita = false;
+        boton.disabled = false;
+    }
+}
+
+// Consultar los datos completos de la cita y mostrar el modal de detalle.
+async function abrirDetalleCita(idCita) {
+    try {
+        const respuesta = await axios.get(`/api/buscarCitaPorId/${idCita}`);
+        if (!respuesta.data.ok || !respuesta.data.cita) {
+            throw new Error(respuesta.data.mensaje || 'No se pudo cargar el detalle de la cita.');
+        }
+
+        const cita = respuesta.data.cita;
+        document.querySelector('#verCitaId').value = cita.id_cita;
+        document.querySelector('#verCitaCodigo').textContent = `CIT-${String(cita.id_cita).padStart(4, '0')}`;
+        document.querySelector('#verCitaFecha').textContent = formatearFechaDashboard(cita.fecha_cita);
+        document.querySelector('#verCitaHora').textContent = String(cita.hora_cita || '—').slice(0, 5);
+
+        const estado = document.querySelector('#verCitaEstado');
+        estado.className = `badge badge-estado ${obtenerClaseEstado(cita.estado)}`;
+        estado.textContent = cita.estado || 'Sin definir';
+
+        const valores = {
+            '#verCitaClienteDocumento': cita.documento,
+            '#verCitaClienteNombre': [cita.cliente_nombres, cita.cliente_apellidos].filter(Boolean).join(' '),
+            '#verCitaClienteTelefono': cita.cliente_telefono,
+            '#verCitaClienteCorreo': cita.cliente_correo,
+            '#verCitaClienteDireccion': cita.cliente_direccion,
+            '#verCitaVehiculoPlaca': cita.placa,
+            '#verCitaVehiculoMarcaModelo': [cita.marca, cita.modelo].filter(Boolean).join(' '),
+            '#verCitaVehiculoAnio': cita.anio,
+            '#verCitaVehiculoColor': cita.color,
+            '#verCitaVehiculoVin': cita.vin,
+            '#verCitaSucursal': cita.sucursal_nombre,
+            '#verCitaMotivo': cita.motivo
+        };
+
+        Object.entries(valores).forEach(([selector, valor]) => {
+            document.querySelector(selector).textContent = valor || '—';
+        });
+        abrirModalCita('#modalVerCita');
+    } catch (error) {
+        console.error('Error cargando el detalle de la cita:', error);
+        mostrarToast('error', 'No se pudo abrir la cita', error.response?.data?.mensaje || error.message);
+    }
+}
+
+// Mostrar un modal de Bootstrap usando su instancia existente.
+function abrirModalCita(selector) {
+    const modal = document.querySelector(selector);
+    if (modal) bootstrap.Modal.getOrCreateInstance(modal).show();
+}
+
+// Cerrar un modal de Bootstrap y retirar el foco antes de ocultarlo.
+function cerrarModalCita(selector) {
+    const modal = document.querySelector(selector);
+    if (!modal) return;
+    if (modal.contains(document.activeElement)) document.activeElement.blur();
+    bootstrap.Modal.getOrCreateInstance(modal).hide();
+}
+
+// Confirmar y crear una orden de trabajo asociada a una cita pendiente.
+async function tomarCita(idCita, boton) {
+    const cita = listadoGeneralCitas.find(item => Number(item.id_cita) === Number(idCita));
+    if (!cita) {
+        mostrarToast('advertencia', 'Cita no disponible', 'Actualice la lista e inténtelo nuevamente.');
+        return;
+    }
+    if (String(cita.estado).toUpperCase() !== 'PENDIENTE' || Number(cita.tiene_ot) === 1) {
+        mostrarToast('advertencia', 'Cita no disponible', 'Solo se pueden tomar citas pendientes sin una orden asociada.');
+        return;
+    }
+
+    const confirmar = await confirmarAccionModal({
+        titulo: 'Tomar cita y crear orden',
+        mensaje: 'Se creará una orden de trabajo vinculada a esta cita. ¿Desea continuar?',
+        textoConfirmar: 'Crear orden'
+    });
+    if (!confirmar) return;
+
+    boton.disabled = true;
+    try {
+        const respuesta = await axios.post('/api/registrarOrden', {
+            id_cita: Number(cita.id_cita),
+            id_persona: Number(cita.id_persona),
+            id_sucursal: Number(cita.id_sucursal || sucursalActual?.id_sucursal),
+            id_vehiculo: Number(cita.id_vehiculo),
+            observacion: cita.motivo || null,
+            fecha_atencion: obtenerFechaActualISO(),
+            ids_mecanicos: mecanicoActual ? [Number(mecanicoActual)] : [],
+            items: []
+        });
+
+        if (!respuesta.data.ok) {
+            throw new Error(respuesta.data.mensaje || 'No se pudo crear la orden de trabajo.');
+        }
+
+        await Promise.all([cargarOrdenes(), cargarCitas()]);
+        listarCitas();
+        mostrarToast('exito', 'Orden creada', 'La cita se convirtió en una orden de trabajo.');
+    } catch (error) {
+        console.error('Error creando una orden desde la cita:', error);
+        mostrarToast('error', 'No se pudo crear la orden', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+// Cambiar el estado de una cita usando el modal compartido de confirmación.
+async function actualizarEstadoCita(idCita, estadoNuevo, boton) {
+    const cancelar = estadoNuevo === 'CANCELADA';
+    const confirmar = await confirmarAccionModal({
+        titulo: cancelar ? 'Cancelar cita' : 'Actualizar cita',
+        mensaje: cancelar ? '¿Está seguro de cancelar esta cita?' : '¿Desea continuar con esta acción?',
+        textoConfirmar: cancelar ? 'Cancelar cita' : 'Confirmar',
+        peligro: cancelar
+    });
+    if (!confirmar) return;
+
+    boton.disabled = true;
+    try {
+        const respuesta = await axios.patch(`/api/actualizarEstadoCita/${idCita}`, { estado: estadoNuevo });
+        if (!respuesta.data.ok) {
+            throw new Error(respuesta.data.mensaje || 'No se pudo actualizar la cita.');
+        }
+
+        await cargarCitas();
+        listarCitas();
+        mostrarToast('exito', 'Cita cancelada', 'El estado de la cita se actualizó correctamente.');
+    } catch (error) {
+        console.error('Error actualizando la cita:', error);
+        mostrarToast('error', 'No se pudo actualizar la cita', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+// Eliminar una cita sin orden asociada después de pedir confirmación.
+async function eliminarCita(idCita, boton) {
+    const confirmar = await confirmarAccionModal({
+        titulo: 'Eliminar cita',
+        mensaje: '¿Está seguro de eliminar esta cita?',
+        textoConfirmar: 'Eliminar',
+        peligro: true
+    });
+    if (!confirmar) return;
+
+    boton.disabled = true;
+    try {
+        const respuesta = await axios.delete(`/api/eliminarCita/${idCita}`);
+        if (!respuesta.data.ok) {
+            throw new Error(respuesta.data.mensaje || 'No se pudo eliminar la cita.');
+        }
+
+        await cargarCitas();
+        listarCitas();
+        mostrarToast('exito', 'Cita eliminada', 'La cita se eliminó correctamente.');
+    } catch (error) {
+        console.error('Error eliminando la cita:', error);
+        mostrarToast('error', 'No se pudo eliminar la cita', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+// Conectar las acciones de filas que se crean desde la plantilla de cita.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-ver-cita, .btn-tomar-cita, .btn-cancelar-cita, .btn-eliminar-cita');
+    if (!boton) return;
+
+    const idCita = boton.dataset.id;
+    if (boton.classList.contains('btn-ver-cita')) await abrirDetalleCita(idCita);
+    if (boton.classList.contains('btn-tomar-cita')) await tomarCita(idCita, boton);
+    if (boton.classList.contains('btn-cancelar-cita')) await actualizarEstadoCita(idCita, 'CANCELADA', boton);
+    if (boton.classList.contains('btn-eliminar-cita')) await eliminarCita(idCita, boton);
+});
+
+// MÓDULO DE COTIZACIONES
+// Gestiona el listado y el formulario: búsqueda por placa, conceptos, edición, kilometraje y estado.
+btnMenuCotizaciones.addEventListener('click', async function (event) {
+    event.preventDefault();
+    contenedorReactivo.innerHTML = '';
+    const clone = templateContenedorCotizaciones.cloneNode(true);
+    fragmento.appendChild(clone);
+    contenedorReactivo.appendChild(fragmento);
+    paginaCotizacionesListado = 1;
+    sincronizarSelectorPorPagina('cotizaciones', porPaginaCotizacionesListado);
+    filtroCotizacionActual = 'todas';
+    busquedaCotizacionListadoActual = '';
+    enlazarFiltrosCotizacionesListado();
+    await cargarCotizaciones();
+    listarCotizacionesListado();
+    cerrarMenuEnMovil();
+});
+
+/* ==========================================
+   LISTAR Y FILTRAR COTIZACIONES
+========================================== */
+
+function obtenerCotizacionesFiltradas() {
+    return listadoGeneralCotizaciones.filter(cotizacion => {
+        const estado = String(cotizacion.estado || '').toUpperCase();
+        const codigo = `COT-${String(cotizacion.id_cotizacion || '').padStart(4, '0')}`;
+        const datosCotizacion = [
+            codigo,
+            cotizacion.id_cotizacion,
+            cotizacion.cliente_nombres,
+            cotizacion.cliente_apellidos,
+            cotizacion.cliente_documento,
+            cotizacion.placa
+        ].join(' ').toLowerCase();
+
+        const coincideEstado = filtroCotizacionActual === 'todas' ||
+            estado === filtroCotizacionActual.toUpperCase();
+        const coincideBusqueda = datosCotizacion.includes(
+            busquedaCotizacionListadoActual.trim().toLowerCase()
+        );
+
+        return coincideEstado && coincideBusqueda;
+    });
+}
+
+// Construir una fila de cotización y habilitar acciones según su estado y vínculo con una OT.
+function crearFilaCotizacionListado(cotizacion) {
+    const fila = templateFilaCotizacionListado.cloneNode(true);
+    const elemento = fila.querySelector('tr');
+    const cliente = [cotizacion.cliente_nombres, cotizacion.cliente_apellidos]
+        .filter(Boolean).join(' ');
+    const vehiculo = [
+        cotizacion.placa,
+        [cotizacion.marca, cotizacion.modelo].filter(Boolean).join(' ')
+    ].filter(Boolean).join(' · ');
+    const estado = fila.querySelector('.estado-cotizacion');
+
+    fila.querySelector('.codigo-cotizacion').textContent =
+        `COT-${String(cotizacion.id_cotizacion).padStart(4, '0')}`;
+    fila.querySelector('.fecha-cotizacion').textContent =
+        formatearFechaDashboard(cotizacion.fecha_cotizacion);
+    fila.querySelector('.cliente-cotizacion').textContent = cliente || '—';
+    fila.querySelector('.vehiculo-cotizacion').textContent = vehiculo || '—';
+    fila.querySelector('.monto-cotizacion').textContent =
+        `S/ ${Number(cotizacion.monto_cotizacion || 0).toFixed(2)}`;
+    estado.classList.add(obtenerClaseEstado(cotizacion.estado));
+    estado.textContent = cotizacion.estado || 'Sin definir';
+
+    elemento.dataset.idCotizacion = cotizacion.id_cotizacion;
+    const botonVer = elemento.querySelector('.item-cotizacion');
+    if (botonVer) botonVer.dataset.id = cotizacion.id_cotizacion;
+    const estadoActual = String(cotizacion.estado || '').toUpperCase();
+    const tieneOrden = Number(cotizacion.tiene_ot) === 1;
+    const botonEditar = elemento.querySelector('.btn-editar-cotizacion');
+    if (botonEditar) {
+        botonEditar.dataset.id = cotizacion.id_cotizacion;
+        const puedeEditar = estadoActual === 'PENDIENTE' && !tieneOrden;
+        botonEditar.disabled = !puedeEditar;
+        botonEditar.classList.toggle('d-none', !puedeEditar);
+    }
+
+    const puedeCambiarEstado = estadoActual === 'PENDIENTE' && !tieneOrden;
+    elemento.querySelectorAll('.btn-aprobar-cotizacion, .btn-rechazar-cotizacion')
+        .forEach(boton => {
+            boton.dataset.id = cotizacion.id_cotizacion;
+            boton.disabled = !puedeCambiarEstado;
+            boton.classList.toggle('d-none', !puedeCambiarEstado);
+        });
+
+    const botonPendiente = elemento.querySelector('.btn-pendiente-cotizacion');
+    if (botonPendiente) {
+        botonPendiente.dataset.id = cotizacion.id_cotizacion;
+        const puedeMarcarPendiente = estadoActual === 'RECHAZADA' && !tieneOrden;
+        botonPendiente.disabled = !puedeMarcarPendiente;
+        botonPendiente.classList.toggle('d-none', !puedeMarcarPendiente);
+    }
+
+    return fila;
+}
+
+function listarCotizacionesListado() {
+    const tbodyCotizacionesListado = document.querySelector('#tablaCotizacionesListado');
+    const mensajeVacio = document.querySelector('#vacioCotizacionesListado');
+    const cotizaciones = obtenerCotizacionesFiltradas();
+    const paginacion = renderizarListadoPaginado(
+        cotizaciones,
+        paginaCotizacionesListado,
+        porPaginaCotizacionesListado,
+        tbodyCotizacionesListado,
+        crearFilaCotizacionListado
+    );
+
+    paginaCotizacionesListado = paginacion.pagina;
+    document.querySelector('#contadorCotizacionesListado').textContent = paginacion.totalRegistros;
+    mensajeVacio.classList.toggle('d-none', paginacion.totalRegistros > 0);
+    actualizarPaginacionListado(paginacion, {
+        info: document.querySelector('#infoPaginacionCotizacionesListado'),
+        pagina: document.querySelector('#paginaCotizacionesListado'),
+        salto: document.querySelector('.input-ir-pagina-listado[data-vista="cotizaciones"]'),
+        anterior: document.querySelector('#btnCotizacionesListadoAnterior'),
+        siguiente: document.querySelector('#btnCotizacionesListadoSiguiente')
+    });
+}
+
+function enlazarFiltrosCotizacionesListado() {
+    const botonesFiltro = document.querySelectorAll('#cotizaciones .filtro-cotizacion-listado');
+    const inputBuscar = document.querySelector('#inputBuscarCotizacionListado');
+    const selectorPorPagina = document.querySelector('#porPaginaCotizacionesListado');
+
+    botonesFiltro.forEach(boton => {
+        boton.addEventListener('click', function () {
+            botonesFiltro.forEach(item => item.classList.remove('active'));
+            this.classList.add('active');
+            filtroCotizacionActual = this.dataset.filtro || 'todas';
+            paginaCotizacionesListado = 1;
+            listarCotizacionesListado();
+        });
+    });
+
+    inputBuscar.addEventListener('input', function () {
+        busquedaCotizacionListadoActual = this.value;
+        paginaCotizacionesListado = 1;
+        listarCotizacionesListado();
+    });
+
+    selectorPorPagina.addEventListener('change', function () {
+        porPaginaCotizacionesListado = Number(this.value) || 10;
+        guardarPreferenciaPaginacion('cotizaciones', porPaginaCotizacionesListado);
+        paginaCotizacionesListado = 1;
+        listarCotizacionesListado();
+    });
+
+    enlazarBotonesPaginacion(
+        document.querySelector('#btnCotizacionesListadoAnterior'),
+        document.querySelector('#btnCotizacionesListadoSiguiente'),
+        () => paginaCotizacionesListado,
+        pagina => { paginaCotizacionesListado = pagina; },
+        listarCotizacionesListado
+    );
+}
+
+/* ------------------------------------------
+   FORMULARIO Y DETALLE DE COTIZACIONES
+------------------------------------------ */
+
+// Reinicia el formulario y el estado temporal antes de crear una cotización.
+function limpiarFormularioCotizacion() {
+    cotizacionEnEdicion = null;
+    clienteCotizacionActual = null;
+    vehiculoCotizacionActual = null;
+    itemsCotizacion = [];
+    busquedaServicioCotizacion = '';
+    busquedaProductoCotizacion = '';
+
+    const titulo = document.querySelector('#modalNuevaCotizacionLabel');
+    const botonGuardar = document.querySelector('#btnGenerarCotizacion');
+    const botonLimpiar = document.querySelector('#btnLimpiarCotizacion');
+    if (titulo) titulo.innerHTML = '<i class="bi bi-file-earmark-plus me-2"></i>Nueva Cotización';
+    if (botonGuardar) botonGuardar.innerHTML = '<i class="bi bi-file-earmark-text me-1"></i>GENERAR COTIZACIÓN';
+    if (botonLimpiar) botonLimpiar.classList.remove('d-none');
+
+    const placa = document.querySelector('#inputPlacaCotizacion');
+    const kilometraje = document.querySelector('#inputKilometrajeCotizacion');
+    const fecha = document.querySelector('#inputFechaCotizacion');
+    const observacion = document.querySelector('#textareaObservacionesCotizacion');
+    const busquedaServicio = document.querySelector('#inputBuscarServicioCotizacion');
+    const busquedaProducto = document.querySelector('#inputBuscarProductoCotizacion');
+    const contenedorInfo = document.querySelector('#contenedorInfoClienteCotizacion');
+    const contenedorVacio = document.querySelector('#contenedorVacioCliente');
+    const botonBuscar = document.querySelector('#btnBuscarPlaca');
+
+    if (placa) { placa.value = ''; placa.disabled = false; }
+    if (botonBuscar) botonBuscar.disabled = false;
+    if (kilometraje) { kilometraje.value = ''; kilometraje.disabled = false; }
+    if (fecha) fecha.value = obtenerFechaActualISO();
+    if (observacion) observacion.value = '';
+    if (busquedaServicio) busquedaServicio.value = '';
+    if (busquedaProducto) busquedaProducto.value = '';
+    if (contenedorInfo) contenedorInfo.classList.add('d-none');
+    if (contenedorVacio) contenedorVacio.classList.remove('d-none');
+
+    [
+        ['clienteNombre', '—'], ['clienteDocumento', '—'], ['clienteTelefono', '—'],
+        ['vehiculoPlaca', '—'], ['vehiculoMarcaModelo', '—'], ['vehiculoAnio', '—'],
+        ['vehiculoVin', '—'], ['vehiculoMotor', '—'], ['vehiculoChasis', '—'], ['vehiculoObservaciones', '—']
+    ].forEach(([id, valor]) => {
+        const elemento = document.getElementById(id);
+        if (elemento) elemento.textContent = valor;
+    });
+
+    poblarListaServiciosDisponibles();
+    poblarListaProductosDisponibles();
+    listarItemsCotizacion();
+    recalcularTotalesCotizacion();
+}
+
+// Completa los datos del cliente y del vehículo encontrados por placa.
+function mostrarInfoClienteCotizacion(persona, vehiculo) {
+    const nombre = [persona.nombres, persona.apellidos].filter(Boolean).join(' ').trim();
+    const marcaModelo = [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(' ');
+    const campos = {
+        clienteNombre: nombre || '—',
+        clienteDocumento: persona.documento || '—',
+        clienteTelefono: persona.telefono || '—',
+        vehiculoPlaca: vehiculo.placa || '—',
+        vehiculoMarcaModelo: marcaModelo || '—',
+        vehiculoAnio: vehiculo.anio || '—',
+        vehiculoVin: vehiculo.vin || '—',
+        vehiculoMotor: vehiculo.numero_motor || '—',
+        vehiculoChasis: vehiculo.numero_chasis || '—',
+        vehiculoObservaciones: vehiculo.observaciones || '—'
+    };
+    Object.entries(campos).forEach(([id, valor]) => {
+        const elemento = document.getElementById(id);
+        if (elemento) elemento.textContent = valor;
+    });
+
+    document.querySelector('#contenedorInfoClienteCotizacion')?.classList.remove('d-none');
+    document.querySelector('#contenedorVacioCliente')?.classList.add('d-none');
+}
+
+// Pinta los conceptos actuales en la tabla del formulario.
+function listarItemsCotizacion() {
+    const contenedor = document.querySelector('#contenedorItemsCotizacion');
+    if (!contenedor) return;
+    contenedor.innerHTML = '';
+
+    const hayItems = itemsCotizacion.length > 0;
+    document.querySelector('#contenedorVacioItemsCotizacion')?.classList.toggle('d-none', hayItems);
+    document.querySelector('#contenedorTablaItemsCotizacion')?.classList.toggle('d-none', !hayItems);
+
+    itemsCotizacion.forEach((item, index) => {
+        const fila = templateFilaItemCotizacion.cloneNode(true);
+        fila.querySelector('.tipo-item').textContent = item.tipo || (item.id_producto ? 'PRODUCTO' : 'SERVICIO');
+        fila.querySelector('.descripcion-item').textContent = item.descripcion || 'Concepto';
+        const cantidad = fila.querySelector('.input-cantidad-item');
+        cantidad.value = item.cantidad;
+        cantidad.dataset.index = index;
+        fila.querySelector('.precio-item').textContent = `S/ ${Number(item.precio_unitario).toFixed(2)}`;
+        fila.querySelector('.subtotal-item').textContent = `S/ ${Number(item.subtotal).toFixed(2)}`;
+        fila.querySelector('.btn-restar-item').dataset.index = index;
+        fila.querySelector('.btn-sumar-item').dataset.index = index;
+        fila.querySelector('.btn-quitar-item').dataset.index = index;
+        contenedor.appendChild(fila);
+    });
+}
+
+// Obtiene los servicios que coinciden con la búsqueda actual.
+function obtenerServiciosCotizacionFiltrados() {
+    const busqueda = busquedaServicioCotizacion.trim().toLowerCase();
+    if (!busqueda) return [];
+
+    return listadoGeneralServicios.filter(servicio =>
+        String(servicio.nombre || '').toLowerCase().includes(busqueda)
+    );
+}
+
+// Pinta los servicios disponibles para añadir a la cotización.
+function poblarListaServiciosDisponibles() {
+    const contenedor = document.querySelector('#listaServiciosDisponibles');
+    const envoltura = document.querySelector('#contenedorResultadosServiciosCotizacion');
+    const vacio = document.querySelector('#contenedorVacioServiciosDisponibles');
+    if (!contenedor || !envoltura || !vacio) return;
+    contenedor.innerHTML = '';
+
+    const consulta = busquedaServicioCotizacion.trim().toLowerCase();
+    envoltura.classList.toggle('d-none', !consulta);
+    if (!consulta) {
+        vacio.classList.add('d-none');
+        return;
+    }
+
+    const servicios = obtenerServiciosCotizacionFiltrados();
+    vacio.classList.toggle('d-none', servicios.length > 0);
+    servicios.forEach(servicio => {
+        const fila = templateItemServicioDisponible.cloneNode(true);
+        const precio = Number(servicio.precio_regular ?? servicio.precio_base ?? 0);
+        fila.querySelector('.nombre-servicio').textContent = servicio.nombre || 'Servicio';
+        fila.querySelector('.precio-servicio').textContent = `S/ ${precio.toFixed(2)}`;
+        const boton = fila.querySelector('.btn-agregar-servicio-lista');
+        boton.dataset.id = servicio.id_servicio;
+        boton.setAttribute('aria-label', `Agregar servicio ${servicio.nombre || ''}`);
+        contenedor.appendChild(fila);
+    });
+}
+
+// Obtiene los productos que coinciden con la búsqueda actual.
+function obtenerProductosCotizacionFiltrados() {
+    const busqueda = busquedaProductoCotizacion.trim().toLowerCase();
+    if (!busqueda) return [];
+
+    return listadoGeneralProductos.filter(producto =>
+        [producto.nombre, producto.marca, producto.codigo].some(valor =>
+            String(valor || '').toLowerCase().includes(busqueda)
+        )
+    );
+}
+
+// Pinta los productos disponibles para añadir a la cotización.
+function poblarListaProductosDisponibles() {
+    const contenedor = document.querySelector('#listaProductosDisponibles');
+    const envoltura = document.querySelector('#contenedorResultadosProductosCotizacion');
+    const vacio = document.querySelector('#contenedorVacioProductosDisponibles');
+    if (!contenedor || !envoltura || !vacio) return;
+    contenedor.innerHTML = '';
+
+    const consulta = busquedaProductoCotizacion.trim().toLowerCase();
+    envoltura.classList.toggle('d-none', !consulta);
+    if (!consulta) {
+        vacio.classList.add('d-none');
+        return;
+    }
+
+    const productos = obtenerProductosCotizacionFiltrados();
+    vacio.classList.toggle('d-none', productos.length > 0);
+    productos.forEach(producto => {
+        const fila = templateItemProductoDisponible.cloneNode(true);
+        const precio = Number(producto.precio_venta || 0);
+        fila.querySelector('.nombre-producto').textContent = producto.nombre || 'Producto';
+        fila.querySelector('.precio-producto').textContent = `S/ ${precio.toFixed(2)}`;
+        const boton = fila.querySelector('.btn-agregar-producto-lista');
+        boton.dataset.id = producto.id_producto;
+        boton.setAttribute('aria-label', `Agregar producto ${producto.nombre || ''}`);
+        contenedor.appendChild(fila);
+    });
+}
+
+// Recalcula el importe y desglose de IGV para los precios incluidos en los conceptos.
+function recalcularTotalesCotizacion() {
+    const total = itemsCotizacion.reduce((suma, item) => suma + Number(item.subtotal || 0), 0);
+    const tasa = Number(cotizacionEnEdicion?.tasa_igv ?? cotizacionEnEdicion?.sucursal_igv ?? sucursalActual?.igv ?? 18);
+    const divisor = 1 + tasa / 100;
+    const subtotal = divisor ? total / divisor : total;
+    const igv = total - subtotal;
+    const textoTotal = `S/ ${total.toFixed(2)}`;
+
+    const importe = document.querySelector('#contenedorSubtotalCotizacion');
+    const resumenSubtotal = document.querySelector('#contenedorResumenSubtotal');
+    const resumenIgv = document.querySelector('#contenedorResumenIGV');
+    const totalFinal = document.querySelector('#contenedorTotalFinalCotizacion');
+    const etiquetaIgv = document.querySelector('#etiquetaIGVCotizacion');
+    const pill = document.querySelector('#pillTotalCotizacion');
+    if (importe) importe.textContent = textoTotal;
+    if (resumenSubtotal) resumenSubtotal.textContent = `S/ ${subtotal.toFixed(2)}`;
+    if (resumenIgv) resumenIgv.textContent = `S/ ${igv.toFixed(2)}`;
+    if (totalFinal) totalFinal.textContent = textoTotal;
+    if (etiquetaIgv) etiquetaIgv.textContent = `IGV (${tasa}%):`;
+    if (pill) pill.textContent = textoTotal;
+}
+
+// Busca una placa y establece el cliente y vehículo de la cotización nueva.
+async function buscarVehiculoCotizacion() {
+    const placaInput = document.querySelector('#inputPlacaCotizacion');
+    const placa = placaInput?.value.trim().toUpperCase();
+    if (!placa) {
+        mostrarToast('advertencia', 'Placa vacía', 'Ingrese una placa para buscar.');
+        return;
+    }
+
+    try {
+        const respuesta = await axios.get(`/api/buscarVehiculoPorPlaca/${encodeURIComponent(placa)}`);
+        const vehiculo = respuesta.data.vehiculo;
+        if (!respuesta.data.ok || !vehiculo) throw new Error(respuesta.data.mensaje || 'No se encontró el vehículo.');
+        const persona = listadoGeneralPersonas.find(item => Number(item.id_persona) === Number(vehiculo.id_persona));
+        if (!persona) throw new Error('No se encontró el cliente asociado al vehículo.');
+
+        if (Number(vehiculoCotizacionActual?.id_vehiculo) !== Number(vehiculo.id_vehiculo)) {
+            const kilometraje = document.querySelector('#inputKilometrajeCotizacion');
+            if (kilometraje) kilometraje.value = '';
+        }
+        clienteCotizacionActual = persona;
+        vehiculoCotizacionActual = vehiculo;
+        mostrarInfoClienteCotizacion(persona, vehiculo);
+    } catch (error) {
+        console.error('Error buscando vehículo para cotizar:', error);
+        clienteCotizacionActual = null;
+        vehiculoCotizacionActual = null;
+        document.querySelector('#contenedorInfoClienteCotizacion')?.classList.add('d-none');
+        document.querySelector('#contenedorVacioCliente')?.classList.remove('d-none');
+        mostrarToast('error', 'No se encontró el vehículo', error.response?.data?.mensaje || error.message);
+    }
+}
+
+// Abre el formulario solo para cotizaciones pendientes y sin OT asociada.
+// Carga el detalle actual para que puedan editarse cabecera y conceptos ya guardados.
+async function abrirEdicionCotizacion(cotizacion) {
+    if (!cotizacion || String(cotizacion.estado).toUpperCase() !== 'PENDIENTE' || Number(cotizacion.tiene_ot) === 1) {
+        mostrarToast('advertencia', 'Cotización no editable', 'Solo se pueden editar cotizaciones pendientes que no estén vinculadas a una OT.');
+        return;
+    }
+
+    try {
+        const respuesta = await axios.get(`/api/buscarCotizacionConDetalle/${cotizacion.id_cotizacion}`);
+        const detalle = respuesta.data.cotizacion;
+        if (!respuesta.data.ok || !detalle) throw new Error(respuesta.data.mensaje || 'No se pudo cargar la cotización.');
+        if (String(detalle.estado).toUpperCase() !== 'PENDIENTE' || Number(detalle.tiene_ot) === 1) {
+            throw new Error('La cotización dejó de estar disponible para edición. Actualice el listado.');
+        }
+
+        cotizacionActual = detalle;
+        cotizacionEnEdicion = detalle;
+        clienteCotizacionActual = {
+            id_persona: detalle.id_persona,
+            nombres: detalle.cliente_nombres,
+            apellidos: detalle.cliente_apellidos,
+            documento: detalle.documento,
+            telefono: detalle.cliente_telefono
+        };
+        vehiculoCotizacionActual = detalle;
+        itemsCotizacion = (detalle.items || []).map(item => ({
+            id_producto: item.id_producto,
+            id_servicio: item.id_servicio,
+            tipo: item.tipo || (item.id_producto ? 'PRODUCTO' : 'SERVICIO'),
+            descripcion: item.descripcion || item.observacion || 'Concepto',
+            cantidad: Number(item.cantidad || 1),
+            precio_unitario: Number(item.precio_unitario || 0),
+            subtotal: Number(item.subtotal ?? Number(item.cantidad || 1) * Number(item.precio_unitario || 0))
+        }));
+        busquedaServicioCotizacion = '';
+        busquedaProductoCotizacion = '';
+
+        if (Number(sucursalActual?.id_sucursal) !== Number(detalle.id_sucursal)) {
+            const respuestaSucursal = await axios.get(`/api/listarProductosPorSucursal/${detalle.id_sucursal}`);
+            listadoGeneralProductos = respuestaSucursal.data.productos || [];
+            const respuestaServicios = await axios.get(`/api/listarServiciosPorSucursal/${detalle.id_sucursal}`);
+            listadoGeneralServicios = respuestaServicios.data.servicios || [];
+        } else {
+            await cargarCatalogosOrden(detalle.id_sucursal);
+        }
+
+        document.querySelector('#modalNuevaCotizacionLabel').innerHTML = '<i class="bi bi-pencil-square me-2"></i>Editar Cotización';
+        document.querySelector('#btnGenerarCotizacion').innerHTML = '<i class="bi bi-check-lg me-1"></i>GUARDAR CAMBIOS';
+        document.querySelector('#btnLimpiarCotizacion')?.classList.add('d-none');
+        document.querySelector('#inputPlacaCotizacion').value = detalle.placa || '';
+        document.querySelector('#inputPlacaCotizacion').disabled = true;
+        document.querySelector('#btnBuscarPlaca').disabled = true;
+        document.querySelector('#inputKilometrajeCotizacion').value = detalle.kilometraje ?? '';
+        document.querySelector('#inputFechaCotizacion').value = String(detalle.fecha_cotizacion || '').slice(0, 10);
+        document.querySelector('#textareaObservacionesCotizacion').value = detalle.observacion || '';
+        const busquedaServicio = document.querySelector('#inputBuscarServicioCotizacion');
+        const busquedaProducto = document.querySelector('#inputBuscarProductoCotizacion');
+        if (busquedaServicio) busquedaServicio.value = '';
+        if (busquedaProducto) busquedaProducto.value = '';
+        mostrarInfoClienteCotizacion(clienteCotizacionActual, detalle);
+        listarItemsCotizacion();
+        recalcularTotalesCotizacion();
+
+        const modalDetalle = document.querySelector('#modalGestionCotizaciones');
+        const abrirFormulario = function () {
+            bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalNuevaCotizacion')).show();
+        };
+        if (modalDetalle.classList.contains('show')) {
+            modalDetalle.addEventListener('hidden.bs.modal', abrirFormulario, { once: true });
+            bootstrap.Modal.getOrCreateInstance(modalDetalle).hide();
+        } else {
+            abrirFormulario();
+        }
+    } catch (error) {
+        console.error('Error preparando la edición de cotización:', error);
+        mostrarToast('error', 'No se pudo editar', error.response?.data?.mensaje || error.message);
+    }
+}
+
+// Carga el detalle completo de una cotización y abre su modal de consulta.
+async function abrirDetalleCotizacion(idCotizacion) {
+    try {
+        const respuesta = await axios.get(`/api/buscarCotizacionConDetalle/${idCotizacion}`);
+        if (!respuesta.data.ok || !respuesta.data.cotizacion) {
+            throw new Error(respuesta.data.mensaje || 'No se pudo cargar la cotización.');
+        }
+        cotizacionActual = respuesta.data.cotizacion;
+        renderDetalleCotizacion(cotizacionActual);
+        bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalGestionCotizaciones')).show();
+    } catch (error) {
+        console.error('Error cargando detalle de cotización:', error);
+        mostrarToast('error', 'Error al abrir cotización', error.response?.data?.mensaje || error.message);
+    }
+}
+
+// Abre citas con el cliente y vehículo de la cotización ya seleccionados.
+async function agendarCitaDesdeCotizacion(cotizacion) {
+    if (!cotizacion?.id_persona || !cotizacion?.id_vehiculo) {
+        mostrarToast('advertencia', 'Datos incompletos', 'La cotización no tiene un cliente y vehículo válidos para agendar.');
+        return;
+    }
+
+    const modalDetalle = document.querySelector('#modalGestionCotizaciones');
+    if (modalDetalle?.classList.contains('show')) {
+        await new Promise(resolve => {
+            modalDetalle.addEventListener('hidden.bs.modal', resolve, { once: true });
+            bootstrap.Modal.getOrCreateInstance(modalDetalle).hide();
+        });
+    }
+
+    contenedorReactivo.replaceChildren();
+    contenedorReactivo.appendChild(templateContenedorCitas.cloneNode(true));
+    sincronizarSelectorPorPagina('citas', porPaginaCitasListado);
+    busquedaCitasListadoActual = '';
+    paginaCitasListado = 1;
+    const busqueda = document.querySelector('#inputBuscarCita');
+    if (busqueda) busqueda.value = '';
+    await cargarCitas();
+    inicializarEventosCitas();
+    listarCitas();
+
+    abrirFormularioNuevaCita();
+    const selectorPersona = document.querySelector('#selectPersonaCita');
+    const selectorVehiculo = document.querySelector('#selectVehiculoCita');
+    if (!selectorPersona || !selectorVehiculo) return;
+    selectorPersona.value = cotizacion.id_persona;
+    sincronizarBuscadorSelect(document.querySelector('#inputBuscarPersonaCita'), selectorPersona);
+    await cargarVehiculosParaCita(cotizacion.id_persona);
+    selectorVehiculo.value = cotizacion.id_vehiculo;
+    sincronizarBuscadorSelect(document.querySelector('#inputBuscarVehiculoCita'), selectorVehiculo);
+
+    const contexto = document.querySelector('#contextoCitaCotizacion');
+    if (contexto) {
+        contexto.textContent = `Cita desde COT-${String(cotizacion.id_cotizacion).padStart(4, '0')} · ${cotizacion.placa || ''}`;
+        contexto.classList.remove('d-none');
+    }
+    cerrarMenuEnMovil();
+}
+
+// Pinta los datos y conceptos en el modal de detalle.
+function renderDetalleCotizacion(cotizacion) {
+    const texto = (id, valor) => {
+        const elemento = document.getElementById(id);
+        if (elemento) elemento.textContent = valor === null || valor === undefined || valor === '' ? '—' : String(valor);
+    };
+    const items = Array.isArray(cotizacion.items) ? cotizacion.items : [];
+    const estado = String(cotizacion.estado || '').toUpperCase();
+    const total = Number(cotizacion.monto_cotizacion ?? items.reduce((suma, item) => suma + Number(item.subtotal || 0), 0));
+    const tasa = Number(cotizacion.tasa_igv ?? cotizacion.sucursal_igv ?? 18);
+    const subtotal = Number(cotizacion.subtotal ?? total / (1 + tasa / 100));
+    const igv = Number(cotizacion.igv ?? total - subtotal);
+    const fecha = cotizacion.fecha_cotizacion ? String(cotizacion.fecha_cotizacion).slice(0, 10).split('-').reverse().join('/') : '—';
+    const nombre = [cotizacion.cliente_nombres, cotizacion.cliente_apellidos].filter(Boolean).join(' ').trim();
+
+    texto('detalleCodigoCotizacion', `COT-${String(cotizacion.id_cotizacion).padStart(4, '0')}`);
+    texto('detalleEstadoCotizacion', estado || 'Sin definir');
+    texto('detalleFechaCotizacion', fecha);
+    texto('detalleValidezCotizacion', cotizacion.validez || 'No especificada');
+    texto('detalleClienteCotizacion', nombre || '—');
+    texto('detalleDocumentoCotizacion', cotizacion.documento);
+    texto('detalleTelefonoCotizacion', cotizacion.cliente_telefono);
+    texto('detalleMarcaModeloCotizacion', [cotizacion.marca, cotizacion.modelo].filter(Boolean).join(' ') || '—');
+    texto('detallePlacaCotizacion', cotizacion.placa);
+    texto('detalleAnioCotizacion', cotizacion.anio);
+    const inputKilometraje = document.querySelector('#inputKilometrajeDetalleCotizacion');
+    if (inputKilometraje) inputKilometraje.value = cotizacion.kilometraje ?? '';
+    const badge = document.querySelector('#detalleEstadoCotizacion');
+    if (badge) badge.className = `badge badge-estado ${obtenerClaseEstado(estado)}`;
+    texto('detalleVinCotizacion', cotizacion.vin);
+    texto('detalleMotorCotizacion', cotizacion.numero_motor);
+    texto('detalleChasisCotizacion', cotizacion.numero_chasis);
+    texto('detalleObservacionesVehiculoCotizacion', cotizacion.observaciones);
+    texto('detalleSubtotalCotizacion', `S/ ${subtotal.toFixed(2)}`);
+    texto('detalleEtiquetaIgvCotizacion', `IGV (${tasa}%):`);
+    texto('detalleIgvCotizacion', `S/ ${igv.toFixed(2)}`);
+    texto('detalleTotalCotizacion', `S/ ${total.toFixed(2)}`);
+    texto('detalleObservacionCotizacion', cotizacion.observacion || 'Sin observaciones.');
+
+    const cuerpo = document.querySelector('#detalleItemsCotizacion');
+    cuerpo.innerHTML = '';
+    items.forEach(item => {
+        const fila = document.createElement('tr');
+        const concepto = document.createElement('td');
+        const tipo = document.createElement('small');
+        tipo.className = 'd-block text-muted mb-1';
+        tipo.textContent = item.tipo || (item.id_producto ? 'PRODUCTO' : 'SERVICIO');
+        const descripcion = document.createElement('span');
+        descripcion.textContent = item.descripcion || item.observacion || 'Concepto';
+        concepto.append(tipo, descripcion);
+        fila.appendChild(concepto);
+        [Number(item.cantidad || 0).toLocaleString('es-PE'), `S/ ${Number(item.precio_unitario || 0).toFixed(2)}`, `S/ ${Number(item.subtotal || 0).toFixed(2)}`]
+            .forEach((valor, indice) => {
+                const celda = document.createElement('td');
+                celda.textContent = valor;
+                celda.className = indice === 0 ? 'text-center' : 'text-end';
+                fila.appendChild(celda);
+            });
+        cuerpo.appendChild(fila);
+    });
+    document.querySelector('#detalleSinItemsCotizacion')?.classList.toggle('d-none', items.length > 0);
+
+    const agendar = document.querySelector('#btnAgendarCitaCotizacion');
+    if (agendar) agendar.disabled = !cotizacion.id_persona || !cotizacion.id_vehiculo;
+}
+
+// Guarda los cambios de cabecera y conceptos o registra una cotización nueva.
+// El modo depende de si existe una cotización seleccionada para edición.
+async function guardarCotizacion() {
+    if (enviandoCotizacion) return;
+    const boton = document.querySelector('#btnGenerarCotizacion');
+    const fecha = document.querySelector('#inputFechaCotizacion')?.value;
+    const kilometrajeTexto = document.querySelector('#inputKilometrajeCotizacion')?.value.trim() || '';
+    const observacion = document.querySelector('#textareaObservacionesCotizacion')?.value.trim() || '';
+
+    if (!fecha || itemsCotizacion.length === 0) {
+        mostrarToast('advertencia', 'Datos incompletos', !fecha ? 'La fecha de emisión es obligatoria.' : 'Agregue al menos un producto o servicio.');
+        return;
+    }
+    if (!clienteCotizacionActual?.id_persona || !vehiculoCotizacionActual?.id_vehiculo || !sucursalActual?.id_sucursal) {
+        mostrarToast('advertencia', 'Falta cliente o vehículo', 'Busque y seleccione una placa antes de guardar.');
+        return;
+    }
+
+    let kilometraje = null;
+    if (kilometrajeTexto !== '') {
+        if (!/^\d+$/.test(kilometrajeTexto) || !Number.isSafeInteger(Number(kilometrajeTexto)) || Number(kilometrajeTexto) > 4294967295) {
+            mostrarToast('advertencia', 'Kilometraje inválido', 'Use un número entero entre 0 y 4294967295.');
+            return;
+        }
+        kilometraje = Number(kilometrajeTexto);
+    }
+    if (itemsCotizacion.some(item => !Number.isFinite(Number(item.cantidad)) || Number(item.cantidad) < 1 || !Number.isFinite(Number(item.precio_unitario)) || Number(item.precio_unitario) < 0)) {
+        mostrarToast('advertencia', 'Conceptos inválidos', 'Revise las cantidades y los precios de los conceptos.');
+        return;
+    }
+
+    enviandoCotizacion = true;
+    if (boton) boton.disabled = true;
+    try {
+        if (cotizacionEnEdicion) {
+            if (String(cotizacionEnEdicion.estado).toUpperCase() !== 'PENDIENTE' || Number(cotizacionEnEdicion.tiene_ot) === 1) {
+                throw new Error('Solo se pueden editar cotizaciones pendientes sin una OT asociada.');
+            }
+            const cabeceraOriginal = {
+                observacion: cotizacionEnEdicion.observacion || null,
+                estado: cotizacionEnEdicion.estado,
+                validez: cotizacionEnEdicion.validez || null,
+                fecha_cotizacion: String(cotizacionEnEdicion.fecha_cotizacion || '').slice(0, 10),
+                kilometraje: cotizacionEnEdicion.kilometraje ?? null
+            };
+            await axios.put(`/api/editarCotizacion/${cotizacionEnEdicion.id_cotizacion}`, {
+                observacion,
+                estado: 'PENDIENTE',
+                validez: cotizacionEnEdicion.validez || null,
+                fecha_cotizacion: fecha,
+                kilometraje
+            });
+            try {
+                await axios.put(`/api/reemplazarDetallesCotizacion/${cotizacionEnEdicion.id_cotizacion}`, {
+                    items: itemsCotizacion.map(item => ({
+                        id_producto: item.id_producto ?? null,
+                        id_servicio: item.id_servicio ?? null,
+                        cantidad: Number(item.cantidad),
+                        precio_unitario: Number(item.precio_unitario),
+                        observacion: item.observacion || null
+                    }))
+                });
+            } catch (errorDetalles) {
+                await axios.put(`/api/editarCotizacion/${cotizacionEnEdicion.id_cotizacion}`, cabeceraOriginal);
+                throw errorDetalles;
+            }
+            mostrarToast('exito', 'Cotización actualizada', `COT-${String(cotizacionEnEdicion.id_cotizacion).padStart(4, '0')} se guardó correctamente.`);
+        } else {
+            await cargarCotizaciones();
+            const cotizacionActiva = listadoGeneralCotizaciones.find(cotizacion =>
+                Number(cotizacion.id_vehiculo) === Number(vehiculoCotizacionActual.id_vehiculo) &&
+                Number(cotizacion.id_sucursal) === Number(sucursalActual.id_sucursal) &&
+                ['PENDIENTE', 'APROBADA'].includes(String(cotizacion.estado || '').toUpperCase()) &&
+                Number(cotizacion.tiene_ot) !== 1
+            );
+            if (cotizacionActiva) throw new Error(`El vehículo ya tiene una cotización activa COT-${String(cotizacionActiva.id_cotizacion).padStart(4, '0')}.`);
+
+            const respuesta = await axios.post('/api/registrarCotizacion', {
+                id_persona: clienteCotizacionActual.id_persona,
+                id_sucursal: sucursalActual.id_sucursal,
+                id_vehiculo: vehiculoCotizacionActual.id_vehiculo,
+                kilometraje,
+                observacion,
+                fecha_cotizacion: fecha,
+                items: itemsCotizacion.map(item => ({
+                    id_producto: item.id_producto ?? null,
+                    id_servicio: item.id_servicio ?? null,
+                    cantidad: Number(item.cantidad),
+                    precio_unitario: Number(item.precio_unitario),
+                    observacion: item.observacion || null
+                }))
+            });
+            if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo registrar la cotización.');
+            mostrarToast('exito', 'Cotización registrada', `COT-${String(respuesta.data.id_cotizacion).padStart(4, '0')} se creó correctamente.`);
+        }
+
+        await cargarCotizaciones();
+        listarCotizacionesListado();
+        bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalNuevaCotizacion')).hide();
+        if (cotizacionActual && cotizacionEnEdicion && Number(cotizacionActual.id_cotizacion) === Number(cotizacionEnEdicion.id_cotizacion)) {
+            cotizacionActual = { ...cotizacionActual, observacion, kilometraje, fecha_cotizacion: fecha, items: itemsCotizacion };
+        }
+        limpiarFormularioCotizacion();
+    } catch (error) {
+        console.error('Error guardando cotización:', error);
+        mostrarToast('error', 'No se guardó la cotización', error.response?.data?.mensaje || error.message || 'Inténtelo nuevamente.');
+    } finally {
+        enviandoCotizacion = false;
+        if (boton) boton.disabled = false;
+    }
+}
+
+// Añade un concepto de catálogo, o incrementa su cantidad si ya estaba agregado.
+function agregarItemCotizacion(tipo, id) {
+    const producto = tipo === 'PRODUCTO';
+    const catalogo = producto ? listadoGeneralProductos : listadoGeneralServicios;
+    const elemento = catalogo.find(item => Number(item[producto ? 'id_producto' : 'id_servicio']) === Number(id));
+    if (!elemento) return;
+    const existente = itemsCotizacion.find(item => Number(item[producto ? 'id_producto' : 'id_servicio']) === Number(id));
+    if (existente) {
+        existente.cantidad = Number(existente.cantidad) + 1;
+        existente.subtotal = Number(existente.precio_unitario) * existente.cantidad;
+    } else {
+        const precio = Number(producto ? elemento.precio_venta : (elemento.precio_regular ?? elemento.precio_base) || 0);
+        itemsCotizacion.push({
+            id_producto: producto ? Number(id) : null,
+            id_servicio: producto ? null : Number(id),
+            tipo,
+            descripcion: elemento.nombre || tipo,
+            cantidad: 1,
+            precio_unitario: precio,
+            subtotal: precio
+        });
+    }
+    listarItemsCotizacion();
+    recalcularTotalesCotizacion();
+
+    if (producto) {
+        busquedaProductoCotizacion = '';
+        const inputBusqueda = document.querySelector('#inputBuscarProductoCotizacion');
+        if (inputBusqueda) inputBusqueda.value = '';
+        poblarListaProductosDisponibles();
+    } else {
+        busquedaServicioCotizacion = '';
+        const inputBusqueda = document.querySelector('#inputBuscarServicioCotizacion');
+        if (inputBusqueda) inputBusqueda.value = '';
+        poblarListaServiciosDisponibles();
+    }
+}
+
+// Actualiza la cantidad de un concepto y recalcula su subtotal.
+function actualizarCantidadItemCotizacion(input) {
+    const item = itemsCotizacion[Number(input.dataset.index)];
     if (!item) return;
 
-    if (item.classList.contains('disabled')) {
-        event.preventDefault();
+    item.cantidad = Math.max(1, Math.floor(Number(input.value) || 1));
+    item.subtotal = Number(item.precio_unitario) * item.cantidad;
+    listarItemsCotizacion();
+    recalcularTotalesCotizacion();
+}
+
+// Guarda el kilometraje de una cotización que todavía no está vinculada a una OT.
+async function actualizarKilometrajeCotizacion(boton) {
+    if (Number(cotizacionActual.tiene_ot) === 1) {
+        mostrarToast('advertencia', 'Cotización vinculada', 'No se puede cambiar el kilometraje de una cotización asociada a una OT.');
         return;
     }
 
-    const pagina = Number(item.dataset.pagina);
-    if (!pagina || isNaN(pagina) || pagina < 1) return;
-
-    event.preventDefault();
-
-    if (item.closest('#contenedorPaginacionOrdenes')) {
-        paginaOrdenesActual = pagina;
-        listarOrdenes();
+    const input = document.querySelector('#inputKilometrajeDetalleCotizacion');
+    const textoKilometraje = input?.value.trim() || '';
+    if (textoKilometraje && (!/^\d+$/.test(textoKilometraje) || !Number.isSafeInteger(Number(textoKilometraje)) || Number(textoKilometraje) > 4294967295)) {
+        mostrarToast('advertencia', 'Kilometraje inválido', 'Use un número entero entre 0 y 4294967295.');
+        input?.focus();
         return;
     }
 
+    enviandoKilometrajeCotizacion = true;
+    boton.disabled = true;
+    try {
+        const kilometraje = textoKilometraje ? Number(textoKilometraje) : null;
+        const respuesta = await axios.put(`/api/editarCotizacion/${cotizacionActual.id_cotizacion}`, {
+            observacion: cotizacionActual.observacion || null,
+            estado: cotizacionActual.estado,
+            validez: cotizacionActual.validez || null,
+            fecha_cotizacion: String(cotizacionActual.fecha_cotizacion || '').slice(0, 10),
+            kilometraje
+        });
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo guardar el kilometraje.');
 
-    if (item.closest('#contenedorPaginacionClientes')) {
-        paginaClientesActual = pagina;
-        listarClientes();
-        return;
+        cotizacionActual.kilometraje = kilometraje;
+        await cargarCotizaciones();
+        listarCotizacionesListado();
+        mostrarToast('exito', 'Kilometraje actualizado', 'El kilometraje de la cotización se guardó.');
+    } catch (error) {
+        console.error('Error guardando kilometraje de cotización:', error);
+        mostrarToast('error', 'No se guardó el kilometraje', error.response?.data?.mensaje || error.message);
+    } finally {
+        enviandoKilometrajeCotizacion = false;
+        boton.disabled = Number(cotizacionActual?.tiene_ot) === 1;
     }
+}
 
-    if (item.closest('#contenedorPaginacionCitas')) {
-        paginaCitasActual = pagina;
-        listarCitas();
-        return;
-    }
+// Cambia el estado de una cotización y vuelve a cargar el listado.
+async function actualizarEstadoCotizacionListado(boton) {
+    const idCotizacion = boton.dataset.id;
+    if (!idCotizacion) return;
 
-    if (item.closest('#contenedorPaginacionCotizaciones')) {
-        paginaCotizacionesActual = pagina;
-        listarCotizacionesSidebar();
-        return;
+    const marcarPendiente = boton.classList.contains('btn-pendiente-cotizacion');
+    const estado = boton.classList.contains('btn-aprobar-cotizacion') ? 'APROBADA'
+        : boton.classList.contains('btn-rechazar-cotizacion') ? 'RECHAZADA' : 'PENDIENTE';
+    boton.disabled = true;
+    try {
+        const respuestaDetalle = await axios.get(`/api/buscarCotizacionConDetalle/${idCotizacion}`);
+        const cotizacion = respuestaDetalle.data.cotizacion;
+        if (!respuestaDetalle.data.ok || !cotizacion) {
+            throw new Error(respuestaDetalle.data.mensaje || 'No se pudo verificar la cotización.');
+        }
+
+        const estadoActual = String(cotizacion.estado || '').toUpperCase();
+        const tieneOrden = Number(cotizacion.tiene_ot) === 1;
+        const puedeActualizar = !tieneOrden && (marcarPendiente
+            ? estadoActual === 'RECHAZADA'
+            : estadoActual === 'PENDIENTE');
+        if (!puedeActualizar) {
+            const mensaje = tieneOrden
+                ? 'La cotización está vinculada a una orden de trabajo y no puede cambiar de estado.'
+                : marcarPendiente
+                    ? 'Solo se pueden reabrir cotizaciones rechazadas.'
+                    : 'Solo se pueden aprobar o rechazar cotizaciones pendientes.';
+            mostrarToast('advertencia', 'Cotización bloqueada', mensaje);
+            return;
+        }
+
+        const respuesta = await axios.patch(`/api/actualizarEstadoCotizacion/${idCotizacion}`, { estado });
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo actualizar el estado.');
+
+        await cargarCotizaciones();
+        listarCotizacionesListado();
+        mostrarToast('exito', 'Estado actualizado', `La cotización ahora está ${estado.toLowerCase()}.`);
+    } catch (error) {
+        console.error('Error actualizando estado de cotización:', error);
+        mostrarToast('error', 'No se actualizó el estado', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
     }
+}
+
+// Maneja el evento click del control #btnNuevaCotizacionListado.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnNuevaCotizacionListado');
+    if (!boton) return;
+
+    limpiarFormularioCotizacion();
+    await cargarCatalogosOrden(sucursalActual?.id_sucursal);
+    bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalNuevaCotizacion')).show();
 });
 
-// ============================================================
-// HANDLER GLOBAL: SELECTOR "REGISTROS POR PÁGINA"
-// ============================================================
-// Maneja el evento change del control .selector-por-pagina.
+// Maneja el evento click del control #btnBuscarPlaca.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnBuscarPlaca');
+    if (!boton || !boton.closest('#modalNuevaCotizacion')) return;
+    await buscarVehiculoCotizacion();
+});
+
+// Maneja el evento input del control #inputBuscarServicioCotizacion.
+document.addEventListener('input', function (event) {
+    const input = event.target.closest('#inputBuscarServicioCotizacion');
+    if (!input) return;
+    busquedaServicioCotizacion = input.value;
+    poblarListaServiciosDisponibles();
+});
+
+// Maneja el evento input del control #inputBuscarProductoCotizacion.
+document.addEventListener('input', function (event) {
+    const input = event.target.closest('#inputBuscarProductoCotizacion');
+    if (!input) return;
+    busquedaProductoCotizacion = input.value;
+    poblarListaProductosDisponibles();
+});
+
+// Maneja el evento click del control .btn-agregar-servicio-lista.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('.btn-agregar-servicio-lista');
+    if (!boton) return;
+    agregarItemCotizacion('SERVICIO', boton.dataset.id);
+});
+
+// Maneja el evento click del control .btn-agregar-producto-lista.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('.btn-agregar-producto-lista');
+    if (!boton) return;
+    agregarItemCotizacion('PRODUCTO', boton.dataset.id);
+});
+
+// Maneja los botones para aumentar, reducir o quitar conceptos de la cotización.
+document.addEventListener('click', function (event) {
+    const botonSumar = event.target.closest('.btn-sumar-item');
+    const botonRestar = event.target.closest('.btn-restar-item');
+    const botonQuitar = event.target.closest('.btn-quitar-item');
+    const boton = botonSumar || botonRestar || botonQuitar;
+    if (!boton) return;
+
+    const indice = Number(boton.dataset.index);
+    const item = itemsCotizacion[indice];
+    if (!item) return;
+
+    if (botonQuitar) {
+        itemsCotizacion.splice(indice, 1);
+    } else {
+        item.cantidad = Math.max(1, Number(item.cantidad) + (botonSumar ? 1 : -1));
+        item.subtotal = Number(item.precio_unitario) * item.cantidad;
+    }
+
+    listarItemsCotizacion();
+    recalcularTotalesCotizacion();
+});
+
+// Maneja el evento click del control #btnLimpiarCotizacion.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('#btnLimpiarCotizacion');
+    if (!boton) return;
+    limpiarFormularioCotizacion();
+});
+
+// Maneja el evento click del control #btnGenerarCotizacion.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnGenerarCotizacion');
+    if (!boton) return;
+    await guardarCotizacion();
+});
+
+// Maneja el evento click del control #btnAgendarCitaCotizacion.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnAgendarCitaCotizacion');
+    if (!boton || !cotizacionActual) return;
+    await agendarCitaDesdeCotizacion(cotizacionActual);
+});
+
+// Maneja el evento click del control #btnGuardarKilometrajeCotizacion.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnGuardarKilometrajeCotizacion');
+    if (!boton || !cotizacionActual || enviandoKilometrajeCotizacion) return;
+    await actualizarKilometrajeCotizacion(boton);
+});
+
+// Maneja el evento click de las acciones de estado de una cotización.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-aprobar-cotizacion, .btn-rechazar-cotizacion, .btn-pendiente-cotizacion');
+    if (!boton) return;
+    await actualizarEstadoCotizacionListado(boton);
+});
+
+// Maneja el evento click del control .item-cotizacion.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.item-cotizacion');
+    if (!boton) return;
+    await abrirDetalleCotizacion(boton.dataset.id);
+});
+
+// Maneja el evento click del control .btn-editar-cotizacion.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-editar-cotizacion');
+    if (!boton) return;
+
+    const cotizacion = listadoGeneralCotizaciones.find(item =>
+        Number(item.id_cotizacion) === Number(boton.dataset.id)
+    );
+    if (!cotizacion) {
+        mostrarToast('error', 'Cotización no disponible', 'Actualice el listado e inténtelo nuevamente.');
+        return;
+    }
+
+    await abrirEdicionCotizacion(cotizacion);
+});
+
+// Maneja el evento change del control .input-cantidad-item.
 document.addEventListener('change', function (event) {
-    const select = event.target.closest('.selector-por-pagina');
-    if (!select) return;
+    const input = event.target.closest('.input-cantidad-item');
+    if (!input) return;
+    actualizarCantidadItemCotizacion(input);
+});
 
-    const valor = Number(select.value);
-    if (!valor || !OPCIONES_POR_PAGINA.includes(valor)) return;
-
-    const vista = select.dataset.vista;
-
-    switch (vista) {
-        case 'ordenes':
-            porPaginaOrdenes = valor;
-            guardarPreferencia('porPaginaOrdenes', valor);
-            paginaOrdenesActual = 1;
-            listarOrdenes();
-            break;
-
-
-        case 'clientes':
-            porPaginaClientes = valor;
-            guardarPreferencia('porPaginaClientes', valor);
-            paginaClientesActual = 1;
-            listarClientes();
-            break;
-
-        case 'citas':
-            porPaginaCitas = valor;
-            guardarPreferencia('porPaginaCitas', valor);
-            paginaCitasActual = 1;
-            listarCitas();
-            break;
-
-        case 'cotizaciones':
-            porPaginaCotizaciones = valor;
-            guardarPreferencia('porPaginaCotizaciones', valor);
-            paginaCotizacionesActual = 1;
-            listarCotizacionesSidebar();
-            break;
+// Permite buscar la placa con la tecla Enter.
+document.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' && event.target.matches('#inputPlacaCotizacion')) {
+        event.preventDefault();
+        buscarVehiculoCotizacion();
     }
 });
+
+// Abre el formulario con los datos de la cotización pendiente seleccionada.
+document.addEventListener('hidden.bs.modal', function (event) {
+    if (event.target.id === 'modalNuevaCotizacion' && !enviandoCotizacion) limpiarFormularioCotizacion();
+});
+
+// MÓDULO DE CLIENTES
+// Administra el listado y los datos de clientes; el detalle también permite gestionar sus vehículos.
+const REGEX_CORREO_CLIENTE = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
+const REGEX_NOMBRE_CLIENTE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]+$/;
+
+btnMenuClientes.addEventListener('click', async function (event) {
+    event.preventDefault();
+    contenedorReactivo.innerHTML = '';
+    const clone = templateContenedorClientes.cloneNode(true);
+    fragmento.appendChild(clone);
+    contenedorReactivo.appendChild(fragmento);
+    paginaClientesListado = 1;
+    sincronizarSelectorPorPagina('clientes', porPaginaClientesListado);
+    busquedaClientesListadoActual = '';
+    enlazarFiltrosClientes();
+    await cargarClientes();
+    listarClientes();
+    cerrarMenuEnMovil();
+});
+
+/* ==========================================
+   LISTAR Y BUSCAR CLIENTES
+========================================== */
+
+function obtenerClientesFiltrados() {
+    const busqueda = busquedaClientesListadoActual.trim().toLowerCase();
+
+    return listadoGeneralPersonas.filter(cliente => {
+        const datosCliente = [
+            cliente.documento,
+            cliente.nombres,
+            cliente.apellidos,
+            cliente.telefono,
+            cliente.correo
+        ].join(' ').toLowerCase();
+
+        return datosCliente.includes(busqueda);
+    });
+}
+
+// Asignar texto solo si el elemento existe en la plantilla cargada.
+function establecerTextoCliente(elemento, valor, selector) {
+    if (!elemento) {
+        console.error(`No se encontró el elemento de Clientes: ${selector}`);
+        return;
+    }
+
+    elemento.textContent = valor === null || valor === undefined || valor === ''
+        ? '—'
+        : String(valor);
+}
+
+// Construir la fila de cliente desde su plantilla y asignar sus datos y acciones.
+function crearFilaClienteListado(cliente) {
+    const fila = templateFilaCliente.cloneNode(true);
+    establecerTextoCliente(fila.querySelector('.id-cliente'), cliente.id_persona, '.id-cliente');
+    establecerTextoCliente(fila.querySelector('.documento-cliente'), cliente.documento, '.documento-cliente');
+    establecerTextoCliente(
+        fila.querySelector('.nombre-cliente'),
+        [cliente.nombres, cliente.apellidos].filter(Boolean).join(' '),
+        '.nombre-cliente'
+    );
+    establecerTextoCliente(fila.querySelector('.telefono-cliente'), cliente.telefono, '.telefono-cliente');
+    establecerTextoCliente(fila.querySelector('.correo-cliente'), cliente.correo, '.correo-cliente');
+    fila.querySelector('.btn-ver-cliente').dataset.id = cliente.id_persona;
+    fila.querySelector('.btn-editar-cliente').dataset.id = cliente.id_persona;
+
+    return fila;
+}
+
+function listarClientes() {
+    const tbodyClientes = document.querySelector('#contenedorTablaClientes');
+    if (!tbodyClientes) return;
+
+    const clientes = obtenerClientesFiltrados();
+    const paginacion = renderizarListadoPaginado(
+        clientes,
+        paginaClientesListado,
+        porPaginaClientesListado,
+        tbodyClientes,
+        crearFilaClienteListado
+    );
+    paginaClientesListado = paginacion.pagina;
+
+    establecerTextoCliente(
+        document.querySelector('#contadorClientes'),
+        paginacion.totalRegistros,
+        '#contadorClientes'
+    );
+    actualizarPaginacionListado(paginacion, {
+        info: document.querySelector('#infoRangoClientes'),
+        pagina: document.querySelector('#btnClientesPaginaNumero'),
+        salto: document.querySelector('.input-ir-pagina-listado[data-vista="clientes"]'),
+        anterior: document.querySelector('#btnClientesPaginaAnterior'),
+        siguiente: document.querySelector('#btnClientesPaginaSiguiente')
+    });
+
+    if (paginacion.totalRegistros === 0) {
+        const filaVacia = document.createElement('tr');
+        filaVacia.innerHTML = '<td colspan="6" class="text-center py-4">No se encontraron clientes.</td>';
+        tbodyClientes.appendChild(filaVacia);
+    }
+}
+
+function enlazarFiltrosClientes() {
+    const inputBuscar = document.querySelector('#inputBuscarCliente');
+    const selectorPorPagina = document.querySelector('[data-vista="clientes"]');
+
+    inputBuscar.addEventListener('input', function () {
+        busquedaClientesListadoActual = this.value;
+        paginaClientesListado = 1;
+        listarClientes();
+    });
+
+    selectorPorPagina.addEventListener('change', function () {
+        porPaginaClientesListado = Number(this.value) || 10;
+        guardarPreferenciaPaginacion('clientes', porPaginaClientesListado);
+        paginaClientesListado = 1;
+        listarClientes();
+    });
+
+    enlazarBotonesPaginacion(
+        document.querySelector('#btnClientesPaginaAnterior'),
+        document.querySelector('#btnClientesPaginaSiguiente'),
+        () => paginaClientesListado,
+        pagina => { paginaClientesListado = pagina; },
+        listarClientes
+    );
+}
+
+/* ------------------------------------------
+   MODALES Y FORMULARIOS DE CLIENTE
+------------------------------------------ */
+
+// Mostrar un modal de Bootstrap usando su instancia existente si la hay.
+function abrirModalCliente(selector) {
+    const modal = document.querySelector(selector);
+    if (modal) bootstrap.Modal.getOrCreateInstance(modal).show();
+}
+
+// Cerrar un modal de Bootstrap usando su instancia existente si la hay.
+function cerrarModalCliente(selector) {
+    const modal = document.querySelector(selector);
+    if (!modal) return;
+
+    if (modal.contains(document.activeElement)) document.activeElement.blur();
+    bootstrap.Modal.getOrCreateInstance(modal).hide();
+}
+
+// Vaciar el formulario de alta y restaurar sus campos iniciales.
+function limpiarFormularioNuevoCliente() {
+    document.querySelector('#formNuevoCliente').reset();
+    document.querySelector('#selectTipoDocumentoCliente').value = 'DNI';
+    actualizarCamposNuevoCliente();
+}
+
+// Generar el correo predeterminado siguiendo el formato del respaldo.
+function generarCorreoCliente(documento) {
+    const usuarioCorreo = String(documento || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9.-]/g, '')
+        .replace(/^[.-]+|[.-]+$/g, '');
+
+    return usuarioCorreo ? `${usuarioCorreo}@innova.com` : '';
+}
+
+// Comprobar los campos y reglas del formulario antes de enviar los datos del cliente a la API.
+function validarCamposCliente(nombre, correo, esRuc, apellidos = '', telefono = '', telefonoObligatorio = false) {
+    const nombreLimpio = String(nombre || '').trim();
+    const apellidosLimpios = String(apellidos || '').trim();
+    const correoLimpio = String(correo || '').trim();
+    const telefonoLimpio = String(telefono || '').trim();
+    const digitosTelefono = telefonoLimpio.replace(/\D/g, '');
+
+    if (nombreLimpio.length < 2 || (!esRuc && !REGEX_NOMBRE_CLIENTE.test(nombreLimpio))) {
+        throw new Error(esRuc
+            ? 'La razón social debe tener al menos 2 caracteres.'
+            : 'Ingrese un nombre válido de al menos 2 caracteres.');
+    }
+    if (!esRuc && (apellidosLimpios.length < 2 || !REGEX_NOMBRE_CLIENTE.test(apellidosLimpios))) {
+        throw new Error('Ingrese apellidos válidos de al menos 2 caracteres.');
+    }
+    if (correoLimpio && !REGEX_CORREO_CLIENTE.test(correoLimpio)) {
+        throw new Error('Ingrese un correo electrónico con formato válido.');
+    }
+    if (telefonoObligatorio && !telefonoLimpio) {
+        throw new Error('Ingrese un teléfono de contacto.');
+    }
+    if (telefonoLimpio && (!/^[+0-9()\s-]+$/.test(telefonoLimpio) || digitosTelefono.length < 7 || digitosTelefono.length > 15)) {
+        throw new Error('El teléfono debe tener entre 7 y 15 dígitos.');
+    }
+}
+
+// Mostrar campos de persona natural o razón social según el documento.
+function actualizarCamposNuevoCliente() {
+    const esRuc = document.querySelector('#selectTipoDocumentoCliente').value === 'RUC';
+    document.querySelector('#camposClienteNatural').classList.toggle('d-none', esRuc);
+    document.querySelector('#camposClienteJuridica').classList.toggle('d-none', !esRuc);
+    document.querySelector('#inputNombresCliente').required = !esRuc;
+    document.querySelector('#inputApellidosCliente').required = !esRuc;
+    document.querySelector('#inputRazonSocialCliente').required = esRuc;
+
+    const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
+    const documento = document.querySelector('#inputDocumentoCliente');
+    documento.maxLength = tipoDocumento === 'DNI' ? 8 : tipoDocumento === 'RUC' ? 11 : 20;
+    documento.inputMode = ['DNI', 'RUC'].includes(tipoDocumento) ? 'numeric' : 'text';
+    document.querySelector('#labelDocumentoCliente').innerHTML = esRuc
+        ? '<i class="bi bi-card-text"></i> RUC (11 dígitos)'
+        : '<i class="bi bi-card-text"></i> Documento';
+}
+
+// Validar campos del cliente y construir el cuerpo esperado por la API.
+function obtenerDatosFormularioNuevoCliente() {
+    const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
+    const esRuc = tipoDocumento === 'RUC';
+    const documento = document.querySelector('#inputDocumentoCliente').value.trim();
+    const nombres = esRuc
+        ? document.querySelector('#inputRazonSocialCliente').value.trim()
+        : document.querySelector('#inputNombresCliente').value.trim();
+    const apellidos = esRuc
+        ? null
+        : document.querySelector('#inputApellidosCliente').value.trim();
+    const telefono = document.querySelector('#inputTelefonoCliente').value.trim();
+    const correo = generarCorreoCliente(documento);
+
+    if (!documento || !nombres || !telefono || (!esRuc && !apellidos)) {
+        throw new Error(esRuc
+            ? 'Complete el RUC y la razón social.'
+            : 'Complete el documento, nombres y apellidos.');
+    }
+
+    if ((tipoDocumento === 'DNI' && !/^\d{8}$/.test(documento)) ||
+        (esRuc && !/^\d{11}$/.test(documento))) {
+        throw new Error(esRuc
+            ? 'El RUC debe contener exactamente 11 dígitos.'
+            : 'El DNI debe contener exactamente 8 dígitos.');
+    }
+    validarCamposCliente(nombres, correo, esRuc, apellidos, telefono, true);
+
+    return {
+        tipo_persona: esRuc ? 'JURIDICA' : 'NATURAL',
+        tipo_documento: tipoDocumento,
+        documento,
+        nombres,
+        apellidos,
+        correo,
+        password: 'innova123',
+        direccion: document.querySelector('#inputDireccionCliente').value.trim() || null,
+        telefono
+    };
+}
+
+// Abrir el formulario de edición con los datos actuales del cliente.
+function abrirEdicionCliente(cliente) {
+    const tipoDocumento = cliente.tipo_documento || 'DNI';
+    document.querySelector('#formEditarCliente').reset();
+    document.querySelector('#inputIdClienteEditar').value = cliente.id_persona;
+    document.querySelector('#selectTipoDocumentoEditarCliente').value = tipoDocumento;
+    document.querySelector('#inputDocumentoEditarCliente').value = cliente.documento || '';
+    document.querySelector('#inputNombresEditarCliente').value = tipoDocumento === 'RUC' ? '' : (cliente.nombres || '');
+    document.querySelector('#inputApellidosEditarCliente').value = tipoDocumento === 'RUC' ? '' : (cliente.apellidos || '');
+    document.querySelector('#inputRazonSocialEditarCliente').value = tipoDocumento === 'RUC' ? (cliente.nombres || '') : '';
+    document.querySelector('#inputCorreoEditarCliente').value = cliente.correo || '';
+    document.querySelector('#inputTelefonoEditarCliente').value = cliente.telefono || '';
+    document.querySelector('#inputDireccionEditarCliente').value = cliente.direccion || '';
+    actualizarCamposEdicionCliente();
+    abrirModalCliente('#modalEditarCliente');
+}
+
+// Alternar campos naturales o jurídicos en el formulario de edición.
+function actualizarCamposEdicionCliente() {
+    const esRuc = document.querySelector('#selectTipoDocumentoEditarCliente').value === 'RUC';
+    document.querySelector('#editarCamposClienteNatural').classList.toggle('d-none', esRuc);
+    document.querySelector('#editarCamposClienteJuridica').classList.toggle('d-none', !esRuc);
+    document.querySelector('#inputNombresEditarCliente').required = !esRuc;
+    document.querySelector('#inputApellidosEditarCliente').required = !esRuc;
+    document.querySelector('#inputRazonSocialEditarCliente').required = esRuc;
+    const tipoDocumento = document.querySelector('#selectTipoDocumentoEditarCliente').value;
+    document.querySelector('#inputDocumentoEditarCliente').maxLength =
+        tipoDocumento === 'DNI' ? 8 : tipoDocumento === 'RUC' ? 11 : 20;
+}
+
+// Leer y validar la información del formulario de edición.
+function obtenerDatosFormularioEditarCliente() {
+    const tipoDocumento = document.querySelector('#selectTipoDocumentoEditarCliente').value;
+    const esRuc = tipoDocumento === 'RUC';
+    const documento = document.querySelector('#inputDocumentoEditarCliente').value.trim();
+    const nombres = esRuc
+        ? document.querySelector('#inputRazonSocialEditarCliente').value.trim()
+        : document.querySelector('#inputNombresEditarCliente').value.trim();
+    const apellidos = esRuc
+        ? null
+        : document.querySelector('#inputApellidosEditarCliente').value.trim();
+    const correo = document.querySelector('#inputCorreoEditarCliente').value.trim();
+    const telefono = document.querySelector('#inputTelefonoEditarCliente').value.trim();
+
+    if (!documento || !nombres || (!esRuc && !apellidos)) {
+        throw new Error('Complete los datos obligatorios del cliente.');
+    }
+    if ((tipoDocumento === 'DNI' && !/^\d{8}$/.test(documento)) ||
+        (esRuc && !/^\d{11}$/.test(documento))) {
+        throw new Error(esRuc
+            ? 'El RUC debe contener exactamente 11 dígitos.'
+            : 'El DNI debe contener exactamente 8 dígitos.');
+    }
+    validarCamposCliente(nombres, correo, esRuc, apellidos, telefono);
+
+    return {
+        tipo_persona: esRuc ? 'JURIDICA' : 'NATURAL',
+        tipo_documento: tipoDocumento,
+        documento,
+        nombres,
+        apellidos,
+        correo: correo || null,
+        telefono: telefono || null,
+        direccion: document.querySelector('#inputDireccionEditarCliente').value.trim() || null
+    };
+}
+
+/* ------------------------------------------
+   DETALLE Y VEHÍCULOS DEL CLIENTE
+------------------------------------------ */
+// Este submódulo consulta la flota del cliente activo y permite crear, editar o quitar vehículos.
+
+// Consultar los vehículos asociados a la persona seleccionada.
+async function cargarVehiculosCliente(idPersona) {
+    const response = await axios.get(`/api/listarVehiculosPorPersona/${idPersona}`);
+    if (!response.data.ok) {
+        throw new Error(response.data.mensaje || 'No se pudieron cargar los vehículos.');
+    }
+    vehiculosClienteActual = response.data.vehiculos || [];
+}
+
+// Renderizar los vehículos de la persona activa en la tabla del modal.
+function listarVehiculosCliente() {
+    const tbodyVehiculosCliente = document.querySelector('#contenedorVehiculosCliente');
+    if (!tbodyVehiculosCliente) return;
+
+    const mensajeVacio = document.querySelector('#contenedorVacioVehiculosCliente');
+    tbodyVehiculosCliente.innerHTML = '';
+    establecerTextoCliente(
+        document.querySelector('#contadorVehiculosCliente'),
+        vehiculosClienteActual.length,
+        '#contadorVehiculosCliente'
+    );
+    if (mensajeVacio) mensajeVacio.classList.toggle('d-none', vehiculosClienteActual.length > 0);
+
+    const filas = document.createDocumentFragment();
+    vehiculosClienteActual.forEach(vehiculo => {
+        const fila = templateFilaVehiculoCliente.cloneNode(true);
+        establecerTextoCliente(fila.querySelector('.placa-vehiculo'), vehiculo.placa, '.placa-vehiculo');
+        establecerTextoCliente(
+            fila.querySelector('.marca-modelo-vehiculo'),
+            [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(' '),
+            '.marca-modelo-vehiculo'
+        );
+        establecerTextoCliente(fila.querySelector('.anio-vehiculo'), vehiculo.anio, '.anio-vehiculo');
+        establecerTextoCliente(fila.querySelector('.color-vehiculo'), vehiculo.color, '.color-vehiculo');
+        fila.querySelector('.btn-editar-vehiculo').dataset.id = vehiculo.id_vehiculo;
+        fila.querySelector('.btn-eliminar-vehiculo').dataset.id = vehiculo.id_vehiculo;
+        filas.appendChild(fila);
+    });
+
+    tbodyVehiculosCliente.appendChild(filas);
+}
+
+// Rellenar los datos personales y abrir el detalle del cliente.
+async function abrirDetalleCliente(cliente) {
+    clienteActual = cliente;
+    document.querySelector('#inputIdClienteVer').value = cliente.id_persona;
+    establecerTextoCliente(document.querySelector('#verClienteDocumento'), cliente.documento, '#verClienteDocumento');
+    establecerTextoCliente(
+        document.querySelector('#verClienteNombre'),
+        [cliente.nombres, cliente.apellidos].filter(Boolean).join(' '),
+        '#verClienteNombre'
+    );
+    establecerTextoCliente(document.querySelector('#verClienteTelefono'), cliente.telefono, '#verClienteTelefono');
+    establecerTextoCliente(document.querySelector('#verClienteCorreo'), cliente.correo, '#verClienteCorreo');
+    establecerTextoCliente(document.querySelector('#verClienteDireccion'), cliente.direccion, '#verClienteDireccion');
+    limpiarFormularioVehiculoCliente();
+    mostrarFormularioVehiculoCliente(false);
+
+    await cargarVehiculosCliente(cliente.id_persona);
+    listarVehiculosCliente();
+    abrirModalCliente('#modalVerCliente');
+}
+
+// Mostrar u ocultar el formulario de vehículo integrado al detalle.
+function mostrarFormularioVehiculoCliente(mostrar, modo = 'crear') {
+    const formulario = document.querySelector('#formularioVehiculoCliente');
+    const botonAgregar = document.querySelector('#btnAgregarVehiculoCliente');
+    const botonGuardar = document.querySelector('#btnGuardarVehiculo');
+    const titulo = document.querySelector('#tituloFormularioVehiculoCliente');
+
+    formulario.classList.toggle('d-none', !mostrar);
+    botonAgregar.classList.toggle('d-none', mostrar);
+    botonGuardar.innerHTML = modo === 'editar'
+        ? '<i class="bi bi-check-circle"></i> Guardar cambios'
+        : '<i class="bi bi-check-circle"></i> Guardar vehículo';
+    titulo.textContent = modo === 'editar' ? 'EDITAR VEHÍCULO' : 'NUEVO VEHÍCULO';
+}
+
+// Limpiar el formulario embebido y reiniciar su modo.
+function limpiarFormularioVehiculoCliente() {
+    document.querySelector('#formNuevoVehiculo').reset();
+    document.querySelector('#inputIdClienteVehiculo').value = clienteActual?.id_persona || '';
+    document.querySelector('#inputModoVehiculo').value = 'crear';
+    document.querySelector('#inputIdVehiculoEditar').value = '';
+}
+
+// Preparar formulario de alta o edición con el vehículo seleccionado.
+function abrirFormularioVehiculo(vehiculo = null) {
+    limpiarFormularioVehiculoCliente();
+    if (vehiculo) {
+        document.querySelector('#inputModoVehiculo').value = 'editar';
+        document.querySelector('#inputIdVehiculoEditar').value = vehiculo.id_vehiculo;
+        document.querySelector('#inputPlacaVehiculo').value = vehiculo.placa || '';
+        document.querySelector('#inputVinVehiculo').value = vehiculo.vin || '';
+        document.querySelector('#inputMarcaVehiculo').value = vehiculo.marca || '';
+        document.querySelector('#inputModeloVehiculo').value = vehiculo.modelo || '';
+        document.querySelector('#inputAnioVehiculo').value = vehiculo.anio || '';
+        document.querySelector('#inputColorVehiculo').value = vehiculo.color || '';
+        document.querySelector('#inputNumeroMotorVehiculo').value = vehiculo.numero_motor || '';
+        document.querySelector('#inputNumeroChasisVehiculo').value = vehiculo.numero_chasis || '';
+        document.querySelector('#inputObservacionesVehiculo').value = vehiculo.observaciones || '';
+    }
+    mostrarFormularioVehiculoCliente(true, vehiculo ? 'editar' : 'crear');
+}
+
+// Armar el objeto que reciben las rutas de vehículos.
+function obtenerDatosFormularioVehiculo() {
+    const formulario = document.querySelector('#formNuevoVehiculo');
+    const campoAnio = document.querySelector('#inputAnioVehiculo');
+    campoAnio.max = new Date().getFullYear() + 1;
+
+    if (!formulario.reportValidity()) return null;
+
+    return {
+        id_persona: clienteActual.id_persona,
+        placa: document.querySelector('#inputPlacaVehiculo').value.trim().toUpperCase(),
+        vin: document.querySelector('#inputVinVehiculo').value.trim() || null,
+        marca: document.querySelector('#inputMarcaVehiculo').value.trim() || null,
+        modelo: document.querySelector('#inputModeloVehiculo').value.trim() || null,
+        anio: document.querySelector('#inputAnioVehiculo').value || null,
+        color: document.querySelector('#inputColorVehiculo').value.trim() || null,
+        numero_motor: document.querySelector('#inputNumeroMotorVehiculo').value.trim() || null,
+        numero_chasis: document.querySelector('#inputNumeroChasisVehiculo').value.trim() || null,
+        observaciones: document.querySelector('#inputObservacionesVehiculo').value.trim() || null
+    };
+}
+
+// Validar los datos del vehículo y evitar placas o VIN duplicados.
+async function validarFormularioVehiculo(datos, idVehiculoActual = null) {
+    const camposRequeridos = [
+        ['id_persona', 'Selecciona un cliente para el vehículo.'],
+        ['placa', 'Ingresa la placa del vehículo.'],
+        ['vin', 'Ingresa el VIN del vehículo.'],
+        ['marca', 'Ingresa la marca del vehículo.'],
+        ['modelo', 'Ingresa el modelo del vehículo.'],
+        ['anio', 'Ingresa el año del vehículo.'],
+        ['color', 'Ingresa el color del vehículo.'],
+        ['numero_motor', 'Ingresa el número de motor.'],
+        ['numero_chasis', 'Ingresa el número de chasis.']
+    ];
+
+    for (const [campo, mensaje] of camposRequeridos) {
+        if (!datos[campo]) {
+            mostrarToast('advertencia', 'Datos incompletos', mensaje);
+            return false;
+        }
+    }
+
+    const anio = Number(datos.anio);
+    const anioMaximo = new Date().getFullYear() + 1;
+    if (!Number.isInteger(anio) || anio < 1900 || anio > anioMaximo) {
+        mostrarToast('advertencia', 'Año no válido', `El año debe estar entre 1900 y ${anioMaximo}.`);
+        return false;
+    }
+
+    if (!/^[A-Z0-9-]{5,10}$/.test(datos.placa)) {
+        mostrarToast('advertencia', 'Placa no válida', 'La placa debe tener entre 5 y 10 caracteres: letras, números o guiones.');
+        return false;
+    }
+
+    const response = await axios.get('/api/listarVehiculos');
+    if (!response.data.ok) {
+        throw new Error(response.data.mensaje || 'No se pudieron validar los datos del vehículo.');
+    }
+
+    const vehiculos = response.data.vehiculos || [];
+    const placaNormalizada = datos.placa.trim().toUpperCase();
+    const vinNormalizado = datos.vin.trim().toUpperCase();
+    const vehiculoDuplicado = vehiculos.find(vehiculo => {
+        if (Number(vehiculo.id_vehiculo) === Number(idVehiculoActual)) return false;
+
+        const placaDuplicada = (vehiculo.placa || '').trim().toUpperCase() === placaNormalizada;
+        const vinDuplicado = (vehiculo.vin || '').trim().toUpperCase() === vinNormalizado;
+        return placaDuplicada || vinDuplicado;
+    });
+
+    if (vehiculoDuplicado) {
+        const placaDuplicada = (vehiculoDuplicado.placa || '').trim().toUpperCase() === placaNormalizada;
+        mostrarToast(
+            'advertencia',
+            'Vehículo duplicado',
+            placaDuplicada ? 'Ya existe un vehículo registrado con esa placa.' : 'Ya existe un vehículo registrado con ese VIN.'
+        );
+        return false;
+    }
+
+    return true;
+}
+
+// Recargar personas y vehículos después de una operación del módulo.
+async function actualizarListadoClientes() {
+    await cargarClientes();
+    listarClientes();
+
+    if (clienteActual) {
+        clienteActual = listadoGeneralPersonas.find(persona =>
+            Number(persona.id_persona) === Number(clienteActual.id_persona)
+        ) || clienteActual;
+        await cargarVehiculosCliente(clienteActual.id_persona);
+        listarVehiculosCliente();
+    }
+}
+
+/* ------------------------------------------
+   EVENTOS DE CLIENTES Y VEHÍCULOS
+------------------------------------------ */
+
+// Abrir el formulario de alta de cliente.
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('#btnNuevoCliente')) return;
+    limpiarFormularioNuevoCliente();
+    abrirModalCliente('#modalNuevoCliente');
+});
+
+// Cambiar la estructura del formulario según el tipo de documento.
+document.addEventListener('change', function (event) {
+    if (event.target.closest('#selectTipoDocumentoCliente')) actualizarCamposNuevoCliente();
+    if (event.target.closest('#selectTipoDocumentoEditarCliente')) actualizarCamposEdicionCliente();
+});
+
+// Crear persona usando la ruta existente del backend.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnGuardarCliente');
+    if (!boton || boton.disabled) return;
+
+    try {
+        const datos = obtenerDatosFormularioNuevoCliente();
+        boton.disabled = true;
+        const response = await axios.post('/api/registrarPersona', datos);
+        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo guardar el cliente.');
+
+        await actualizarListadoClientes();
+        cerrarModalCliente('#modalNuevoCliente');
+        mostrarToast('exito', 'Cliente registrado', response.data.mensaje || 'El cliente se guardó correctamente.');
+    } catch (error) {
+        mostrarToast('error', 'No se pudo guardar el cliente', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar los datos.');
+    } finally {
+        boton.disabled = false;
+    }
+});
+
+// Abrir la edición del cliente elegido desde la tabla.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('.btn-editar-cliente');
+    if (!boton) return;
+    const cliente = listadoGeneralPersonas.find(persona =>
+        Number(persona.id_persona) === Number(boton.dataset.id)
+    );
+    if (cliente) abrirEdicionCliente(cliente);
+});
+
+// Guardar los cambios del cliente en el backend.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnActualizarCliente');
+    if (!boton || boton.disabled) return;
+
+    try {
+        const idCliente = document.querySelector('#inputIdClienteEditar').value;
+        const datos = obtenerDatosFormularioEditarCliente();
+        boton.disabled = true;
+        const response = await axios.put(`/api/editarPersonaCompleta/${idCliente}`, datos);
+        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo actualizar el cliente.');
+
+        await actualizarListadoClientes();
+        cerrarModalCliente('#modalEditarCliente');
+        mostrarToast('exito', 'Cliente actualizado', response.data.mensaje || 'Los datos se guardaron correctamente.');
+    } catch (error) {
+        mostrarToast('error', 'No se pudo actualizar el cliente', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar los cambios.');
+    } finally {
+        boton.disabled = false;
+    }
+});
+
+// Abrir detalle y cargar vehículos del cliente seleccionado.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-ver-cliente');
+    if (!boton) return;
+    const cliente = listadoGeneralPersonas.find(persona =>
+        Number(persona.id_persona) === Number(boton.dataset.id)
+    );
+    if (!cliente) return;
+
+    try {
+        await abrirDetalleCliente(cliente);
+    } catch (error) {
+        mostrarToast('error', 'No se pudo cargar el cliente', error.response?.data?.mensaje || error.message || 'Ocurrió un error al cargar sus datos.');
+    }
+});
+
+// Mostrar el formulario de alta de vehículo dentro del detalle.
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('#btnAgregarVehiculoCliente')) return;
+    if (!clienteActual) return;
+    abrirFormularioVehiculo();
+});
+
+// Cancelar edición o alta y volver al detalle de vehículos.
+document.addEventListener('click', function (event) {
+    if (!event.target.closest('#btnCancelarFormularioVehiculo')) return;
+    limpiarFormularioVehiculoCliente();
+    mostrarFormularioVehiculoCliente(false);
+});
+
+// Cargar un vehículo en el formulario para editarlo.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('.btn-editar-vehiculo');
+    if (!boton) return;
+    const vehiculo = vehiculosClienteActual.find(item =>
+        Number(item.id_vehiculo) === Number(boton.dataset.id)
+    );
+    if (vehiculo) abrirFormularioVehiculo(vehiculo);
+});
+
+// Crear o actualizar el vehículo según el modo del formulario.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnGuardarVehiculo');
+    if (!boton || boton.disabled || !clienteActual) return;
+    const datos = obtenerDatosFormularioVehiculo();
+    if (!datos) return;
+
+    const modo = document.querySelector('#inputModoVehiculo').value;
+    const idVehiculo = document.querySelector('#inputIdVehiculoEditar').value;
+    boton.disabled = true;
+
+    try {
+        const formularioValido = await validarFormularioVehiculo(
+            datos,
+            modo === 'editar' ? idVehiculo : null
+        );
+        if (!formularioValido) return;
+
+        const response = modo === 'editar'
+            ? await axios.put(`/api/editarVehiculo/${idVehiculo}`, datos)
+            : await axios.post('/api/registrarVehiculo', datos);
+        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo guardar el vehículo.');
+
+        await cargarVehiculosCliente(clienteActual.id_persona);
+        listarVehiculosCliente();
+        limpiarFormularioVehiculoCliente();
+        mostrarFormularioVehiculoCliente(false);
+        mostrarToast('exito', 'Vehículo guardado', response.data.mensaje || 'El vehículo se guardó correctamente.');
+    } catch (error) {
+        mostrarToast('error', 'No se pudo guardar el vehículo', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar los datos.');
+    } finally {
+        boton.disabled = false;
+    }
+});
+
+// Eliminar el vehículo seleccionado si el backend permite hacerlo.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('.btn-eliminar-vehiculo');
+    if (!boton) return;
+
+    const confirmar = await confirmarAccionModal({
+        titulo: 'Eliminar vehículo',
+        mensaje: '¿Deseas eliminar este vehículo?',
+        textoConfirmar: 'Eliminar',
+        peligro: true
+    });
+    if (!confirmar) return;
+
+    try {
+        const response = await axios.delete(`/api/eliminarVehiculo/${boton.dataset.id}`);
+        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo eliminar el vehículo.');
+        await cargarVehiculosCliente(clienteActual.id_persona);
+        listarVehiculosCliente();
+        mostrarToast('exito', 'Vehículo eliminado', response.data.mensaje || 'El vehículo se eliminó correctamente.');
+    } catch (error) {
+        mostrarToast('error', 'No se pudo eliminar el vehículo', error.response?.data?.mensaje || error.message || 'Ocurrió un error al eliminarlo.');
+    }
+});
+
+// Limpiar el estado temporal cuando se cierra el detalle del cliente.
+document.querySelector('#modalVerCliente').addEventListener('hidden.bs.modal', function () {
+    limpiarFormularioVehiculoCliente();
+    mostrarFormularioVehiculoCliente(false);
+    clienteActual = null;
+    vehiculosClienteActual = [];
+});
+
+// Retirar el foco antes de ocultar el modal de edición para no dejarlo dentro de aria-hidden.
+const modalEditarCliente = document.querySelector('#modalEditarCliente');
+modalEditarCliente.addEventListener('hide.bs.modal', function () {
+    if (modalEditarCliente.contains(document.activeElement)) document.activeElement.blur();
+});
+
+// Abrir y cerrar el menú lateral.
+const btnMenuLateral = document.querySelector('#menuBtn');
+const btnFondoMenu = document.querySelector('#menuBackdrop');
+
+if (btnMenuLateral) {
+    btnMenuLateral.addEventListener('click', function () {
+        const menuLateral = document.querySelector('#sideMenu');
+        const cuerpoAdministrador = document.querySelector('#bodyAdministrador');
+        const menuExpandido = menuLateral.classList.toggle('menu-expandido');
+
+        menuLateral.classList.toggle('menu-colapsado', !menuExpandido);
+        cuerpoAdministrador.classList.toggle('body-expandido', menuExpandido);
+        document.body.classList.toggle(
+            'menu-movil-abierto',
+            menuExpandido && window.matchMedia('(max-width: 767.98px)').matches
+        );
+
+        btnMenuLateral.setAttribute('aria-expanded', String(menuExpandido));
+        btnMenuLateral.setAttribute('aria-label', menuExpandido ? 'Cerrar menú' : 'Abrir menú');
+    });
+}
+
+if (btnFondoMenu) {
+    btnFondoMenu.addEventListener('click', cerrarMenuLateral);
+}
+
+function cerrarMenuEnMovil() {
+    if (window.matchMedia('(max-width: 767.98px)').matches) {
+        cerrarMenuLateral();
+    }
+}
+
+function cerrarMenuLateral() {
+    const menuLateral = document.querySelector('#sideMenu');
+    const cuerpoAdministrador = document.querySelector('#bodyAdministrador');
+
+    if (menuLateral) {
+        menuLateral.classList.remove('menu-expandido');
+        menuLateral.classList.add('menu-colapsado');
+    }
+
+    if (cuerpoAdministrador) {
+        cuerpoAdministrador.classList.remove('body-expandido');
+    }
+
+    document.body.classList.remove('menu-movil-abierto');
+
+    if (btnMenuLateral) {
+        btnMenuLateral.setAttribute('aria-expanded', 'false');
+        btnMenuLateral.setAttribute('aria-label', 'Abrir menú');
+    }
+}

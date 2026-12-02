@@ -12,6 +12,7 @@ const listarCotizaciones = async (filtros = {}) => {
             c.id_persona,
             c.id_sucursal,
             c.id_vehiculo,
+            c.kilometraje,
             c.observacion,
             c.monto_cotizacion,
             c.subtotal,
@@ -89,6 +90,7 @@ const buscarCotizacionPorId = async (idCotizacion) => {
             c.id_persona,
             c.id_sucursal,
             c.id_vehiculo,
+            c.kilometraje,
             c.observacion,
             c.monto_cotizacion,
             c.subtotal,
@@ -143,6 +145,7 @@ const buscarCotizacionConDetalle = async (idCotizacion) => {
             c.id_persona,
             c.id_sucursal,
             c.id_vehiculo,
+            c.kilometraje,
             c.observacion,
             c.monto_cotizacion,
             c.subtotal,
@@ -224,6 +227,7 @@ const registrarCotizacion = async (datos) => {
         id_persona,
         id_sucursal,
         id_vehiculo,
+        kilometraje = null,
         observacion = null,
         estado = 'PENDIENTE',
         validez = null,
@@ -256,15 +260,16 @@ const registrarCotizacion = async (datos) => {
 
         const sqlCab = `
             INSERT INTO COTIZACIONES
-            (id_persona, id_sucursal, id_vehiculo, observacion,
+            (id_persona, id_sucursal, id_vehiculo, kilometraje, observacion,
              monto_cotizacion, subtotal, igv, tasa_igv, estado, validez, fecha_cotizacion)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
 
         const [resCab] = await conn.query(sqlCab, [
             id_persona,
             id_sucursal,
             id_vehiculo,
+            kilometraje,
             observacion,
             totales.total,
             totales.subtotal,
@@ -316,33 +321,28 @@ const registrarCotizacion = async (datos) => {
 // ACTUALIZAR CABECERA (sin tocar detalles)
 // ======================================================
 const actualizarCotizacion = async (idCotizacion, datos) => {
-    const sql = `
-        UPDATE COTIZACIONES SET
-            observacion        = ?,
-            estado             = ?,
-            validez            = ?,
-            fecha_cotizacion   = ?,
-            fecha_modificacion = CURDATE()
-        WHERE id_cotizacion = ?
-    `;
+    const actualizaKilometraje = Object.prototype.hasOwnProperty.call(datos, 'kilometraje');
+    const sql = actualizaKilometraje
+        ? "UPDATE COTIZACIONES SET observacion = ?, estado = ?, validez = ?, fecha_cotizacion = ?, kilometraje = ?, fecha_modificacion = CURDATE() WHERE id_cotizacion = ?"
+        : "UPDATE COTIZACIONES SET observacion = ?, estado = ?, validez = ?, fecha_cotizacion = ?, fecha_modificacion = CURDATE() WHERE id_cotizacion = ?";
+
+    const parametros = [
+        datos.observacion || null,
+        datos.estado || 'PENDIENTE',
+        datos.validez || null,
+        toISODate(datos.fecha_cotizacion)
+    ];
+    if (actualizaKilometraje) parametros.push(datos.kilometraje);
+    parametros.push(idCotizacion);
 
     try {
-        const [result] = await poolDB.query(sql, [
-            datos.observacion || null,
-            datos.estado || 'PENDIENTE',
-            datos.validez || null,
-            toISODate(datos.fecha_cotizacion),
-            idCotizacion
-        ]);
+        const [result] = await poolDB.query(sql, parametros);
         return result;
     } catch (error) {
         throw error;
     }
 };
 
-// ======================================================
-// REEMPLAZAR DETALLES (transacción: borra + inserta + recalcula monto)
-// ======================================================
 const reemplazarDetallesCotizacion = async (idCotizacion, items, operacionesImpuestos) => {
     if (!Array.isArray(items) || items.length === 0) {
         throw new Error('La cotización debe tener al menos un item');

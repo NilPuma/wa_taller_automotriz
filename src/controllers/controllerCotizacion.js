@@ -4,6 +4,14 @@ const modelVehiculos = require('../models/modelVehiculo');
 const modelProductos = require('../models/modelProducto');
 const modelServicios = require('../models/modelServicio');
 
+// Valida NULL/vacío o un entero dentro del rango INT UNSIGNED de MySQL.
+const validarKilometraje = (valor) => {
+    if (valor === undefined || valor === null || valor === '') return { valido: true, valor: null };
+    const numero = Number(valor);
+    if (!Number.isSafeInteger(numero) || numero < 0 || numero > 4294967295) return { valido: false, valor: null };
+    return { valido: true, valor: numero };
+};
+
 // ======================================================
 // LISTAR COTIZACIONES (con filtros)
 // GET /api/cotizaciones?idSucursal=1&estado=PENDIENTE&idPersona=4&busqueda=texto
@@ -114,8 +122,14 @@ const registrarCotizacion = async (req, res) => {
             observacion,
             validez,
             fecha_cotizacion,
-            items
+            items,
+            kilometraje
         } = req.body;
+
+        const kilometrajeValidado = validarKilometraje(kilometraje);
+        if (!kilometrajeValidado.valido) {
+            return res.status(400).json({ ok: false, mensaje: 'El kilometraje debe ser un entero entre 0 y 4294967295.' });
+        }
 
         // Validaciones obligatorias
         if (!id_persona || !id_sucursal || !id_vehiculo || !fecha_cotizacion) {
@@ -226,6 +240,7 @@ const registrarCotizacion = async (req, res) => {
             id_persona,
             id_sucursal,
             id_vehiculo,
+            kilometraje: kilometrajeValidado.valor,
             observacion: observacion || null,
             estado: 'PENDIENTE',
             validez: validez || null,
@@ -259,6 +274,12 @@ const actualizarCotizacion = async (req, res) => {
     try {
         const { id } = req.params;
         const { observacion, estado, validez, fecha_cotizacion } = req.body;
+        const incluyeKilometraje = Object.prototype.hasOwnProperty.call(req.body, 'kilometraje');
+        const kilometrajeValidado = incluyeKilometraje ? validarKilometraje(req.body.kilometraje) : null;
+
+        if (kilometrajeValidado && !kilometrajeValidado.valido) {
+            return res.status(400).json({ ok: false, mensaje: 'El kilometraje debe ser un entero entre 0 y 4294967295.' });
+        }
 
         // Verificar existencia
         const cotizacion = await model.buscarCotizacionPorId(id);
@@ -281,7 +302,8 @@ const actualizarCotizacion = async (req, res) => {
             observacion: observacion || null,
             estado: estado || cotizacion.estado,
             validez: validez || null,
-            fecha_cotizacion
+            fecha_cotizacion,
+            ...(incluyeKilometraje ? { kilometraje: kilometrajeValidado.valor } : {})
         });
 
         return res.json({

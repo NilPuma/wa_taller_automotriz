@@ -677,6 +677,17 @@ a:hover {
 }
 
 @media (max-width: 767.98px) {
+  /* El menú fijo debe seguir el alto visible del dispositivo al cambiar el viewport. */
+  #sideMenu {
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
   #bodyAdministrador.body-expandido {
     margin-left: var(--width-collapsed);
   }
@@ -767,9 +778,9 @@ a:hover {
 }
 
 /* Colores de estado: amarillo para pendientes, celeste para proceso, naranja para citas confirmadas, verde para estados positivos y rojo para cierres negativos. */
-.badge-estado-pendiente { color: #ffffff; background: #d49f00; }
+.badge-estado-pendiente { color: #ffffff; background: #F57C00; }
 .badge-estado-proceso { color: #ffffff; background: #1D5FA0; }
-.badge-estado-confirmada { color: #ffffff; background: #F57C00; }
+.badge-estado-confirmada { color: #ffffff; background: #d49f00; }
 .badge-estado-finalizada,
 .badge-estado-atendida,
 .badge-estado-aprobada,
@@ -1018,40 +1029,7 @@ main#dashboard #tablaOrdenesPendientes td {
 }
 
 /* ===================== ÓRDENES DE TRABAJO ===================== */
-/* Maquetación, resumen, búsqueda por placa y lista de órdenes. */
-/* Estado y selección de una orden en la lista. */
-#ordenes .item-orden {
-  border-radius: 8px;
-  border: 1px solid var(--borde-suave);
-  background: var(--color1);
-  color: var(--texto-principal);
-  text-align: left;
-  transition: var(--transicion-media);
-}
-#ordenes .item-orden:hover {
-  background: #E8EBF0;
-  border-color: rgba(40, 68, 115, 0.35);
-  color: var(--texto-principal);
-  transform: translateX(2px);
-}
-#ordenes .item-orden.active,
-  #ordenes .item-orden.active:hover,
-  #ordenes .item-orden:focus,
-  #ordenes .item-orden:active {
-  border-color: #284473;
-  background: #DDE2EA;
-  box-shadow: inset 3px 0 0 #284473;
-  color: var(--texto-principal);
-}
-#ordenes .item-orden .codigo-orden {
-  color: var(--texto-principal);
-}
-#ordenes .item-orden .cliente-orden {
-  color: var(--texto-secundario);
-}
-#ordenes .item-orden .placa-orden {
-  color: var(--texto-secundario) !important;
-}
+/* Maquetación, resumen y búsqueda por placa. */
 #ordenes #contenedorInfoOrden .small {
   font-size: 0.72rem;
 }
@@ -1128,77 +1106,127 @@ main#dashboard #tablaOrdenesPendientes td {
   font-weight: 700;
   white-space: nowrap;
 }
+/* ===================== ORÍGENES DE NUEVA OT ===================== */
+/* Citas y cotizaciones disponibles, buscadores y selección del origen. */
 #ordenes .panel-origen-ot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
   margin-top: 10px;
-  padding-top: 9px;
-  border-top: 1px solid #EDF0F5;
+  padding: 10px;
+  border: 1px solid #E4E9F0;
+  border-radius: 10px;
+  background: #FFFFFF;
 }
+
 #ordenes .panel-origen-ot-titulo {
-  flex: 0 0 auto;
+  display: block;
+  margin-bottom: 10px;
   color: #536782;
-  font-size: .69rem;
+  font-size: .72rem;
+  font-weight: 700;
 }
+
 #ordenes .panel-origen-ot-opciones {
-  display: flex;
-  flex: 1;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
   margin: 0;
 }
-#ordenes .opcion-origen-ot {
-  position: relative;
-  display: flex;
-  flex: 1;
-  align-items: center;
+
+#ordenes .grupo-origen-ot + .grupo-origen-ot {
+  padding-top: 10px;
+  border-top: 1px solid #EDF0F5;
+}
+
+#ordenes .grupo-origen-ot-titulo {
+  margin: 0 0 7px;
+  color: #536782;
+  font-size: .68rem;
+  font-weight: 700;
+}
+
+#ordenes .buscador-origen-ot {
+  margin-bottom: 6px;
+  font-size: .78rem;
+}
+
+#ordenes .contador-resultados-origen-ot,
+#ordenes .sin-resultados-origen-ot {
+  display: block;
+  margin: 0 0 6px;
+  color: #718096;
+  font-size: .68rem;
+}
+
+#ordenes .grupo-origen-ot-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
   gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+#ordenes .opcion-origen-ot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   min-width: 0;
-  min-height: 44px;
-  padding: 7px 9px;
-  border: 1px solid #E5EAF1;
-  border-radius: 8px;
+  min-height: 48px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #E1E7EF;
+  border-radius: 9px;
   background: #FFFFFF;
   cursor: pointer;
-  transition: border-color .2s ease, background .2s ease;
+  transition: border-color .15s ease, background-color .15s ease;
 }
+
 #ordenes .opcion-origen-ot:hover {
   border-color: #9AABC4;
   background: #F8FAFF;
 }
+
 #ordenes .opcion-origen-ot.is-seleccionada {
   border-color: #284473;
   background: #F3F6FB;
 }
+
 #ordenes .opcion-origen-ot input {
-  position: static;
   flex: 0 0 auto;
-  margin: 3px 0 0;
+  margin: 0;
   accent-color: #284473;
 }
+
 #ordenes .opcion-origen-ot-icono {
   color: #284473;
   font-size: .88rem;
 }
+
 #ordenes .opcion-origen-ot-texto {
   flex: 1;
   min-width: 0;
 }
-#ordenes .opcion-origen-ot-texto strong {
+
+#ordenes .opcion-origen-ot-texto strong,
+#ordenes .opcion-origen-ot-texto small {
   display: block;
+}
+
+#ordenes .opcion-origen-ot-texto strong {
   color: #203658;
   font-size: .68rem;
 }
+
 #ordenes .opcion-origen-ot-texto small {
-  display: block;
   margin-top: 2px;
   color: #718096;
   font-size: .62rem;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
+
 #ordenes .panel-origen-ot-vacio {
   display: flex;
-  flex: 1;
   align-items: center;
   gap: 9px;
   margin: 0;
@@ -1207,16 +1235,22 @@ main#dashboard #tablaOrdenesPendientes td {
   background: #F5F7FA;
   color: #536782;
 }
+
 #ordenes .panel-origen-ot-vacio > i {
   color: #284473;
   font-size: 1rem;
 }
-#ordenes .panel-origen-ot-vacio strong {
-  display: block;
-  font-size: .68rem;
-}
+
+#ordenes .panel-origen-ot-vacio strong,
 #ordenes .panel-origen-ot-vacio small {
   display: block;
+}
+
+#ordenes .panel-origen-ot-vacio strong {
+  font-size: .68rem;
+}
+
+#ordenes .panel-origen-ot-vacio small {
   margin-top: 2px;
   color: #718096;
   font-size: .62rem;
@@ -1608,10 +1642,7 @@ main#dashboard #tablaOrdenesPendientes td {
   color: var(--texto-secundario);
   white-space: nowrap;
 }
-.ordenes-paginacion .page-link,
-  .clientes-paginacion .page-link,
-  .citas-paginacion .page-link,
-  .paginacion-listado-mecanico .page-link {
+.paginacion-listado-mecanico .page-link {
   color: var(--texto-principal);
   border: 1px solid var(--borde-suave);
   padding: 4px 10px;
@@ -1619,26 +1650,17 @@ main#dashboard #tablaOrdenesPendientes td {
   background: var(--color1);
   transition: var(--transicion-media);
 }
-.ordenes-paginacion .page-item:not(.disabled) .page-link:hover,
-  .clientes-paginacion .page-item:not(.disabled) .page-link:hover,
-  .citas-paginacion .page-item:not(.disabled) .page-link:hover,
-  .paginacion-listado-mecanico .page-item:not(.disabled) .page-link:hover {
+.paginacion-listado-mecanico .page-item:not(.disabled) .page-link:hover {
   background: #E8EBF0;
   border-color: rgba(40, 68, 115, 0.35);
   color: #284473;
 }
-.ordenes-paginacion .page-item.active .page-link,
-  .clientes-paginacion .page-item.active .page-link,
-  .citas-paginacion .page-item.active .page-link,
-  .paginacion-listado-mecanico .page-item.active .page-link {
+.paginacion-listado-mecanico .page-item.active .page-link {
   background: #284473;
   border-color: #284473;
   color: #FFFFFF;
 }
-.ordenes-paginacion .page-item.disabled .page-link,
-  .clientes-paginacion .page-item.disabled .page-link,
-  .citas-paginacion .page-item.disabled .page-link,
-  .paginacion-listado-mecanico .page-item.disabled .page-link,
+.paginacion-listado-mecanico .page-item.disabled .page-link,
   .paginacion-listado-mecanico .page-link:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -3155,9 +3177,7 @@ main#dashboard #tablaOrdenesPendientes td {
   resize: vertical;
 }
 
-/* ---------------- RESPONSIVIDAD: COMPONENTES COMPARTIDOS, CLIENTE Y OT ---------------- */
-
-/* ---------------- RESPONSIVIDAD: VISTAS COMPARTIDAS Y ÓRDENES ---------------- */
+/* ---------------- RESPONSIVIDAD: VISTAS COMPARTIDAS, ÓRDENES Y MODALES ---------------- */
 
 @media (max-width: 1199.98px) {
   /* Cabeceras compartidas: título arriba, acciones en filas debajo. */
@@ -3190,14 +3210,6 @@ main#dashboard #tablaOrdenesPendientes td {
   #cotizaciones .resumen-sticky {
     position: static;
     min-width: 0;
-  }
-
-  #ordenes #contenedorListaOrdenes {
-    max-height: clamp(190px, 35vh, 320px);
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
   }
 
   #ordenes .ordenes-panel-principal,
@@ -3583,18 +3595,9 @@ main#dashboard #tablaOrdenesPendientes td {
     margin-left: auto;
   }
 
-  #ordenes .panel-origen-ot {
-    display: block;
-  }
-
-  #ordenes .panel-origen-ot-titulo {
-    display: block;
-    margin-bottom: 7px;
-  }
-
-  #ordenes .panel-origen-ot-opciones {
-    display: grid;
-    grid-template-columns: 1fr;
+  #ordenes .grupo-origen-ot-lista {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 180px;
   }
 
   /* Paginación adaptable: rango arriba y controles compactos en una fila. */
@@ -3770,11 +3773,7 @@ main#dashboard #tablaOrdenesPendientes td {
 }
 
 @media (max-width: 479.98px) {
-  /* Vista OT: limita la altura de la lista y centra estados vacíos. */
-  #ordenes #contenedorListaOrdenes {
-    max-height: clamp(160px, 32vh, 250px);
-  }
-
+  /* Vista OT: centra los estados vacíos. */
   #ordenes #contenedorVacioConsumo,
   #ordenes #contenedorVacioItemsConsumo {
     padding-top: 1.25rem !important;
@@ -3885,9 +3884,9 @@ main#dashboard #tablaOrdenesPendientes td {
 }
 
 
-/* Cabecera blanca vacía con buscador alineado sobre la columna Resumen. */
+/* Buscador de placa: usa el mismo tamaño y alineación en OT y cotización. */
 #modalNuevaOrdenOT .busqueda-placa-fila,
-#modalGestionCotizaciones .modal-cotizaciones-mecanico-contenido > .busqueda-placa-fila {
+#modalNuevaCotizacion .busqueda-placa-fila {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
   gap: 1rem;
@@ -3897,7 +3896,7 @@ main#dashboard #tablaOrdenesPendientes td {
   box-sizing: border-box;
 }
 #modalNuevaOrdenOT .busqueda-placa-card,
-#modalGestionCotizaciones .busqueda-placa-card {
+#modalNuevaCotizacion .busqueda-placa-card {
   display: flex;
   grid-column: 1 / -1;
   justify-content: flex-end;
@@ -3909,7 +3908,7 @@ main#dashboard #tablaOrdenesPendientes td {
   box-sizing: border-box;
 }
 #modalNuevaOrdenOT #contenedorBuscarVehiculoOT,
-#modalGestionCotizaciones .busqueda-placa-resumen {
+#modalNuevaCotizacion .busqueda-placa-resumen {
   display: flex;
   width: calc((100% + 0.1rem) / 2.7);
   max-width: none;
@@ -3918,16 +3917,15 @@ main#dashboard #tablaOrdenesPendientes td {
   margin: 0;
 }
 #modalNuevaOrdenOT #contenedorBuscarVehiculoOT .form-control,
-#modalGestionCotizaciones #inputPlacaCotizacion {
+#modalNuevaCotizacion #inputPlacaCotizacion {
   min-width: 0;
   border-radius: 10px;
 }
 #modalNuevaOrdenOT #contenedorBuscarVehiculoOT .btn,
-#modalGestionCotizaciones #btnBuscarPlaca {
+#modalNuevaCotizacion #btnBuscarPlaca {
   flex: 0 0 auto;
   border-radius: 10px;
-}
-/* Modal de gestión: buscador alineado sobre el resumen y dos columnas útiles. */
+}/* Modal de gestión: buscador alineado sobre el resumen y dos columnas útiles. */
 #modalGestionCotizaciones .modal-content {
   overflow: hidden;
   border: 1px solid rgba(32, 54, 88, 0.1);
@@ -4203,16 +4201,8 @@ main#dashboard #tablaOrdenesPendientes td {
   }
 }
 @media (max-width: 991.98px) {
-  #modalNuevaOrdenOT .busqueda-placa-fila,
-  #modalGestionCotizaciones .modal-cotizaciones-mecanico-contenido > .busqueda-placa-fila {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  #modalNuevaOrdenOT .busqueda-placa-card,
-  #modalGestionCotizaciones .busqueda-placa-card {
-    grid-column: 1;
-  }
-  #modalNuevaOrdenOT #contenedorBuscarVehiculoOT,
-  #modalGestionCotizaciones .busqueda-placa-resumen {
+
+  #modalNuevaOrdenOT #contenedorBuscarVehiculoOT {
     width: 100%;
     min-width: 0;
     margin: 0;
@@ -4306,6 +4296,101 @@ main#dashboard #tablaOrdenesPendientes td {
 #modalNuevaCita .input-style {
   min-width: 0;
 }
+
+/* Buscador de cliente dentro del campo y lista de resultados del selector. */
+#modalNuevaCita .input-style .buscador-cita-input {
+  padding-right: 12px;
+}
+
+#modalNuevaCita .input-style .buscador-cita-campo {
+  position: relative;
+  min-width: 0;
+}
+
+#modalNuevaCita .buscador-cita-resultados {
+  position: relative;
+  max-height: 190px;
+  overflow-y: auto;
+  margin-top: 6px;
+  padding: 5px;
+  border: 1px solid #E0E6EF;
+  border-radius: 9px;
+  background: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(19, 31, 51, .08);
+}
+
+#modalNuevaCita .buscador-cita-resumen {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 5px 8px 6px;
+  border-bottom: 1px solid #EDF0F5;
+  background: #FFFFFF;
+  color: #718096;
+  font-size: .7rem;
+}
+
+#modalNuevaCita .buscador-cita-opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #203658;
+  text-align: left;
+  font-size: .82rem;
+}
+
+#modalNuevaCita .buscador-cita-opcion + .buscador-cita-opcion {
+  border-top: 1px solid #F0F2F5;
+}
+
+#modalNuevaCita .buscador-cita-opcion:hover {
+  background: #F3F6FB;
+}
+
+#modalNuevaCita .buscador-cita-opcion:focus-visible {
+  outline: 2px solid rgba(40, 68, 115, .35);
+  outline-offset: -2px;
+  background: #F3F6FB;
+}
+
+#modalNuevaCita .buscador-cita-opcion small {
+  color: #718096;
+  font-size: .7rem;
+}
+
+#modalNuevaCita .buscador-cita-sin-resultados {
+  padding: 14px 9px;
+  color: #718096;
+  font-size: .78rem;
+}
+
+#modalNuevaCita .buscador-cita-mensaje {
+  display: block;
+  margin-top: 4px;
+  color: #718096;
+  font-size: .68rem;
+  line-height: 1.25;
+}
+
+#modalNuevaCita .buscador-cita-mensaje:empty {
+  display: none;
+}
+
+#modalNuevaCita .select-cita-oculto {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
 #modalVerCita .datos-modal-mecanico {
   display: grid;
   min-width: 0;
@@ -4351,6 +4436,9 @@ main#dashboard #tablaOrdenesPendientes td {
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+  #modalNuevaCita .buscador-cita-resultados {
+    max-height: 150px;
   }
   #modalVerCita .datos-modal-mecanico {
     grid-template-columns: minmax(0, 1fr);
@@ -4466,4 +4554,307 @@ main#dashboard #tablaOrdenesPendientes td {
   margin-bottom: 0.25rem;
   color: #758195;
   font-size: 2rem;
+}
+
+/* Ajustes de alineación para el formulario de nueva cotización. */
+#modalNuevaCotizacion .fila-kilometraje-cotizacion {
+  min-width: 0;
+  margin: 0;
+}
+#modalNuevaCotizacion .kilometraje-cotizacion-captura {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#modalNuevaCotizacion .kilometraje-cotizacion-captura .form-control {
+  width: 132px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+#modalNuevaOrdenOT .kilometraje-nueva-ot .kilometraje-cotizacion-captura {
+  display: block;
+}
+#modalNuevaOrdenOT .kilometraje-nueva-ot .form-control {
+  width: 132px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+#modalNuevaOrdenOT .kilometraje-nueva-ot .form-control:read-only {
+  background: #f5f7fa;
+}
+#modalGestionOrdenes .kilometraje-editor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+  margin: 0;
+}
+#modalGestionOrdenes .kilometraje-editor .form-control {
+  width: 98px;
+  height: 25px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1.1;
+  min-width: 0;
+}
+#modalGestionOrdenes .kilometraje-editor .kilometraje-input-group {
+  width: 124px;
+  flex-wrap: nowrap;
+}
+.kilometraje-guardar-btn {
+  display: inline-flex;
+  width: 26px;
+  min-width: 26px;
+  height: 25px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #536985;
+  background: #f5f7fa;
+  border: 1px solid #cbd5e1;
+  font-size: 0.78rem;
+  line-height: 1;
+}
+.kilometraje-guardar-btn:hover,
+.kilometraje-guardar-btn:focus-visible {
+  color: #29466f;
+  background: #e8eef6;
+  border-color: #aebed1;
+}
+#modalGestionOrdenes .kilometraje-editor .kilometraje-editor-estado {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  white-space: nowrap;
+}
+#modalGestionOrdenes .fila-kilometraje-orden.kilometraje-en-edicion #consumoOrdenKilometraje {
+  display: none;
+}
+#modalGestionOrdenes .kilometraje-orden-valor {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.kilometraje-editor-estado {
+  min-width: 0;
+  color: #64748b;
+  font-size: 0.72rem;
+}
+#modalGestionCotizaciones .fila-kilometraje-detalle-cotizacion > span:last-child {
+  color: inherit;
+  font-size: inherit;
+  overflow: visible;
+}
+#modalGestionCotizaciones .kilometraje-editor-cotizacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.4rem;
+  min-width: 0;
+}
+#modalGestionCotizaciones .kilometraje-input-group {
+  width: 140px;
+  max-width: 100%;
+  flex-wrap: nowrap;
+}
+#modalGestionCotizaciones .kilometraje-input-group .form-control {
+  height: 25px;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.78rem;
+  line-height: 1.1;
+}
+#modalGestionCotizaciones .kilometraje-editor-cotizacion .kilometraje-editor-estado {
+  flex-basis: 100%;
+}
+@media (max-width: 575.98px) {
+  #modalGestionOrdenes .kilometraje-editor .form-control {
+    width: 88px;
+  }
+  #modalGestionOrdenes .kilometraje-editor .kilometraje-input-group {
+    width: 114px;
+  }
+}
+#modalNuevaCotizacion .input-group > .input-group-text {
+  color: #758195;
+}
+
+/* Encabezados normalizados para los modales de creación de OT y cotización. */
+#modalNuevaOrdenOT .modal-header,
+#modalNuevaCotizacion .modal-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 58px;
+  padding: 0.9rem 1.35rem;
+  border-bottom: 1px solid #e8edf3;
+}
+#modalNuevaOrdenOT .modal-title,
+#modalNuevaCotizacion .modal-title {
+  margin: 0;
+  color: #203658;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+#modalNuevaOrdenOT .modal-body,
+#modalNuevaCotizacion .modal-body {
+  min-width: 0;
+  padding: 1.25rem 1.5rem;
+  color: #405065;
+  background: var(--color2);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+#modalNuevaCotizacion .modal-cotizaciones-mecanico-contenido > .row.vista-row-altura {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+}
+#modalNuevaCotizacion .modal-cotizaciones-mecanico-contenido > .row.vista-row-altura > .col-lg-9 {
+  grid-column: 1;
+}
+#modalNuevaCotizacion .modal-cotizaciones-mecanico-contenido > .row.vista-row-altura > .col-lg-3 {
+  grid-column: 2;
+}
+#modalNuevaCotizacion .modal-cotizaciones-mecanico-contenido > .row.vista-row-altura > [class*="col-"] {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+}
+@media (max-width: 767.98px) {
+  #modalNuevaCotizacion .modal-cotizaciones-mecanico-contenido > .row.vista-row-altura {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #modalNuevaCotizacion .modal-cotizaciones-mecanico-contenido > .row.vista-row-altura > [class*="col-"] {
+    grid-column: 1;
+  }
+}
+
+
+/* El detalle de cotización comparte la presentación compacta del detalle de OT. */
+#modalGestionCotizaciones .modal-content {
+  overflow: hidden;
+  border: 1px solid rgba(32, 54, 88, 0.1);
+  border-radius: 14px;
+  box-shadow: 0 16px 42px rgba(19, 31, 51, 0.18);
+}
+#modalGestionCotizaciones .modal-dialog {
+  width: calc(100% - 2rem);
+  max-width: 800px;
+}
+#modalGestionCotizaciones .modal-header {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+#modalGestionCotizaciones .modal-body {
+  min-width: 0;
+  padding: 1.2rem 1.35rem;
+  color: #405065;
+  background: #fff;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+#modalGestionCotizaciones .modal-body > .datos-modal-mecanico {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  min-width: 0;
+  gap: 0.2rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid #e8edf3;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+#modalGestionCotizaciones .datos-modal-mecanico-fila {
+  grid-template-columns: minmax(110px, 32%) minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+#modalGestionCotizaciones .datos-modal-mecanico-fila > span:first-child {
+  color: #203658;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+#modalGestionCotizaciones .datos-modal-mecanico-fila > span:last-child {
+  min-width: 0;
+  color: #64748b;
+  font-size: 0.86rem;
+  overflow-wrap: anywhere;
+}
+#modalGestionCotizaciones .datos-modal-mecanico-fila > span.badge.badge-estado {
+  display: inline-flex;
+  width: 100%;
+  min-width: 5.25rem;
+  min-height: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+#modalGestionCotizaciones .datos-modal-mecanico-fila-ancha {
+  grid-column: 1 / -1;
+}
+#modalGestionCotizaciones #tablaDetalleCotizacion {
+  min-width: 560px;
+}
+#modalGestionCotizaciones .table-responsive {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid #e8edf3;
+  border-radius: 9px;
+}
+#modalGestionCotizaciones .table-responsive .table {
+  margin-bottom: 0;
+}
+#modalGestionCotizaciones .modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.9rem 1.35rem 1.1rem;
+  border-top: 0;
+}
+#modalGestionCotizaciones .modal-footer .btn {
+  min-height: 40px;
+  margin: 0;
+}
+@media (max-width: 575.98px) {
+  #modalGestionCotizaciones .modal-body > .datos-modal-mecanico {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #modalGestionCotizaciones .datos-modal-mecanico-fila-ancha {
+    grid-column: 1;
+  }
+  #modalGestionCotizaciones .datos-modal-mecanico-fila {
+    grid-template-columns: minmax(96px, 35%) minmax(0, 1fr);
+    gap: 0.55rem;
+  }
+  #modalGestionCotizaciones .modal-footer > .btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
 }

@@ -15,7 +15,6 @@ const { prepararOperacionesImpuestos } = require('../middleware/impuestoMiddlewa
 const controllerAuth = require('../controllers/controllerAuth');
 const controllerPersona = require('../controllers/controllerPersona');
 const controllerVehiculo = require('../controllers/controllerVehiculo');
-const controllerUsuario = require('../controllers/controllerUsuario');
 const controllerMecanico = require('../controllers/controllerMecanico');
 const controllerSucursal = require('../controllers/controllerSucursal');
 const controllerCategoria = require('../controllers/controllerCategoria');
@@ -78,9 +77,12 @@ router.get('/api/buscarPersonaPorDocumento/:tipoDocumento/:documento', controlle
 router.get('/api/buscarPersonaPorId/:id', controllerPersona.buscarPersonaPorId);
 
 router.post('/api/registrarPersona', controllerPersona.registrarPersona);
-router.put('/api/editarPersona/:id', controllerPersona.actualizarPersona);
+router.post('/api/registrarPersonaSinUsuario', controllerPersona.registrarPersonaSinUsuario);
+router.put('/api/editarPersona/:idPersona', controllerPersona.actualizarPersona);
+router.put('/api/editarPersonaCompleta/:id', controllerPersona.actualizarPersonaCompleta);
 router.patch('/api/cambiarEstadoPersona/:id', controllerPersona.cambiarEstadoPersona);
-router.delete('/api/eliminarPersona/:id', controllerPersona.eliminarPersona);
+router.delete('/api/eliminarPersona/:idPersona', controllerPersona.eliminarPersona);
+router.delete('/api/eliminarPersonaFisica/:id', controllerPersona.eliminarPersonaFisica);
 
 // ==========================================================
 // API: VEHÍCULOS
@@ -98,20 +100,21 @@ router.delete('/api/eliminarVehiculo/:id', controllerVehiculo.eliminarVehiculo);
 // ==========================================================
 // API: USUARIOS + ROLES + SUCURSALES
 // ==========================================================
-router.get('/api/listarRoles', controllerUsuario.listarRoles);
-router.get('/api/listarUsuarios', controllerUsuario.listarUsuarios);
-router.get('/api/listarUsuariosPorRol/:idRol', controllerUsuario.listarUsuariosPorRol);
-router.get('/api/buscarUsuarioPorNombre/:usuario', controllerUsuario.buscarUsuarioPorNombre);
-router.get('/api/buscarUsuarioPorId/:id', controllerUsuario.buscarUsuarioPorId);
+router.get('/api/listarRoles', controllerPersona.listarRoles);
+router.get('/api/listarUsuarios', controllerPersona.listarUsuarios);
+router.get('/api/listarUsuariosMecanico', controllerPersona.listarUsuariosMecanico);
+router.get('/api/listarUsuariosPorRol/:idRol', controllerPersona.listarUsuariosPorRol);
+router.get('/api/buscarUsuarioPorNombre/:usuario', controllerPersona.buscarUsuarioPorNombre);
+router.get('/api/buscarUsuarioPorId/:id', controllerPersona.buscarUsuarioPorId);
 
-router.post('/api/registrarUsuario', controllerUsuario.registrarUsuario);
-router.put('/api/editarUsuario/:id', controllerUsuario.actualizarUsuario);
-router.patch('/api/cambiarEstadoUsuario/:id', controllerUsuario.cambiarEstadoUsuario);
-router.delete('/api/eliminarUsuario/:id', controllerUsuario.eliminarUsuario);
+router.post('/api/registrarUsuario', controllerPersona.registrarUsuario);
+router.put('/api/editarUsuario/:id', controllerPersona.actualizarUsuario);
+router.patch('/api/cambiarEstadoUsuario/:id', controllerPersona.cambiarEstadoUsuario);
+router.delete('/api/eliminarUsuario/:id', controllerPersona.eliminarUsuario);
 
-router.get('/api/listarSucursalesDeUsuario/:id', controllerUsuario.listarSucursalesDeUsuario);
-router.put('/api/asignarSucursalesAUsuario/:id', controllerUsuario.asignarSucursalesAUsuario);
-router.delete('/api/quitarSucursalAUsuario/:id/:idSucursal', controllerUsuario.quitarSucursalAUsuario);
+router.get('/api/listarSucursalesDeUsuario/:id', controllerPersona.listarSucursalesDeUsuario);
+router.put('/api/asignarSucursalesAUsuario/:id', controllerPersona.asignarSucursalesAUsuario);
+router.delete('/api/quitarSucursalAUsuario/:id/:idSucursal', controllerPersona.quitarSucursalAUsuario);
 
 // ==========================================================
 // API: MECÁNICOS + SUCURSALES

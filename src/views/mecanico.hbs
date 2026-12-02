@@ -276,13 +276,13 @@
                     <div class="panel-tabla-footer">
                         <div class="paginador-wrap" id="contenedorPaginacionOrdenesListado">
                             <div class="paginador-info" id="infoPaginacionOrdenesListado">0–0 de 0</div>
-                            <nav class="paginacion-listado-mecanico ordenes-listado-paginacion" aria-label="Paginación de órdenes">
+                            <nav class="paginacion-listado-mecanico" aria-label="Paginación de órdenes">
                                 <ul class="pagination pagination-sm mb-0">
                                     <li class="page-item">
                                         <button type="button" class="page-link" id="btnOrdenesListadoAnterior" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
                                     </li>
                                     <li class="page-item active" aria-current="page">
-                                        <span class="page-link" id="paginaOrdenesListado">1 / 1</span>
+                                        <span class="page-link" id="paginaOrdenesListado">1</span>
                                     </li>
                                     <li class="page-item">
                                         <button type="button" class="page-link" id="btnOrdenesListadoSiguiente" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></button>
@@ -291,9 +291,10 @@
                             </nav>
                             <div class="selector-por-pagina-wrap">
                                 <span class="input-group-text bg-white" title="Registros por página"><i class="bi bi-list-ol"></i></span>
-                                <select class="form-select form-select-sm selector-por-pagina" id="porPaginaOrdenesListado" aria-label="Registros por página">
+                                <select class="form-select form-select-sm selector-por-pagina" id="porPaginaOrdenesListado" data-vista="ordenes" aria-label="Registros por página">
                                     <option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option>
                                 </select>
+                                <input type="number" class="form-control form-control-sm input-ir-pagina-listado" data-vista="ordenes" min="1" value="1" aria-label="Ir a página de órdenes" title="Escribe una página y presiona Enter" style="width: 78px">
                             </div>
                         </div>
                     </div>
@@ -350,6 +351,12 @@
                                                             <div class="datos-modal-mecanico-fila"><span>Cliente:</span><span class="campo-mecanico-valor" id="vehiculoBuscadoCliente">--</span></div>
                                                             <div class="datos-modal-mecanico-fila"><span>Documento:</span><span class="campo-mecanico-valor" id="vehiculoBuscadoDocumento">--</span></div>
                                                             <div class="datos-modal-mecanico-fila"><span>Vehículo / placa:</span><span class="campo-mecanico-valor"><span id="vehiculoBuscadoDescripcion">--</span> · <span id="vehiculoBuscadoPlaca">--</span></span></div>
+                                                            <div class="datos-modal-mecanico-fila fila-kilometraje-nueva-ot">
+                                                                <span>Kilometraje (km):</span>
+                                                                <span class="kilometraje-cotizacion-captura">
+                                                                    <input type="number" class="form-control form-control-sm" id="inputKilometrajeNuevaOT" min="0" max="4294967295" step="1" inputmode="numeric" placeholder="Opcional" title="Se toma de la cotización seleccionada, si tiene kilometraje." aria-label="Kilometraje de la orden de trabajo">
+                                                                </span>
+                                                            </div>
                                                             <div class="datos-modal-mecanico-fila"><span>Mecánico:</span><span class="campo-mecanico-valor" id="vehiculoBuscadoMecanico">--</span></div>
                                                             <div class="datos-modal-mecanico-fila"><span>Año / color:</span><span class="campo-mecanico-valor" id="vehiculoBuscadoAnioColor">--</span></div>
                                                         </div>
@@ -435,54 +442,7 @@
                                         </div>
                                     </div>
                                     <div class="row g-3 vista-row-altura">
-                                        <div class="col-lg-3">
-                                            <div class="panel-tabla panel-tabla-compact h-100">
-                                                <div class="panel-tabla-header">
-                                                    <h5 class="panel-tabla-titulo">
-                                                        <i class="bi bi-clipboard-check"></i> Órdenes
-                                                    </h5>
-                                                </div>
-                                                <div class="panel-tabla-body">
-                                                    <div class="lista-ordenes-consumo card-scroll" id="contenedorListaOrdenes">
-                                                    </div>
-
-                                                    {{! Paginador de órdenes }}
-                                                    <div class="paginador-wrap flex-shrink-0 mt-2" id="contenedorPaginacionOrdenes">
-                                                        <div class="paginador-info" id="infoRangoOrdenes">0–0 de 0</div>
-
-                                                        <nav class="ordenes-paginacion">
-                                                            <ul class="pagination pagination-sm mb-0">
-                                                                <li class="page-item" id="liOrdenesPrev">
-                                                                    <a class="page-link" href="#" id="btnOrdenesPaginaAnterior" aria-label="Página anterior">&laquo;</a>
-                                                                </li>
-                                                                <li class="page-item active" id="liOrdenesPaginaActual">
-                                                                    <a class="page-link" href="#" id="btnOrdenesPaginaNumero">1</a>
-                                                                </li>
-                                                                <li class="page-item" id="liOrdenesNext">
-                                                                    <a class="page-link" href="#" id="btnOrdenesPaginaSiguiente" aria-label="Página siguiente">&raquo;</a>
-                                                                </li>
-                                                            </ul>
-                                                        </nav>
-
-                                                        <div class="selector-por-pagina-wrap">
-                                                            <span class="input-group-text bg-white" title="Registros por página">
-                                                            <i class="bi bi-list-ol"></i>
-                                                            </span>
-                                                            <select class="form-select form-select-sm selector-por-pagina"
-                                                            data-vista="ordenes"
-                                                            aria-label="Registros por página">
-                                                            <option value="5" selected>5</option>
-                                                            <option value="10">10</option>
-                                                            <option value="25">25</option>
-                                                            <option value="50">50</option>
-                                                            <option value="100">100</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-lg-5">
+                                    <div class="col-lg-8">
                                         <div class="panel-tabla panel-tabla-compact h-100 ordenes-panel-principal">
                                             <div class="panel-tabla-header">
                                                 <div class="panel-tabla-titulo-grupo">
@@ -508,9 +468,23 @@
                                                         <div class="datos-modal-mecanico-fila"><span>Cliente:</span><span class="campo-mecanico-valor" id="consumoOrdenCliente">--</span></div>
                                                         <div class="datos-modal-mecanico-fila"><span>Documento:</span><span class="campo-mecanico-valor" id="consumoOrdenDocumento">--</span></div>
                                                         <div class="datos-modal-mecanico-fila"><span>Vehículo / placa:</span><span class="campo-mecanico-valor" id="consumoOrdenVehiculo">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila fila-kilometraje-orden">
+                                                            <span>Kilometraje:</span>
+                                                            <span class="campo-mecanico-valor kilometraje-orden-valor">
+                                                                <span id="consumoOrdenKilometraje">Sin registrar</span>
+                                                                <span id="contenedorKilometrajeOrden" class="kilometraje-editor d-none">
+                                                                    <span class="input-group input-group-sm kilometraje-input-group">
+                                                                        <input type="number" class="form-control" id="inputKilometrajeOrden" min="0" max="4294967295" step="1" inputmode="numeric" aria-label="Kilometraje registrado en la orden">
+                                                                        <button type="button" class="btn kilometraje-guardar-btn" id="btnGuardarKilometrajeOrden" aria-label="Guardar kilometraje de la orden" title="Guardar kilometraje"><i class="bi bi-check-lg"></i></button>
+                                                                    </span>
+                                                                    <small id="estadoKilometrajeOrden" class="kilometraje-editor-estado" aria-live="polite"></small>
+                                                                </span>
+                                                            </span>
+                                                        </div>
                                                         <div class="datos-modal-mecanico-fila"><span>Mecánico:</span><span class="campo-mecanico-valor" id="consumoOrdenMecanico">--</span></div>
                                                         <div class="datos-modal-mecanico-fila"><span>Observación:</span><span class="campo-mecanico-valor" id="consumoOrdenServicio">--</span></div>
                                                     </div>
+
 
                                                     <div id="contenedorVacioOrden" class="text-center text-muted d-flex align-items-center justify-content-center gap-2 px-2 py-2">
                                                         <i class="bi bi-clipboard fs-5"></i>
@@ -688,7 +662,7 @@
                                             <button type="button" class="btn btn-primario w-100 cambiar-estado-orden d-none" data-estado="FINALIZADA" id="btnFinalizarOrden" title="Finalizar orden">
                                                 <i class="bi bi-check-lg"></i> FINALIZAR ORDEN
                                             </button>
-                                            <small class="d-block text-muted text-center mt-1" id="indicadorAutoguardadoConsumo"></small>
+                                            <small class="d-none text-center mt-1" id="mensajeConsumo" aria-live="polite"></small>
                                         </div>
                                     </div>
                                     </div>
@@ -726,7 +700,7 @@
                                     <div class="avance-indicador-icono avance-icono-azul"><i class="bi bi-car-front-fill" aria-hidden="true"></i></div>
                                     <div>
                                         <small class="avance-indicador-etiqueta">Vehículos finalizados hoy</small>
-                                        <strong class="avance-indicador-valor" id="avanceVehiculosHoy">0</strong>
+                                        <strong class="avance-indicador-valor" id="avanceVehiculosHoy">—</strong>
                                     </div>
                                 </article>
                             </div>
@@ -873,9 +847,9 @@
             </div>
             <div class="panel-tabla-body">
                 <div class="table-responsive">
-                    <table class="table tabla-sistema mb-0">
+                    <table class="table tabla-sistema tabla-sistema-center mb-0">
                         <thead>
-                            <tr><th>Código</th><th>Fecha</th><th>Cliente</th><th>Vehículo</th><th class="text-end">Total</th><th class="text-center">Estado</th><th class="text-center">Acciones</th></tr>
+                            <tr><th>Código</th><th>Fecha</th><th>Cliente</th><th>Vehículo</th><th>Total</th><th class="text-center">Estado</th><th class="text-center">Acciones</th></tr>
                         </thead>
                         <tbody id="tablaCotizacionesListado"></tbody>
                     </table>
@@ -891,7 +865,7 @@
                                 <button type="button" class="page-link" id="btnCotizacionesListadoAnterior" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
                             </li>
                             <li class="page-item active" aria-current="page">
-                                <span class="page-link" id="paginaCotizacionesListado">1 / 1</span>
+                                        <span class="page-link" id="paginaCotizacionesListado">1</span>
                             </li>
                             <li class="page-item">
                                 <button type="button" class="page-link" id="btnCotizacionesListadoSiguiente" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></button>
@@ -900,24 +874,25 @@
                     </nav>
                     <div class="selector-por-pagina-wrap">
                         <span class="input-group-text bg-white" title="Registros por página"><i class="bi bi-list-ol"></i></span>
-                        <select class="form-select form-select-sm selector-por-pagina" id="porPaginaCotizacionesListado" aria-label="Registros por página">
+                        <select class="form-select form-select-sm selector-por-pagina" id="porPaginaCotizacionesListado" data-vista="cotizaciones" aria-label="Registros por página">
                             <option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option>
                         </select>
+                        <input type="number" class="form-control form-control-sm input-ir-pagina-listado" data-vista="cotizaciones" min="1" value="1" aria-label="Ir a página de cotizaciones" title="Escribe una página y presiona Enter" style="width: 78px">
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="modal fade modal-personalizado modal-registros-mecanico modal-cotizaciones-mecanico" id="modalGestionCotizaciones" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalGestionCotizacionesLabel" aria-hidden="true">
+        <div class="modal fade modal-personalizado modal-registros-mecanico modal-cotizaciones-mecanico" id="modalNuevaCotizacion" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalNuevaCotizacionLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="modalGestionCotizacionesLabel"><i class="bi bi-pencil-square me-2"></i>Gestión de Cotización</h5>
+                        <h5 class="modal-title" id="modalNuevaCotizacionLabel"><i class="bi bi-file-earmark-plus me-2"></i>Nueva Cotización</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body">
                         <div class="modal-cotizaciones-mecanico-contenido">
-                            <div class="busqueda-placa-fila">
+                            <div class="busqueda-placa-fila busqueda-placa-fila-ot">
                                 <div class="seccion-cabecera busqueda-placa-card">
                                     <div class="input-group input-group-sm busqueda-placa-resumen">
                                         <input type="text" class="form-control" id="inputPlacaCotizacion" placeholder="Buscar por placa..." aria-label="Buscar vehículo por placa">
@@ -925,250 +900,176 @@
                                     </div>
                                 </div>
                             </div>
+
                             <div class="row g-3 vista-row-altura">
-
-                                {{!-- COLUMNA IZQUIERDA --}}
-                                <div class="col-lg-3">
-                                    <div class="panel-tabla panel-tabla-compact h-100">
-                                        <div class="panel-tabla-header">
-                                            <h5 class="panel-tabla-titulo">
-                                                <i class="bi bi-file-earmark-text"></i> Cotizaciones
-                                            </h5>
-                                            <div class="panel-tabla-acciones">
-                                                <span class="badge bg-secondary" id="contadorCotizaciones">0</span>
+                                <div class="col-lg-9">
+                                    <div class="d-flex flex-column h-100 gap-3">
+                                        <section class="panel-tabla panel-tabla-compact flex-shrink-0" aria-label="Datos de cliente y vehículo">
+                                            <div class="panel-tabla-header">
+                                                <h5 class="panel-tabla-titulo"><i class="bi bi-person-fill"></i> Cliente y vehículo</h5>
                                             </div>
-                                        </div>
-                                        <div class="panel-tabla-body">
-                                            <div class="placa-activa mb-3 p-2 rounded text-center flex-shrink-0">
-                                                <small class="text-muted d-block">Vehículo</small>
-                                                <span class="fs-5 text-uppercase" id="contenedorPlacaActiva">--</span>
-                                            </div>
-
-                                            <div class="lista-cotizaciones card-scroll flex-grow-1" id="contenedorListaCotizaciones"></div>
-
-                                            <div class="paginador-wrap flex-shrink-0 mt-2" id="contenedorPaginacionCotizaciones">
-                                                <div class="paginador-info" id="infoRangoCotizaciones">0–0 de 0</div>
-
-                                                <nav class="paginacion-listado-mecanico">
-                                                    <ul class="pagination pagination-sm mb-0">
-                                                        <li class="page-item" id="liCotizacionesPrev">
-                                                            <a class="page-link" href="#" id="btnCotizacionesPaginaAnterior" aria-label="Página anterior">&laquo;</a>
-                                                        </li>
-                                                        <li class="page-item active" id="liCotizacionesPaginaActual">
-                                                            <a class="page-link" href="#" id="btnCotizacionesPaginaNumero">1</a>
-                                                        </li>
-                                                        <li class="page-item" id="liCotizacionesNext">
-                                                            <a class="page-link" href="#" id="btnCotizacionesPaginaSiguiente" aria-label="Página siguiente">&raquo;</a>
-                                                        </li>
-                                                    </ul>
-                                                </nav>
-
-                                                <div class="selector-por-pagina-wrap">
-                                                    <span class="input-group-text bg-white" title="Registros por página">
-                                                        <i class="bi bi-list-ol"></i>
-                                                    </span>
-                                                    <select class="form-select form-select-sm selector-por-pagina"
-                                                    data-vista="cotizaciones"
-                                                    aria-label="Registros por página">
-                                                    <option value="5" selected>5</option>
-                                                    <option value="10">10</option>
-                                                    <option value="25">25</option>
-                                                    <option value="50">50</option>
-                                                    <option value="100">100</option>
-                                                </select>
-                                            </div>
-                                        </div>
-
-                                        <div id="contenedorVacioPlaca" class="text-center text-muted py-4 d-none">
-                                            <i class="bi bi-car-front fs-3 d-block mb-2"></i>
-                                            <small>No hay cotizaciones disponibles</small>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            {{!-- COLUMNA CENTRAL --}}
-                            <div class="col-lg-6">
-                                <div class="d-flex flex-column h-100 gap-3">
-
-                                    {{!-- CARD: Datos de Cotización --}}
-                                    <div class="panel-tabla panel-tabla-compact flex-shrink-0">
-                                        <div class="panel-tabla-body">
-                                            <div class="panel-tabla-scroll">
-
-                                                {{!-- ESTADO VACÍO --}}
+                                            <div class="panel-tabla-body">
                                                 <div id="contenedorVacioCliente" class="text-center text-muted py-3">
                                                     <i class="bi bi-search fs-4 d-block mb-1"></i>
-                                                    <small>Busque una placa o seleccione una cotización</small>
+                                                    <small>Busque una placa para mostrar los datos del cliente y del vehículo</small>
                                                 </div>
-
-                                                {{!-- CLIENTE + VEHÍCULO --}}
-                                                <div id="contenedorInfoClienteCotizacion" class="datos-modal-mecanico datos-modal-mecanico-tarjeta d-none">
-                                                    <div class="datos-modal-mecanico-fila"><span>Cliente:</span><span id="clienteNombre" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>Documento:</span><span id="clienteDocumento" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>Teléfono:</span><span id="clienteTelefono" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>Placa:</span><span id="vehiculoPlaca" class="campo-mecanico-valor text-uppercase">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>Marca / modelo:</span><span id="vehiculoMarcaModelo" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>Año:</span><span id="vehiculoAnio" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>VIN:</span><span id="vehiculoVin" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>N.° motor:</span><span id="vehiculoMotor" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila"><span>N.° chasis:</span><span id="vehiculoChasis" class="campo-mecanico-valor">--</span></div>
-                                                    <div class="datos-modal-mecanico-fila datos-modal-mecanico-fila-ancha"><span>Observaciones:</span><span id="vehiculoObservaciones" class="campo-mecanico-valor">--</span></div>
+                                                <div id="contenedorInfoClienteCotizacion" class="datos-modal-mecanico datos-modal-mecanico-tarjeta row g-2 d-none">
+                                                    <div class="col-md-6">
+                                                        <div class="datos-modal-mecanico-fila"><span>Cliente:</span><span id="clienteNombre" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>Documento:</span><span id="clienteDocumento" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>Teléfono:</span><span id="clienteTelefono" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>Placa:</span><span id="vehiculoPlaca" class="campo-mecanico-valor text-uppercase">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>Marca / modelo:</span><span id="vehiculoMarcaModelo" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>Año:</span><span id="vehiculoAnio" class="campo-mecanico-valor">--</span></div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="datos-modal-mecanico-fila"><span>VIN:</span><span id="vehiculoVin" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>N.° motor:</span><span id="vehiculoMotor" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila"><span>N.° chasis:</span><span id="vehiculoChasis" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila datos-modal-mecanico-fila-ancha"><span>Observaciones:</span><span id="vehiculoObservaciones" class="campo-mecanico-valor">--</span></div>
+                                                        <div class="datos-modal-mecanico-fila fila-kilometraje-cotizacion">
+                                                            <span>Kilometraje (km):</span>
+                                                            <span class="kilometraje-cotizacion-captura">
+                                                                <input type="number" class="form-control form-control-sm" id="inputKilometrajeCotizacion" min="0" max="4294967295" step="1" inputmode="numeric" placeholder="Opcional" aria-label="Kilometraje del vehículo al cotizar">
+                                                            </span>
+                                                        </div>
+                                                    </div>
                                                 </div>
-
                                             </div>
-                                        </div>
-                                    </div>
+                                        </section>
 
-                                    {{!-- CARD: Servicios y Productos --}}
-                                    <div class="panel-tabla panel-tabla-compact flex-grow-1">
-                                        <div class="panel-tabla-header">
-                                            <h6 class="panel-tabla-titulo">
-                                                <i class="bi bi-cart"></i> Servicios y Productos
-                                            </h6>
-                                            <div class="panel-tabla-acciones">
+                                        <section class="panel-tabla panel-tabla-compact flex-grow-1">
+                                            <div class="panel-tabla-header">
+                                                <h5 class="panel-tabla-titulo"><i class="bi bi-cart"></i> Servicios y productos</h5>
                                                 <span class="pill-contador" id="pillTotalCotizacion">S/ 0.00</span>
                                             </div>
-                                        </div>
-                                        <div class="panel-tabla-body">
-
-                                            <div class="row g-2 mb-2 flex-shrink-0">
-                                                <div class="col-6">
-                                                    <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-tools"></i> SERVICIOS</h6>
-                                                    <div class="input-group input-group-sm mb-2 campo-busqueda-mecanico">
-                                                        <i class="bi bi-search campo-busqueda-mecanico-icono" aria-hidden="true"></i>
-                                                        <input type="text" class="form-control" id="inputBuscarServicioCotizacion"
-                                                        placeholder="Buscar servicio..." aria-label="Buscar servicios">
+                                            <div class="panel-tabla-body d-flex flex-column">
+                                                <div class="row g-3 mb-2 flex-shrink-0">
+                                                    <div class="col-md-6">
+                                                        <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-tools"></i> SERVICIOS</h6>
+                                                        <div class="input-group input-group-sm mb-2">
+                                                            <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+                                                            <input type="text" class="form-control" id="inputBuscarServicioCotizacion" placeholder="Buscar servicio..." aria-label="Buscar servicios">
+                                                        </div>
+                                                        <div class="card-scroll card-scroll-xs border rounded p-2 d-none" id="contenedorResultadosServiciosCotizacion">
+                                                            <div id="listaServiciosDisponibles"></div>
+                                                            <div id="contenedorVacioServiciosDisponibles" class="text-center text-muted py-3 d-none"><small>No se encontraron coincidencias</small></div>
+                                                        </div>
                                                     </div>
-                                                    <div class="card-scroll card-scroll-xs border rounded p-2 d-none"
-                                                    id="contenedorResultadosServiciosCotizacion">
-                                                    <div id="listaServiciosDisponibles"></div>
-                                                    <div id="contenedorVacioServiciosDisponibles" class="text-center text-muted py-3 d-none">
-                                                        <small>No se encontraron coincidencias</small>
+                                                    <div class="col-md-6">
+                                                        <h6 class="fw-bold small text-success mb-2"><i class="bi bi-box-seam"></i> PRODUCTOS</h6>
+                                                        <div class="input-group input-group-sm mb-2">
+                                                            <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
+                                                            <input type="text" class="form-control" id="inputBuscarProductoCotizacion" placeholder="Buscar producto..." aria-label="Buscar productos">
+                                                        </div>
+                                                        <div class="card-scroll card-scroll-xs border rounded p-2 d-none" id="contenedorResultadosProductosCotizacion">
+                                                            <div id="listaProductosDisponibles"></div>
+                                                            <div id="contenedorVacioProductosDisponibles" class="text-center text-muted py-3 d-none"><small>No se encontraron coincidencias</small></div>
+                                                        </div>
                                                     </div>
+                                                </div>
+                                                <hr class="my-2 flex-shrink-0">
+                                                <div id="contenedorVacioItemsCotizacion" class="text-center text-muted py-3 d-none flex-shrink-0">
+                                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i><small>No hay items agregados</small>
+                                                </div>
+                                                <div id="contenedorTablaItemsCotizacion" class="tabla-items-container card-scroll card-scroll-flex border rounded flex-grow-1 d-none">
+                                                    <table class="table tabla-sistema tabla-sistema-compact border-0 mb-0" id="tablaItemsCotizacion">
+                                                        <thead class="sticky-top"><tr><th class="small">Tipo</th><th class="small">Descripción</th><th class="small text-center">Cant.</th><th class="small text-end">P. Unit.</th><th class="small text-end">Subtotal</th><th class="small text-center"></th></tr></thead>
+                                                        <tbody id="contenedorItemsCotizacion"></tbody>
+                                                        <tfoot class="table-light"><tr><td colspan="4" class="text-end fw-bold small">IMPORTE (IGV incluido):</td><td id="contenedorSubtotalCotizacion" class="text-end small campo-mecanico-valor">S/ 0.00</td><td></td></tr></tfoot>
+                                                    </table>
                                                 </div>
                                             </div>
-                                            <div class="col-6">
-                                                <h6 class="fw-bold small text-success mb-2"><i class="bi bi-box-seam"></i> PRODUCTOS</h6>
-                                                <div class="input-group input-group-sm mb-2 campo-busqueda-mecanico">
-                                                    <i class="bi bi-search campo-busqueda-mecanico-icono" aria-hidden="true"></i>
-                                                    <input type="text" class="form-control" id="inputBuscarProductoCotizacion"
-                                                    placeholder="Buscar producto..." aria-label="Buscar productos">
-                                                </div>
-                                                <div class="card-scroll card-scroll-xs border rounded p-2 d-none"
-                                                id="contenedorResultadosProductosCotizacion">
-                                                <div id="listaProductosDisponibles"></div>
-                                                <div id="contenedorVacioProductosDisponibles" class="text-center text-muted py-3 d-none">
-                                                    <small>No se encontraron coincidencias</small>
-                                                </div>
+                                        </section>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-3">
+                                    <section class="panel-tabla panel-tabla-compact resumen-sticky h-100">
+                                        <div class="panel-tabla-header"><h5 class="panel-tabla-titulo"><i class="bi bi-clipboard-check"></i> Resumen</h5></div>
+                                        <div class="panel-tabla-body"><div class="card-scroll">
+                                            <div class="resumen-totales mb-3">
+                                                <div class="d-flex justify-content-between align-items-center mb-2"><span class="small campo-mecanico-etiqueta">Subtotal:</span><span id="contenedorResumenSubtotal" class="small campo-mecanico-valor">S/ 0.00</span></div>
+                                                <div class="d-flex justify-content-between align-items-center mb-2"><span id="etiquetaIGVCotizacion" class="small campo-mecanico-etiqueta">IGV:</span><span id="contenedorResumenIGV" class="small campo-mecanico-valor">S/ 0.00</span></div>
                                             </div>
-                                        </div>
-                                    </div>
-
-                                    <hr class="my-2 flex-shrink-0">
-
-                                    <div id="contenedorVacioItemsCotizacion" class="text-center text-muted py-3 d-none flex-shrink-0">
-                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
-                                        <small>No hay items agregados</small>
-                                    </div>
-
-                                    <div id="contenedorTablaItemsCotizacion"
-                                    class="tabla-items-container card-scroll card-scroll-flex border rounded flex-grow-1 d-none">
-                                    <table class="table tabla-sistema tabla-sistema-compact border-0 mb-0" id="tablaItemsCotizacion">
-                                        <thead class="sticky-top">
-                                            <tr>
-                                                <th class="small">Tipo</th>
-                                                <th class="small">Descripción</th>
-                                                <th class="small text-center">Cant.</th>
-                                                <th class="small text-end">P. Unit.</th>
-                                                <th class="small text-end">Subtotal</th>
-                                                <th class="small text-center"></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody id="contenedorItemsCotizacion"></tbody>
-                                        <tfoot class="table-light">
-                                            <tr>
-                                                <td colspan="4" class="text-end fw-bold small">IMPORTE (IGV incluido):</td>
-                                                <td class="text-end small campo-mecanico-valor" id="contenedorSubtotalCotizacion">S/ 0.00</td>
-                                                <td></td>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                                            <div class="bg-success-subtle p-3 rounded mb-3"><div class="d-flex justify-content-between align-items-center resumen-total-cotizacion"><span class="fw-bold">TOTAL</span><span id="contenedorTotalFinalCotizacion" class="fw-normal fs-5 text-success monto-total-resumen">S/ 0.00</span></div></div>
+                                            <div class="mb-3"><div class="input-style"><input type="date" class="form-control" id="inputFechaCotizacion" placeholder=" " readonly aria-readonly="true"><label for="inputFechaCotizacion"><i class="bi bi-calendar3"></i> Fecha de emisión</label></div></div>
+                                            <div class="mb-3"><div class="input-style"><textarea class="form-control" id="textareaObservacionesCotizacion" rows="4" placeholder=" "></textarea><label for="textareaObservacionesCotizacion"><i class="bi bi-pencil-square"></i> Observaciones / Detalles</label></div></div>
+                                            <div class="mt-auto acciones-resumen-cotizacion">
+                                                <button type="button" class="btn btn-primario w-100 mb-2" id="btnGenerarCotizacion"><i class="bi bi-file-earmark-pdf"></i> GENERAR COTIZACIÓN</button>
+                                                <button type="button" class="btn btn-cancelar w-100" id="btnLimpiarCotizacion"><i class="bi bi-eraser"></i> Limpiar Todo</button>
+                                            </div>
+                                        </div></div>
+                                    </section>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                {{!-- COLUMNA DERECHA: Resumen --}}
-                <div class="col-lg-3">
-                    <div class="panel-tabla panel-tabla-compact resumen-sticky flex-grow-1">
-                        <div class="panel-tabla-header">
-                            <h5 class="panel-tabla-titulo">
-                                <i class="bi bi-clipboard-check"></i> Resumen
-                            </h5>
-                        </div>
-                        <div class="panel-tabla-body">
-                            <div class="card-scroll">
-
-                                <div class="resumen-totales mb-3 flex-shrink-0">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="small campo-mecanico-etiqueta">Subtotal:</span>
-                                        <span class="small campo-mecanico-valor" id="contenedorResumenSubtotal">S/ 0.00</span>
-                                    </div>
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="small campo-mecanico-etiqueta" id="etiquetaIGVCotizacion">IGV:</span>
-                                        <span class="small campo-mecanico-valor" id="contenedorResumenIGV">S/ 0.00</span>
-                                    </div>
-                                </div>
-
-                                <div class="bg-success-subtle p-3 rounded mb-3 flex-shrink-0">
-                                    <div class="d-flex justify-content-between align-items-center resumen-total-cotizacion">
-                                        <span class="fw-bold">TOTAL</span>
-                                        <span class="fw-normal fs-5 text-success monto-total-resumen" id="contenedorTotalFinalCotizacion">S/ 0.00</span>
-                                    </div>
-                                </div>
-
-                                <div class="row g-2 mb-3 flex-shrink-0">
-                                    <div class="col-12 col-md-6">
-                                        <div class="input-style">
-                                            <input type="date" class="form-control" id="inputFechaCotizacion" placeholder=" " readonly aria-readonly="true">
-                                            <label for="inputFechaCotizacion"><i class="bi bi-calendar3"></i> Fecha de emisión</label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="mb-3 flex-shrink-0">
-                                    <div class="input-style">
-                                        <textarea class="form-control" id="textareaObservacionesCotizacion" rows="4" placeholder=" "></textarea>
-                                        <label for="textareaObservacionesCotizacion"><i class="bi bi-pencil-square"></i> Observaciones / Detalles</label>
-                                    </div>
-                                </div>
-
-                                <div class="mt-auto flex-shrink-0 acciones-resumen-cotizacion">
-                                    <button type="button" class="btn btn-primario w-100" id="btnGenerarCotizacion">
-                                        <i class="bi bi-file-earmark-pdf"></i> GENERAR COTIZACIÓN
-                                    </button>
-                                    <button type="button" class="btn btn-secundario-cotizacion w-100 d-none" id="btnAgendarCitaCotizacion" disabled>
-                                        <i class="bi bi-calendar-plus"></i> Agendar cita desde cotización seleccionada
-                                    </button>
-                                    <button type="button" class="btn btn-cancelar w-100" id="btnLimpiarCotizacion">
-                                        <i class="bi bi-eraser"></i> Limpiar Todo
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
             </div>
+        </div>
+                {{!-- Detalle de cotización con el mismo patrón visual del detalle de OT. --}}
+                <div class="modal fade modal-personalizado modal-detalle-mecanico" id="modalGestionCotizaciones" tabindex="-1" aria-labelledby="modalGestionCotizacionesLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header border-0 pb-0">
+                                <h5 class="modal-title fw-bold" id="modalGestionCotizacionesLabel">DETALLE DE COTIZACIÓN</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="datos-modal-mecanico mb-3">
+                                    <div class="datos-modal-mecanico-fila"><span>Cotización:</span><span id="detalleCodigoCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Estado:</span><span id="detalleEstadoCotizacion" class="badge badge-estado bg-secondary">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Fecha:</span><span id="detalleFechaCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Vigencia:</span><span id="detalleValidezCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Cliente:</span><span id="detalleClienteCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Documento:</span><span id="detalleDocumentoCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Teléfono:</span><span id="detalleTelefonoCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Vehículo:</span><span id="detalleMarcaModeloCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>Placa / año:</span><span><span id="detallePlacaCotizacion">--</span> · <span id="detalleAnioCotizacion">--</span></span></div>
+                                    <div class="datos-modal-mecanico-fila fila-kilometraje-detalle-cotizacion">
+                                        <span>Kilometraje:</span>
+                                        <span class="kilometraje-editor-cotizacion">
+                                            <span class="input-group input-group-sm kilometraje-input-group">
+                                                <input type="number" class="form-control" id="inputKilometrajeDetalleCotizacion" min="0" max="4294967295" step="1" inputmode="numeric" aria-label="Kilometraje de la cotización">
+                                                <button type="button" class="btn kilometraje-guardar-btn" id="btnGuardarKilometrajeCotizacion" aria-label="Guardar kilometraje de la cotización" title="Guardar kilometraje"><i class="bi bi-check-lg"></i></button>
+                                            </span>
+                                            <small id="estadoKilometrajeCotizacion" class="kilometraje-editor-estado" aria-live="polite"></small>
+                                        </span>
+                                    </div>
+                                    <div class="datos-modal-mecanico-fila"><span>VIN:</span><span id="detalleVinCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>N.° motor:</span><span id="detalleMotorCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila"><span>N.° chasis:</span><span id="detalleChasisCotizacion">--</span></div>
+                                    <div class="datos-modal-mecanico-fila datos-modal-mecanico-fila-ancha"><span>Observaciones del vehículo:</span><span id="detalleObservacionesVehiculoCotizacion">--</span></div>
+                                </div>
 
-    </div></div>
-</div>
-</div>
-</div>
-</div>
-</template>
+                                <hr>
+
+                                <h6 class="modal-seccion-titulo"><i class="bi bi-receipt"></i> DETALLE DE LA COTIZACIÓN</h6>
+                                <div class="table-responsive">
+                                    <table class="table tabla-sistema tabla-sistema-compact border-0 mb-0" id="tablaDetalleCotizacion">
+                                        <thead><tr><th class="small">Concepto</th><th class="small text-center">Cant.</th><th class="small text-end">P. unit.</th><th class="small text-end">Subtotal</th></tr></thead>
+                                        <tbody id="detalleItemsCotizacion"></tbody>
+                                    </table>
+                                    <div id="detalleSinItemsCotizacion" class="text-center text-muted py-4 d-none"><i class="bi bi-inbox fs-3 d-block mb-2"></i><small>No hay conceptos registrados</small></div>
+                                </div>
+                                <div class="comprobante-visual-totales">
+                                    <div><span>Subtotal</span><span id="detalleSubtotalCotizacion">S/ 0.00</span></div>
+                                    <div><span id="detalleEtiquetaIgvCotizacion">IGV:</span><span id="detalleIgvCotizacion">S/ 0.00</span></div>
+                                    <div class="comprobante-visual-total"><b>Total cotizado</b><b id="detalleTotalCotizacion">S/ 0.00</b></div>
+                                </div>
+
+                                <hr>
+                                <h6 class="modal-seccion-titulo"><i class="bi bi-chat-left-text"></i> OBSERVACIONES</h6>
+                                <p id="detalleObservacionCotizacion" class="mb-0">Sin observaciones.</p>
+                            </div>
+                            <div class="modal-footer border-0 pt-0 flex-wrap">
+                                <button type="button" class="btn btn-secundario-cotizacion" id="btnAgendarCitaCotizacion"><i class="bi bi-calendar-plus me-1"></i>Agendar cita</button>
+                                <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>    </template>
         <template id="templateContenedorCitas">
             <div id="citas" class="vista-scroll text-start vista-registros-mecanico">
 
@@ -1223,16 +1124,16 @@
                         <div class="paginador-wrap" id="contenedorPaginacionCitas">
                             <div class="paginador-info" id="infoRangoCitas">0–0 de 0</div>
 
-                            <nav class="paginacion-listado-mecanico">
+                            <nav class="paginacion-listado-mecanico" aria-label="Paginación de citas">
                                 <ul class="pagination pagination-sm mb-0">
-                                    <li class="page-item" id="liCitasPrev">
-                                        <a class="page-link" href="#" id="btnCitasPaginaAnterior" aria-label="Página anterior">&laquo;</a>
+                                    <li class="page-item">
+                                        <button type="button" class="page-link" id="btnCitasPaginaAnterior" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
                                     </li>
-                                    <li class="page-item active" id="liCitasPaginaActual">
-                                        <a class="page-link" href="#" id="btnCitasPaginaNumero">1</a>
+                                    <li class="page-item active" aria-current="page">
+                                        <span class="page-link" id="btnCitasPaginaNumero">1</span>
                                     </li>
-                                    <li class="page-item" id="liCitasNext">
-                                        <a class="page-link" href="#" id="btnCitasPaginaSiguiente" aria-label="Página siguiente">&raquo;</a>
+                                    <li class="page-item">
+                                        <button type="button" class="page-link" id="btnCitasPaginaSiguiente" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></button>
                                     </li>
                                 </ul>
                             </nav>
@@ -1244,12 +1145,12 @@
                                 <select class="form-select form-select-sm selector-por-pagina"
                                         data-vista="citas"
                                         aria-label="Registros por página">
-                                    <option value="5" selected>5</option>
-                                    <option value="10">10</option>
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
                                     <option value="25">25</option>
                                     <option value="50">50</option>
-                                    <option value="100">100</option>
                                 </select>
+                                <input type="number" class="form-control form-control-sm input-ir-pagina-listado" data-vista="citas" min="1" value="1" aria-label="Ir a página de citas" title="Escribe una página y presiona Enter" style="width: 78px">
                             </div>
                         </div>
                     </div>
@@ -1309,16 +1210,16 @@
                         <div class="paginador-wrap" id="contenedorPaginacionClientes">
                             <div class="paginador-info" id="infoRangoClientes">0–0 de 0</div>
 
-                            <nav class="paginacion-listado-mecanico clientes-paginacion">
+                            <nav class="paginacion-listado-mecanico" aria-label="Paginación de clientes">
                                 <ul class="pagination pagination-sm mb-0">
-                                    <li class="page-item" id="liClientesPrev">
-                                        <a class="page-link" href="#" id="btnClientesPaginaAnterior" aria-label="Página anterior">&laquo;</a>
+                                    <li class="page-item">
+                                        <button type="button" class="page-link" id="btnClientesPaginaAnterior" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></button>
                                     </li>
-                                    <li class="page-item active" id="liClientesPaginaActual">
-                                        <a class="page-link" href="#" id="btnClientesPaginaNumero">1</a>
+                                    <li class="page-item active" aria-current="page">
+                                        <span class="page-link" id="btnClientesPaginaNumero">1</span>
                                     </li>
-                                    <li class="page-item" id="liClientesNext">
-                                        <a class="page-link" href="#" id="btnClientesPaginaSiguiente" aria-label="Página siguiente">&raquo;</a>
+                                    <li class="page-item">
+                                        <button type="button" class="page-link" id="btnClientesPaginaSiguiente" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></button>
                                     </li>
                                 </ul>
                             </nav>
@@ -1330,12 +1231,12 @@
                                 <select class="form-select form-select-sm selector-por-pagina"
                                         data-vista="clientes"
                                         aria-label="Registros por página">
-                                    <option value="5" selected>5</option>
-                                    <option value="10">10</option>
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
                                     <option value="25">25</option>
                                     <option value="50">50</option>
-                                    <option value="100">100</option>
                                 </select>
+                                <input type="number" class="form-control form-control-sm input-ir-pagina-listado" data-vista="clientes" min="1" value="1" aria-label="Ir a página de clientes" title="Escribe una página y presiona Enter" style="width: 78px">
                             </div>
                         </div>
                     </div>
@@ -1358,18 +1259,24 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="input-style">
-                                    <select class="form-select" id="selectPersonaCita" required>
+                                    <input type="search" class="form-control buscador-cita-input" id="inputBuscarPersonaCita" placeholder=" " autocomplete="off" aria-label="Buscar cliente por nombre o documento" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="resultadosPersonaCita">
+                                    <label for="inputBuscarPersonaCita"><i class="bi bi-search"></i> Cliente</label>
+                                    <div id="resultadosPersonaCita" class="buscador-cita-resultados d-none" role="listbox"></div>
+                                    <small id="mensajeBuscarPersonaCita" class="buscador-cita-mensaje"></small>
+                                    <select class="form-select select-cita-oculto" id="selectPersonaCita" required tabindex="-1" aria-hidden="true">
                                         <option value="" selected disabled></option>
                                     </select>
-                                    <label for="selectPersonaCita"><i class="bi bi-person"></i> Cliente</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
-                                    <select class="form-select" id="selectVehiculoCita" required>
+                                    <input type="search" class="form-control buscador-cita-input" id="inputBuscarVehiculoCita" placeholder=" " autocomplete="off" aria-label="Buscar vehículo por placa, marca o modelo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="resultadosVehiculoCita" disabled>
+                                    <label for="inputBuscarVehiculoCita"><i class="bi bi-search"></i> Vehículo</label>
+                                    <div id="resultadosVehiculoCita" class="buscador-cita-resultados d-none" role="listbox"></div>
+                                    <small id="mensajeBuscarVehiculoCita" class="buscador-cita-mensaje"></small>
+                                    <select class="form-select select-cita-oculto" id="selectVehiculoCita" required tabindex="-1" aria-hidden="true">
                                         <option value="" selected disabled></option>
                                     </select>
-                                    <label for="selectVehiculoCita"><i class="bi bi-car-front"></i> Vehículo</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
@@ -1415,7 +1322,7 @@
 
                     <div class="datos-modal-mecanico mb-3">
                         <div class="datos-modal-mecanico-fila"><span>Cita:</span><span id="verCitaCodigo">--</span></div>
-                        <div class="datos-modal-mecanico-fila"><span>Estado:</span><span id="verCitaEstado" class="badge bg-secondary">--</span></div>
+                        <div class="datos-modal-mecanico-fila"><span>Estado:</span><span id="verCitaEstado" class="badge badge-estado bg-secondary">--</span></div>
                         <div class="datos-modal-mecanico-fila"><span>Fecha:</span><span id="verCitaFecha">--</span></div>
                         <div class="datos-modal-mecanico-fila"><span>Hora:</span><span id="verCitaHora">--</span></div>
                     </div>
@@ -1511,11 +1418,6 @@
                                     <label for="inputRazonSocialCliente"><i class="bi bi-building"></i> Razón social</label>
                                 </div>
                             </div>
-                            <div class="d-none">
-                                <div class="input-style">
-                                    <input type="email" class="form-control" id="inputCorreoCliente" placeholder=" " readonly aria-readonly="true">
-                                </div>
-                            </div>
                             <div class="col-12">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputTelefonoCliente" placeholder=" " inputmode="tel" autocomplete="tel">
@@ -1542,6 +1444,31 @@
         </div>
     </div>
 
+    {{!-- ===== MODAL EDITAR CLIENTE ===== --}}
+    <div class="modal fade modal-personalizado modal-formulario-mecanico" id="modalEditarCliente" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalEditarClienteLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+            <div class="modal-header border-0 pb-0"><h5 class="modal-title fw-bold" id="modalEditarClienteLabel">EDITAR CLIENTE</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+            <div class="modal-body">
+                <form id="formEditarCliente" novalidate>
+                    <input type="hidden" id="inputIdClienteEditar">
+                    <h6 class="modal-seccion-titulo"><i class="bi bi-person"></i> DATOS DEL CLIENTE</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6"><div class="input-style"><select id="selectTipoDocumentoEditarCliente" aria-label="Tipo de documento" required><option value="DNI">DNI</option><option value="RUC">RUC</option><option value="CE">Carnet de extranjería</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro documento</option></select><label for="selectTipoDocumentoEditarCliente"><i class="bi bi-card-list"></i> Tipo de documento</label></div></div>
+                        <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputDocumentoEditarCliente" placeholder=" " required><label for="inputDocumentoEditarCliente"><i class="bi bi-card-text"></i> Documento</label></div></div>
+                        <div class="col-12" id="editarCamposClienteNatural"><div class="row g-3">
+                            <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputNombresEditarCliente" placeholder=" " required><label for="inputNombresEditarCliente"><i class="bi bi-person"></i> Nombres</label></div></div>
+                            <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputApellidosEditarCliente" placeholder=" " required><label for="inputApellidosEditarCliente"><i class="bi bi-person"></i> Apellidos</label></div></div>
+                        </div></div>
+                        <div class="col-12 d-none" id="editarCamposClienteJuridica"><div class="input-style"><input type="text" class="form-control" id="inputRazonSocialEditarCliente" placeholder=" "><label for="inputRazonSocialEditarCliente"><i class="bi bi-building"></i> Razón social</label></div></div>
+                        <div class="col-12"><div class="input-style"><input type="email" class="form-control" id="inputCorreoEditarCliente" placeholder=" "><label for="inputCorreoEditarCliente"><i class="bi bi-envelope"></i> Correo electrónico</label></div></div>
+                        <div class="col-12"><div class="input-style"><input type="text" class="form-control" id="inputTelefonoEditarCliente" placeholder=" " inputmode="tel" autocomplete="tel"><label for="inputTelefonoEditarCliente"><i class="bi bi-telephone"></i> Teléfono</label></div></div>
+                        <div class="col-12"><div class="input-style"><input type="text" class="form-control" id="inputDireccionEditarCliente" placeholder=" "><label for="inputDireccionEditarCliente"><i class="bi bi-geo-alt"></i> Dirección</label></div></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button><button type="button" form="formEditarCliente" class="btn btn-primario" id="btnActualizarCliente"><i class="bi bi-check-circle"></i> Guardar cambios</button></div>
+        </div></div>
+    </div>
     {{!-- ===== MODAL VER CLIENTE ===== --}}
     <div class="modal fade modal-personalizado" id="modalVerCliente" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalVerClienteLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
@@ -1908,18 +1835,9 @@
             <td class="vehiculo-orden"></td>
             <td class="servicio-orden"></td>
             <td class="fecha-orden"></td>
-            <td class="text-center"><span class="estado-orden badge"></span></td>
+            <td class="text-center"><span class="estado-orden badge badge-estado"></span></td>
         </tr>
     </template>
-<template id="templateItemOrden">
-        <button type="button" class="list-group-item list-group-item-action item-orden mb-1">
-            <span class="codigo-orden d-block fw-semibold"></span>
-            <span class="cliente-orden d-block small"></span>
-            <span class="placa-orden d-block small text-muted"></span>
-            <span class="estado-orden badge mt-1"></span>
-        </button>
-    </template>
-
 <template id="templateFilaOrdenListado">
         <tr>
             <td class="codigo-orden fw-semibold"></td>
@@ -1927,11 +1845,11 @@
             <td class="cliente-orden"></td>
             <td class="vehiculo-orden"></td>
             <td class="descripcion-orden small"></td>
-            <td class="text-center"><span class="estado-orden badge"></span></td>
+            <td class="text-center"><span class="estado-orden badge badge-estado"></span></td>
             <td class="text-center">
                 <div class="acciones-orden-listado d-flex justify-content-center gap-1">
                     <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-abrir-orden-listado" title="Continuar orden" aria-label="Continuar orden">
-                        <i class="bi bi-play-fill"></i><span class="texto-accion-orden visually-hidden">Continuar</span>
+                        <i class="bi bi-play-fill" aria-hidden="true"></i>
                     </button>
                     <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-ver-historial d-none" title="Ver detalle de la orden" aria-label="Ver detalle de la orden">
                         <i class="bi bi-eye"></i>
@@ -1975,7 +1893,7 @@
                 <span class="badge bg-secondary ocupada-cotizacion d-none" title="Ya usada en una orden de trabajo">
                     <i class="bi bi-lock-fill"></i> Ocupada
                 </span>
-                <span class="estado-cotizacion badge"></span>
+                <span class="estado-cotizacion badge badge-estado"></span>
             </div>
         </div>
         <span class="cliente-cotizacion d-block small text-muted"></span>
@@ -2004,12 +1922,15 @@
         <td class="fecha-cotizacion"></td>
         <td class="cliente-cotizacion"></td>
         <td class="vehiculo-cotizacion"></td>
-        <td class="monto-cotizacion text-end"></td>
-        <td class="text-center"><span class="estado-cotizacion badge"></span></td>
+        <td class="monto-cotizacion"></td>
+        <td class="text-center"><span class="estado-cotizacion badge badge-estado"></span></td>
         <td class="text-center">
             <div class="d-inline-flex flex-wrap justify-content-center gap-1">
                 <button type="button" class="btn btn-accion-icono btn-accion-icono-primario item-cotizacion" title="Ver cotización" aria-label="Ver cotización">
                     <i class="bi bi-eye"></i>
+                </button>
+                <button type="button" class="btn btn-accion-icono btn-accion-icono-aviso btn-editar-cotizacion d-none" title="Editar cotización pendiente" aria-label="Editar cotización pendiente">
+                    <i class="bi bi-pencil-square"></i>
                 </button>
                 <button type="button" class="btn btn-accion-icono btn-accion-icono-exito btn-aprobar-cotizacion" title="Aprobar cotización" aria-label="Aprobar cotización">
                     <i class="bi bi-check-lg"></i>
@@ -2033,7 +1954,7 @@
             <td class="vehiculo-cita"></td>
             <td class="fecha-cita"></td>
             <td class="hora-cita"></td>
-            <td class="text-center"><span class="estado-cita badge"></span></td>
+            <td class="text-center"><span class="estado-cita badge badge-estado"></span></td>
             <td class="acciones-cita text-center">
                 <div class="d-inline-flex flex-wrap justify-content-center gap-1">
                     <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-ver-cita" title="Ver cita" aria-label="Ver cita">
@@ -2065,6 +1986,7 @@
                     <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-ver-cliente" title="Ver cliente y vehículos" aria-label="Ver cliente y vehículos">
                         <i class="bi bi-eye"></i>
                     </button>
+                    <button type="button" class="btn btn-accion-icono btn-accion-icono-aviso btn-editar-cliente" title="Editar cliente" aria-label="Editar cliente"><i class="bi bi-pencil"></i></button>
                 </div>
             </td>
         </tr>

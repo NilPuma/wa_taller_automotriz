@@ -19,6 +19,7 @@ const listarOrdenes = async (filtros = {}) => {
             ot.id_persona,
             ot.id_sucursal,
             ot.id_vehiculo,
+            ot.kilometraje,
             ot.observacion,
             ot.fecha_atencion,
             ot.estado,
@@ -97,6 +98,7 @@ const listarOrdenesPorMecanico = async (idMecanico, estado = null) => {
             ot.id_persona,
             ot.id_sucursal,
             ot.id_vehiculo,
+            ot.kilometraje,
             (
                 SELECT COALESCE(SUM(det.subtotal), 0)
                 FROM detalles_ot det
@@ -148,6 +150,7 @@ const buscarOrdenPorId = async (idOrden) => {
             ot.id_persona,
             ot.id_sucursal,
             ot.id_vehiculo,
+            ot.kilometraje,
             ot.observacion,
             ot.fecha_atencion,
             ot.estado,
@@ -196,6 +199,7 @@ const buscarOrdenConDetalle = async (idOrden, operacionesImpuestos) => {
             ot.id_persona,
             ot.id_sucursal,
             ot.id_vehiculo,
+            ot.kilometraje,
             ot.observacion,
             ot.fecha_atencion,
             ot.estado,
@@ -317,6 +321,7 @@ const registrarOrden = async (datos) => {
         id_persona,
         id_sucursal,
         id_vehiculo,
+        kilometraje = null,
         observacion = null,
         fecha_atencion = null,
         estado = 'PENDIENTE',
@@ -325,6 +330,7 @@ const registrarOrden = async (datos) => {
     } = datos;
 
     const conn = await poolDB.getConnection();
+    let kilometrajeInicial = null;
 
     try {
         await conn.beginTransaction();
@@ -381,7 +387,7 @@ const registrarOrden = async (datos) => {
         // Valida la cotización seleccionada y evita usar una no aprobada o ya vinculada.
         if (id_cotizacion) {
             const [cotizacionesOrigen] = await conn.query(
-                `SELECT c.id_cotizacion, c.id_persona, c.id_sucursal, c.id_vehiculo, c.estado,
+                `SELECT c.id_cotizacion, c.id_persona, c.id_sucursal, c.id_vehiculo, c.kilometraje, c.estado,
                         EXISTS (SELECT 1 FROM ORDENES_TRABAJO ot WHERE ot.id_cotizacion = c.id_cotizacion) AS tiene_ot
                  FROM COTIZACIONES c WHERE c.id_cotizacion = ? FOR UPDATE`,
                 [id_cotizacion]
@@ -394,7 +400,11 @@ const registrarOrden = async (datos) => {
                 error.code = 'COTIZACION_NO_DISPONIBLE_OT';
                 throw error;
             }
+            // La cotización manda cuando trae kilometraje; si no tiene, conserva el ingresado en Nueva OT.
+            kilometrajeInicial = cotizacionOrigen.kilometraje ?? kilometraje ?? null;
         }
+
+        if (!id_cotizacion) kilometrajeInicial = kilometraje ?? null;
 
         // Crea una cita confirmada dentro de la transacción para una OT directa.
         if (crear_cita_automatica) {
@@ -409,12 +419,12 @@ const registrarOrden = async (datos) => {
         const sqlCab = `
             INSERT INTO ORDENES_TRABAJO
             (id_cita, id_cotizacion, id_persona, id_sucursal, id_vehiculo,
-             observacion, fecha_atencion, estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             kilometraje, observacion, fecha_atencion, estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         `;
         const [resCab] = await conn.query(sqlCab, [
             id_cita, id_cotizacion, id_persona, id_sucursal, id_vehiculo,
-            observacion, toISODate(fecha_atencion), estado
+            kilometrajeInicial, observacion, toISODate(fecha_atencion), estado
         ]);
         const idOrden = resCab.insertId;
 
@@ -492,6 +502,7 @@ const actualizarOrden = async (idOrden, datos) => {
     const sql = `
         UPDATE ORDENES_TRABAJO SET
             observacion        = ?,
+            kilometraje        = COALESCE(?, kilometraje),
             fecha_atencion     = ?,
             fecha_modificacion = CURDATE()
         WHERE id_orden_trabajo = ?
@@ -500,6 +511,7 @@ const actualizarOrden = async (idOrden, datos) => {
     try {
         const [result] = await poolDB.query(sql, [
             datos.observacion || null,
+            datos.kilometraje ?? null,
             toISODate(datos.fecha_atencion),
             idOrden
         ]);

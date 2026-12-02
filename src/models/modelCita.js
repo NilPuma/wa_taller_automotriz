@@ -72,7 +72,7 @@ const listarCitas = async (filtros = {}) => {
         sql += ` WHERE ` + condiciones.join(' AND ');
     }
 
-    sql += ` ORDER BY c.fecha_cita DESC, c.hora_cita DESC`;
+    sql += ` ORDER BY c.id_cita DESC`;
 
     try {
         const [rows] = await poolDB.query(sql, params);

@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const modelAuth = require('../models/modelAuth');
-const modelUsuario = require('../models/modelUsuario');
+const modelUsuario = require('../models/modelPersona');
 const modelMecanico = require('../models/modelMecanico');
 
 // ======================================================

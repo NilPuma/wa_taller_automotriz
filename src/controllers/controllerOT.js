@@ -22,6 +22,26 @@ const ESTADOS_TERMINALES = ['FINALIZADA', 'CANCELADA'];
 
 const esEstadoTerminal = (estado) => ESTADOS_TERMINALES.includes(estado);
 
+// Acepta el campo vacío mientras la interfaz se integra; valida los valores enviados.
+const validarKilometraje = (valor) => {
+    if (valor === undefined || valor === null || valor === '') {
+        return { valido: true, valor: null };
+    }
+
+    if (typeof valor === 'string' && !/^\d+$/.test(valor.trim())) {
+        return { valido: false, valor: null };
+    }
+
+    const numero = Number(valor);
+    const maximoIntUnsigned = 4294967295;
+
+    if (!Number.isSafeInteger(numero) || numero < 0 || numero > maximoIntUnsigned) {
+        return { valido: false, valor: null };
+    }
+
+    return { valido: true, valor: numero };
+};
+
 // ======================================================
 // LISTAR ÓRDENES (con filtros)
 // GET /api/ordenes?idSucursal=1&idMecanico=1&estado=PENDIENTE&busqueda=texto
@@ -165,6 +185,7 @@ const registrarOrden = async (req, res) => {
             id_persona,
             id_sucursal,
             id_vehiculo,
+            kilometraje,
             observacion,
             fecha_atencion,
             ids_mecanicos = [],
@@ -172,6 +193,13 @@ const registrarOrden = async (req, res) => {
         } = req.body;
 
         const crearCitaAutomatica = crear_cita_automatica === true;
+        const kilometrajeValidado = validarKilometraje(kilometraje);
+        if (!kilometrajeValidado.valido) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El kilometraje debe ser un entero entre 0 y 4294967295.'
+            });
+        }
 
         // Toda OT debe vincularse a una cita o cotización.
         if (!id_cita && !id_cotizacion && !crearCitaAutomatica) {
@@ -334,6 +362,7 @@ const registrarOrden = async (req, res) => {
             id_persona,
             id_sucursal,
             id_vehiculo,
+            kilometraje: kilometrajeValidado.valor,
             observacion: observacion || null,
             fecha_atencion: fecha_atencion || null,
             estado: 'PENDIENTE',
@@ -376,13 +405,21 @@ const registrarOrden = async (req, res) => {
 
 // ======================================================
 // ACTUALIZAR ORDEN (cabecera)
-// PUT /api/ordenes/:id
-// body: { observacion, fecha_atencion, estado }
+// PUT /api/editarOrden/:id
+// body: { observacion, kilometraje, fecha_atencion, estado }
 // ======================================================
 const actualizarOrden = async (req, res) => {
     try {
         const { id } = req.params;
-        const { observacion, fecha_atencion, estado } = req.body;
+        const { observacion, kilometraje, fecha_atencion, estado } = req.body;
+        const kilometrajeValidado = validarKilometraje(kilometraje);
+
+        if (!kilometrajeValidado.valido) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'El kilometraje debe ser un entero entre 0 y 4294967295.'
+            });
+        }
 
         const orden = await model.buscarOrdenPorId(id);
 
@@ -411,6 +448,7 @@ const actualizarOrden = async (req, res) => {
 
         await model.actualizarOrden(id, {
             observacion: observacion || null,
+            kilometraje: kilometrajeValidado.valor,
             fecha_atencion: fecha_atencion || null
         });
 
