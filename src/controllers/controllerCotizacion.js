@@ -245,8 +245,7 @@ const registrarCotizacion = async (req, res) => {
             estado: 'PENDIENTE',
             validez: validez || null,
             fecha_cotizacion,
-            items: itemsValidados,
-            operacionesImpuestos: req.operacionesImpuestos
+            items: itemsValidados
         });
 
         return res.status(201).json({
@@ -384,7 +383,7 @@ const reemplazarDetallesCotizacion = async (req, res) => {
             });
         }
 
-        const resultado = await model.reemplazarDetallesCotizacion(id, itemsValidados, req.operacionesImpuestos);
+        const resultado = await model.reemplazarDetallesCotizacion(id, itemsValidados);
 
         return res.json({
             ok: true,

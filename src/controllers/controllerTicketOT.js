@@ -43,8 +43,7 @@ const emitirTicketOT = async (req, res) => {
     try {
         const ticket = await modelTicketOT.crearTicketDesdeOrden(
             idOrdenTrabajo,
-            req.usuario && req.usuario.id_usuario,
-            req.operacionesImpuestos
+            req.usuario && req.usuario.id_usuario
         );
         return res.json({
             ok: true,

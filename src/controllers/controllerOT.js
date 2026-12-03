@@ -150,7 +150,7 @@ const buscarOrdenConDetalle = async (req, res) => {
             });
         }
 
-        const orden = await model.buscarOrdenConDetalle(id, req.operacionesImpuestos);
+        const orden = await model.buscarOrdenConDetalle(id);
 
         if (!orden) {
             return res.status(404).json({

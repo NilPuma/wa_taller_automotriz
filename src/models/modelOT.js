@@ -1,5 +1,6 @@
 const poolDB = require('../config_db/config_mysql');
 const { toISODate } = require('../utils/fechas');
+const { sumarImportesIncluidos, calcularDesgloseIgvIncluido } = require('../utils/impuestos');
 // ======================================================
 // LISTAR ÓRDENES DE TRABAJO (con filtros opcionales)
 // ======================================================
@@ -190,7 +191,7 @@ const buscarOrdenPorId = async (idOrden) => {
 // ======================================================
 // BUSCAR ORDEN CON DETALLE COMPLETO (cabecera + detalles + mecánicos)
 // ======================================================
-const buscarOrdenConDetalle = async (idOrden, operacionesImpuestos) => {
+const buscarOrdenConDetalle = async (idOrden) => {
     const sqlCabecera = `
         SELECT
             ot.id_orden_trabajo,
@@ -271,8 +272,8 @@ const buscarOrdenConDetalle = async (idOrden, operacionesImpuestos) => {
 
         const [detRows] = await poolDB.query(sqlDetalles, [idOrden]);
         const [mecRows] = await poolDB.query(sqlMecanicos, [idOrden]);
-        const montoConIgv = operacionesImpuestos.sumarImportesIncluidos(detRows);
-        const totales = operacionesImpuestos.calcularDesgloseIgvIncluido(
+        const montoConIgv = sumarImportesIncluidos(detRows);
+        const totales = calcularDesgloseIgvIncluido(
             montoConIgv,
             Number(cabRows[0].sucursal_igv)
         );

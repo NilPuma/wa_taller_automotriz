@@ -66,6 +66,7 @@ let filtroCotizacionActual = 'todas';
 let busquedaCotizacionListadoActual = '';
 let busquedaCitasListadoActual = '';
 let enviandoCita = false;
+let citaDetalleActual = null;
 let cerrandoSesion = false;
 let busquedaClientesListadoActual = '';
 let busquedaServicioOT = '';
@@ -780,6 +781,14 @@ async function cargarClientes() {
 const MAX_EVIDENCIAS = 20;
 const MAX_MB_EVIDENCIA = 5;
 
+// Estado temporal del modal que crea una OT desde una placa.
+let vehiculoNuevaOrdenActual = null;
+let origenNuevaOrdenActual = null;
+let itemsNuevaOrdenActual = [];
+let enviandoNuevaOrden = false;
+let origenesNuevaOrdenCargados = false;
+let versionOrigenNuevaOrden = 0;
+
 btnMenuOrdenes.addEventListener('click', async function (event) {
     event.preventDefault();
     contenedorReactivo.innerHTML = '';
@@ -795,8 +804,429 @@ btnMenuOrdenes.addEventListener('click', async function (event) {
     enlazarFiltrosOrdenesListado();
     await cargarOrdenes();
     listarOrdenesListado();
+    enlazarNuevaOrdenOT();
     cerrarMenuEnMovil();
 });
+
+// Conectar la apertura del modal y las acciones de búsqueda y creación de una OT.
+function enlazarNuevaOrdenOT() {
+    const botonNuevaOrden = document.querySelector('#btnNuevaOrdenListado');
+    const botonBuscarVehiculo = document.querySelector('#btnBuscarVehiculoOT');
+    const inputBuscarOrden = document.querySelector('#inputBuscarOrden');
+    const botonCrearOrden = document.querySelector('#btnCrearOrdenDesdeVehiculo');
+    const modal = document.querySelector('#modalNuevaOrdenOT');
+
+    if (!botonNuevaOrden || !botonBuscarVehiculo || !inputBuscarOrden || !botonCrearOrden || !modal) return;
+
+    botonNuevaOrden.addEventListener('click', function () {
+        reiniciarModalNuevaOrdenOT();
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
+
+    botonBuscarVehiculo.addEventListener('click', buscarVehiculoNuevaOrdenOT);
+    inputBuscarOrden.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        buscarVehiculoNuevaOrdenOT();
+    });
+
+    botonCrearOrden.addEventListener('click', crearOrdenDesdeVehiculo);
+
+    modal.addEventListener('hidden.bs.modal', reiniciarModalNuevaOrdenOT);
+}
+
+// Limpiar los datos transitorios para que el modal empiece vacío cada vez que se abre.
+function reiniciarModalNuevaOrdenOT() {
+    versionOrigenNuevaOrden += 1;
+    vehiculoNuevaOrdenActual = null;
+    origenNuevaOrdenActual = null;
+    itemsNuevaOrdenActual = [];
+    enviandoNuevaOrden = false;
+    origenesNuevaOrdenCargados = false;
+
+    const inputBuscarOrden = document.querySelector('#inputBuscarOrden');
+    const inputKilometraje = document.querySelector('#inputKilometrajeNuevaOT');
+    const observacion = document.querySelector('#textareaObservacionOrdenDirecta');
+    const accionCrear = document.querySelector('#contenedorAccionCrearOrdenDirecta');
+    const botonCrear = document.querySelector('#btnCrearOrdenDesdeVehiculo');
+    const inicio = document.querySelector('#contenedorInicioNuevaOT');
+    const informacion = document.querySelector('#contenedorInfoNuevaOT');
+    const contenedorOrigenes = document.querySelector('#contenedorOrigenesNuevaOT');
+    const listaOrigenes = document.querySelector('#listaOrigenesVehiculoOT');
+    const avisoActivo = document.querySelector('#avisoOrdenActivaOT');
+    const avisoPendiente = document.querySelector('#avisoCotizacionPendienteOT');
+    const sinOrigen = document.querySelector('#mensajeSinOrigenVehiculoOT');
+    const contenedorObservacion = document.querySelector('#contenedorObservacionOrdenDirecta');
+
+    if (inputBuscarOrden) inputBuscarOrden.value = '';
+    if (inputKilometraje) inputKilometraje.value = '';
+    if (observacion) observacion.value = '';
+    if (botonCrear) {
+        botonCrear.disabled = false;
+        botonCrear.innerHTML = '<i class="bi bi-clipboard-plus"></i> Crear OT';
+    }
+    accionCrear?.classList.add('d-none');
+    inicio?.classList.remove('d-none');
+    informacion?.classList.add('d-none');
+    contenedorOrigenes?.classList.add('d-none');
+    contenedorObservacion?.classList.add('d-none');
+    listaOrigenes?.replaceChildren();
+    avisoActivo?.classList.add('d-none');
+    avisoPendiente?.classList.add('d-none');
+    sinOrigen?.classList.add('d-none');
+
+    ['vehiculoBuscadoFecha', 'vehiculoBuscadoCliente', 'vehiculoBuscadoDocumento',
+        'vehiculoBuscadoDescripcion', 'vehiculoBuscadoPlaca', 'vehiculoBuscadoMecanico',
+        'vehiculoBuscadoAnioColor'].forEach(id => {
+        const elemento = document.querySelector(`#${id}`);
+        if (elemento) elemento.textContent = '--';
+    });
+
+    actualizarResumenNuevaOrdenOT(null);
+}
+
+// Buscar el vehículo por placa y cargar las citas y cotizaciones que pueden originar su OT.
+async function buscarVehiculoNuevaOrdenOT() {
+    const inputBuscarOrden = document.querySelector('#inputBuscarOrden');
+    const botonBuscar = document.querySelector('#btnBuscarVehiculoOT');
+    const placa = inputBuscarOrden?.value.trim().toUpperCase();
+
+    if (!placa) {
+        mostrarToast('advertencia', 'Placa vacía', 'Ingrese una placa para buscar.');
+        return;
+    }
+
+    if (!sucursalActual?.id_sucursal || !mecanicoActual) {
+        mostrarToast('error', 'Perfil incompleto', 'No se pudo determinar el mecánico o su sucursal.');
+        return;
+    }
+
+    if (botonBuscar.disabled) return;
+
+    botonBuscar.disabled = true;
+    botonBuscar.textContent = 'Buscando...';
+    vehiculoNuevaOrdenActual = null;
+    origenNuevaOrdenActual = null;
+    itemsNuevaOrdenActual = [];
+    versionOrigenNuevaOrden += 1;
+    origenesNuevaOrdenCargados = false;
+    document.querySelector('#btnCrearOrdenDesdeVehiculo').disabled = true;
+    document.querySelector('#avisoOrdenActivaOT').classList.add('d-none');
+    document.querySelector('#avisoCotizacionPendienteOT').classList.add('d-none');
+
+    try {
+        const respuesta = await axios.get(`/api/buscarVehiculoPorPlaca/${encodeURIComponent(placa)}`);
+        const vehiculo = respuesta.data.vehiculo;
+        if (!respuesta.data.ok || !vehiculo) {
+            throw new Error(respuesta.data.mensaje || 'No se encontró el vehículo.');
+        }
+
+        vehiculoNuevaOrdenActual = vehiculo;
+        mostrarVehiculoNuevaOrdenOT(vehiculo);
+        await cargarOrigenesNuevaOrdenOT(vehiculo);
+    } catch (error) {
+        console.error('Error buscando vehículo para crear OT:', error);
+        reiniciarVistaDatosNuevaOrdenOT();
+        mostrarToast('error', 'No se pudo buscar el vehículo', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
+    } finally {
+        botonBuscar.disabled = false;
+        botonBuscar.textContent = 'Buscar';
+    }
+}
+
+// Mostrar en el modal los datos básicos devueltos por la búsqueda de placa.
+function mostrarVehiculoNuevaOrdenOT(vehiculo) {
+    const nombreCliente = [vehiculo.cliente_nombres, vehiculo.cliente_apellidos].filter(Boolean).join(' ');
+    const nombreMecanico = [perfilActual?.nombres, perfilActual?.apellidos].filter(Boolean).join(' ');
+    const fechaActual = new Date();
+    const anioColor = [vehiculo.anio, vehiculo.color].filter(Boolean).join(' / ');
+
+    document.querySelector('#vehiculoBuscadoFecha').textContent = fechaActual.toLocaleDateString('es-PE');
+    document.querySelector('#vehiculoBuscadoCliente').textContent = nombreCliente || 'Sin nombre';
+    document.querySelector('#vehiculoBuscadoDocumento').textContent = vehiculo.cliente_documento || '—';
+    document.querySelector('#vehiculoBuscadoDescripcion').textContent = [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(' ') || 'Vehículo';
+    document.querySelector('#vehiculoBuscadoPlaca').textContent = vehiculo.placa || '—';
+    document.querySelector('#vehiculoBuscadoMecanico').textContent = nombreMecanico || 'Mecánico asignado';
+    document.querySelector('#vehiculoBuscadoAnioColor').textContent = anioColor || '—';
+
+    document.querySelector('#contenedorInicioNuevaOT').classList.add('d-none');
+    document.querySelector('#contenedorInfoNuevaOT').classList.remove('d-none');
+    document.querySelector('#contenedorAccionCrearOrdenDirecta').classList.remove('d-none');
+    document.querySelector('#contenedorObservacionOrdenDirecta').classList.remove('d-none');
+
+    const inputKilometraje = document.querySelector('#inputKilometrajeNuevaOT');
+    if (inputKilometraje && vehiculo.kilometraje != null) inputKilometraje.value = vehiculo.kilometraje;
+}
+
+// Limpiar la vista de datos cuando una búsqueda no encuentra un vehículo válido.
+function reiniciarVistaDatosNuevaOrdenOT() {
+    vehiculoNuevaOrdenActual = null;
+    origenNuevaOrdenActual = null;
+    itemsNuevaOrdenActual = [];
+    document.querySelector('#contenedorInicioNuevaOT')?.classList.remove('d-none');
+    document.querySelector('#contenedorInfoNuevaOT')?.classList.add('d-none');
+    document.querySelector('#contenedorAccionCrearOrdenDirecta')?.classList.add('d-none');
+    document.querySelector('#contenedorOrigenesNuevaOT')?.classList.add('d-none');
+    document.querySelector('#contenedorObservacionOrdenDirecta')?.classList.add('d-none');
+    document.querySelector('#listaOrigenesVehiculoOT')?.replaceChildren();
+    document.querySelector('#avisoOrdenActivaOT')?.classList.add('d-none');
+    document.querySelector('#avisoCotizacionPendienteOT')?.classList.add('d-none');
+    document.querySelector('#mensajeSinOrigenVehiculoOT')?.classList.add('d-none');
+    actualizarResumenNuevaOrdenOT(null);
+}
+
+// Obtener los orígenes vigentes y mostrar las citas y cotizaciones para este vehículo.
+async function cargarOrigenesNuevaOrdenOT(vehiculo) {
+    try {
+        const [respuestaCitas, respuestaCotizaciones] = await Promise.all([
+            axios.get('/api/listarCitas', { params: { idSucursal: sucursalActual.id_sucursal } }),
+            axios.get('/api/listarCotizaciones', { params: { idSucursal: sucursalActual.id_sucursal } })
+        ]);
+
+        if (!respuestaCitas.data.ok || !respuestaCotizaciones.data.ok) {
+            throw new Error('No se pudieron consultar las citas y cotizaciones de la sucursal.');
+        }
+
+        listadoGeneralCitas = respuestaCitas.data.citas || [];
+        listadoGeneralCotizaciones = respuestaCotizaciones.data.cotizaciones || [];
+        origenesNuevaOrdenCargados = true;
+    } catch (error) {
+        listadoGeneralCitas = [];
+        listadoGeneralCotizaciones = [];
+        document.querySelector('#btnCrearOrdenDesdeVehiculo').disabled = true;
+        document.querySelector('#contenedorOrigenesNuevaOT').classList.remove('d-none');
+        document.querySelector('#mensajeSinOrigenVehiculoOT').classList.add('d-none');
+        mostrarToast('error', 'No se pudieron cargar los orígenes', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
+        return;
+    }
+
+    const sucursalId = Number(sucursalActual.id_sucursal);
+    const vehiculoId = Number(vehiculo.id_vehiculo);
+    const personaId = Number(vehiculo.id_persona);
+    const citasDisponibles = listadoGeneralCitas.filter(cita =>
+        Number(cita.id_vehiculo) === vehiculoId &&
+        Number(cita.id_persona) === personaId &&
+        Number(cita.id_sucursal) === sucursalId &&
+        ['PENDIENTE', 'CONFIRMADA'].includes(String(cita.estado || '').toUpperCase()) &&
+        Number(cita.tiene_ot) !== 1
+    );
+    const cotizaciones = listadoGeneralCotizaciones.filter(cotizacion =>
+        Number(cotizacion.id_vehiculo) === vehiculoId &&
+        Number(cotizacion.id_persona) === personaId &&
+        Number(cotizacion.id_sucursal) === sucursalId &&
+        Number(cotizacion.tiene_ot) !== 1
+    );
+    const cotizacionesAprobadas = cotizaciones.filter(cotizacion =>
+        String(cotizacion.estado || '').toUpperCase() === 'APROBADA'
+    );
+    const cotizacionPendiente = cotizaciones.some(cotizacion =>
+        String(cotizacion.estado || '').toUpperCase() === 'PENDIENTE'
+    );
+
+    const contenedorOrigenes = document.querySelector('#contenedorOrigenesNuevaOT');
+    const listaOrigenes = document.querySelector('#listaOrigenesVehiculoOT');
+    const tieneOrdenActiva = Number(vehiculo.tiene_orden_activa) === 1;
+    contenedorOrigenes.classList.remove('d-none');
+    listaOrigenes.replaceChildren();
+    document.querySelector('#avisoOrdenActivaOT').classList.toggle('d-none', !tieneOrdenActiva);
+    document.querySelector('#avisoOrdenActivaOT span').textContent =
+        tieneOrdenActiva ? 'Este vehículo ya tiene una OT pendiente o en proceso.' : '';
+    document.querySelector('#avisoCotizacionPendienteOT').classList.toggle('d-none', !cotizacionPendiente);
+    document.querySelector('#textoCotizacionPendienteOT').textContent = cotizacionPendiente
+        ? 'Hay cotizaciones pendientes, pero solo una cotización aprobada puede convertirse en OT.'
+        : '';
+    document.querySelector('#mensajeSinOrigenVehiculoOT').classList.toggle('d-none', citasDisponibles.length > 0 || cotizacionesAprobadas.length > 0);
+    document.querySelector('#btnCrearOrdenDesdeVehiculo').disabled = tieneOrdenActiva || !origenesNuevaOrdenCargados;
+
+    if (citasDisponibles.length > 0) {
+        listaOrigenes.appendChild(crearGrupoOrigenNuevaOrdenOT(
+            'Citas disponibles', 'cita', citasDisponibles,
+            cita => `Cita · ${formatearFechaDashboard(cita.fecha_cita)}${cita.motivo ? ` · ${cita.motivo}` : ''}`,
+            cita => `CIT-${String(cita.id_cita).padStart(4, '0')}`
+        ));
+    }
+
+    if (cotizacionesAprobadas.length > 0) {
+        listaOrigenes.appendChild(crearGrupoOrigenNuevaOrdenOT(
+            'Cotizaciones aprobadas', 'cotizacion', cotizacionesAprobadas,
+            cotizacion => `S/ ${Number(cotizacion.monto_cotizacion || 0).toFixed(2)} · ${formatearFechaDashboard(cotizacion.fecha_cotizacion)}`,
+            cotizacion => `COT-${String(cotizacion.id_cotizacion).padStart(4, '0')}`
+        ));
+    }
+
+    if (tieneOrdenActiva) {
+        origenNuevaOrdenActual = null;
+        actualizarResumenNuevaOrdenOT(null);
+    } else if (citasDisponibles.length === 1 && cotizacionesAprobadas.length === 0) {
+        seleccionarOrigenNuevaOrdenOT('cita', citasDisponibles[0]);
+    } else if (citasDisponibles.length === 0 && cotizacionesAprobadas.length === 1) {
+        seleccionarOrigenNuevaOrdenOT('cotizacion', cotizacionesAprobadas[0]);
+    } else if (citasDisponibles.length === 0 && cotizacionesAprobadas.length === 0) {
+        seleccionarOrigenNuevaOrdenOT('directa', null);
+    }
+}
+
+// Crear un grupo de opciones con el formato visual que ya usa el modal de OT.
+function crearGrupoOrigenNuevaOrdenOT(titulo, tipo, registros, obtenerDetalle, obtenerCodigo) {
+    const grupo = document.createElement('div');
+    grupo.className = 'grupo-origen-ot';
+    const encabezado = document.createElement('p');
+    encabezado.className = 'grupo-origen-ot-titulo';
+    encabezado.textContent = titulo;
+    const lista = document.createElement('div');
+    lista.className = 'grupo-origen-ot-lista';
+
+    registros.forEach(registro => {
+        const etiqueta = document.createElement('label');
+        etiqueta.className = 'opcion-origen-ot';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'origenNuevaOrdenOT';
+        radio.value = `${tipo}:${registro[tipo === 'cita' ? 'id_cita' : 'id_cotizacion']}`;
+        radio.addEventListener('change', function () {
+            seleccionarOrigenNuevaOrdenOT(tipo, registro);
+        });
+        const icono = document.createElement('i');
+        icono.className = `bi ${tipo === 'cita' ? 'bi-calendar-check' : 'bi-file-earmark-check'} opcion-origen-ot-icono`;
+        const texto = document.createElement('span');
+        texto.className = 'opcion-origen-ot-texto';
+        const codigo = document.createElement('strong');
+        codigo.textContent = obtenerCodigo(registro);
+        const detalle = document.createElement('small');
+        detalle.textContent = obtenerDetalle(registro);
+        texto.append(codigo, detalle);
+        etiqueta.append(radio, icono, texto);
+        lista.appendChild(etiqueta);
+    });
+
+    grupo.append(encabezado, lista);
+    return grupo;
+}
+
+// Guardar la cita, cotización o alta directa seleccionada y actualizar el resumen.
+async function seleccionarOrigenNuevaOrdenOT(tipo, origen) {
+    const versionOrigen = ++versionOrigenNuevaOrden;
+    origenNuevaOrdenActual = tipo === 'directa' ? { tipo, registro: null } : { tipo, registro: origen };
+    itemsNuevaOrdenActual = [];
+    const botonCrear = document.querySelector('#btnCrearOrdenDesdeVehiculo');
+    if (botonCrear) botonCrear.disabled = tipo === 'cotizacion';
+
+    document.querySelectorAll('#listaOrigenesVehiculoOT .opcion-origen-ot')
+        .forEach(opcion => opcion.classList.toggle('is-seleccionada', opcion.querySelector('input')?.checked));
+
+    const observacion = document.querySelector('#textareaObservacionOrdenDirecta');
+    if (observacion && !observacion.value.trim() && origen) {
+        observacion.value = tipo === 'cita' ? (origen.motivo || '') : (origen.observacion || '');
+    }
+
+    if (tipo === 'cotizacion') {
+        try {
+            const respuesta = await axios.get(`/api/buscarCotizacionConDetalle/${origen.id_cotizacion}`);
+            if (versionOrigen !== versionOrigenNuevaOrden) return;
+            const detalle = respuesta.data.cotizacion;
+            if (!respuesta.data.ok || !detalle || String(detalle.estado || '').toUpperCase() !== 'APROBADA' || Number(detalle.tiene_ot) === 1 ||
+                Number(detalle.id_vehiculo) !== Number(vehiculoNuevaOrdenActual?.id_vehiculo) ||
+                Number(detalle.id_persona) !== Number(vehiculoNuevaOrdenActual?.id_persona) ||
+                Number(detalle.id_sucursal) !== Number(sucursalActual?.id_sucursal)) {
+                throw new Error('La cotización ya no está disponible para esta orden. Actualice la búsqueda.');
+            }
+
+            origenNuevaOrdenActual.registro = detalle;
+            itemsNuevaOrdenActual = (detalle.items || []).map(item => ({
+                id_producto: item.id_producto || null,
+                id_servicio: item.id_servicio || null,
+                cantidad: Number(item.cantidad),
+                precio_unitario: Number(item.precio_unitario),
+                subtotal: Number(item.subtotal),
+                observacion: item.observacion || null
+            }));
+
+            const inputKilometraje = document.querySelector('#inputKilometrajeNuevaOT');
+            if (inputKilometraje && detalle.kilometraje != null) inputKilometraje.value = detalle.kilometraje;
+            actualizarResumenNuevaOrdenOT(detalle);
+            if (botonCrear) botonCrear.disabled = Number(vehiculoNuevaOrdenActual?.tiene_orden_activa) === 1;
+        } catch (error) {
+            if (versionOrigen !== versionOrigenNuevaOrden) return;
+            origenNuevaOrdenActual = null;
+            itemsNuevaOrdenActual = [];
+            actualizarResumenNuevaOrdenOT(null);
+            mostrarToast('error', 'Cotización no disponible', error.response?.data?.mensaje || error.message);
+        }
+        return;
+    }
+
+    if (tipo === 'cita' && origen?.motivo && observacion && !observacion.value.trim()) {
+        observacion.value = origen.motivo;
+    }
+    if (botonCrear) botonCrear.disabled = Number(vehiculoNuevaOrdenActual?.tiene_orden_activa) === 1;
+    actualizarResumenNuevaOrdenOT(null);
+}
+
+// Reflejar los montos de la cotización elegida; una cita o alta directa parte en cero.
+function actualizarResumenNuevaOrdenOT(cotizacion) {
+    const subtotal = Number(cotizacion?.subtotal || 0);
+    const igv = Number(cotizacion?.igv || 0);
+    const total = Number(cotizacion?.monto_cotizacion || 0);
+    document.querySelector('#resumenSubtotalNuevaOT').textContent = `S/ ${subtotal.toFixed(2)}`;
+    document.querySelector('#resumenIGVNuevaOT').textContent = `S/ ${igv.toFixed(2)}`;
+    document.querySelector('#resumenTotalNuevaOT').textContent = `S/ ${total.toFixed(2)}`;
+}
+
+// Validar los campos del modal y registrar la OT vinculada al origen elegido.
+async function crearOrdenDesdeVehiculo() {
+    if (!vehiculoNuevaOrdenActual || !origenNuevaOrdenActual || !origenesNuevaOrdenCargados || enviandoNuevaOrden) {
+        mostrarToast('advertencia', 'Completa el origen', 'Busca un vehículo y selecciona una cita, cotización aprobada o alta directa.');
+        return;
+    }
+
+    const inputKilometraje = document.querySelector('#inputKilometrajeNuevaOT');
+    const kilometrajeTexto = inputKilometraje?.value.trim() || '';
+    const kilometraje = kilometrajeTexto === '' ? null : Number(kilometrajeTexto);
+    if (kilometraje !== null && (!Number.isSafeInteger(kilometraje) || kilometraje < 0 || kilometraje > 4294967295)) {
+        mostrarToast('advertencia', 'Kilometraje inválido', 'Ingrese un número entero entre 0 y 4294967295.');
+        inputKilometraje?.focus();
+        return;
+    }
+
+    const sucursalId = Number(sucursalActual?.id_sucursal);
+    const vehiculo = vehiculoNuevaOrdenActual;
+    const origen = origenNuevaOrdenActual;
+    const payload = {
+        id_persona: Number(vehiculo.id_persona),
+        id_sucursal: sucursalId,
+        id_vehiculo: Number(vehiculo.id_vehiculo),
+        kilometraje,
+        observacion: document.querySelector('#textareaObservacionOrdenDirecta')?.value.trim() || null,
+        fecha_atencion: obtenerFechaActualISO(),
+        ids_mecanicos: [Number(mecanicoActual)],
+        items: origen.tipo === 'cotizacion' ? itemsNuevaOrdenActual : []
+    };
+
+    if (origen.tipo === 'cita') payload.id_cita = Number(origen.registro.id_cita);
+    if (origen.tipo === 'cotizacion') payload.id_cotizacion = Number(origen.registro.id_cotizacion);
+    if (origen.tipo === 'directa') payload.crear_cita_automatica = true;
+
+    const botonCrear = document.querySelector('#btnCrearOrdenDesdeVehiculo');
+    enviandoNuevaOrden = true;
+    botonCrear.disabled = true;
+    botonCrear.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>Creando...';
+
+    try {
+        const respuesta = await axios.post('/api/registrarOrden', payload);
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo registrar la orden.');
+
+        await cargarOrdenes();
+        listarOrdenesListado();
+        bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalNuevaOrdenOT')).hide();
+        mostrarToast('exito', 'OT creada', respuesta.data.mensaje || `Se creó la orden OT-${String(respuesta.data.id_orden_trabajo).padStart(4, '0')}.`);
+    } catch (error) {
+        console.error('Error creando OT desde vehículo:', error);
+        mostrarToast('error', 'No se pudo crear la OT', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
+        enviandoNuevaOrden = false;
+        botonCrear.disabled = false;
+        botonCrear.innerHTML = '<i class="bi bi-clipboard-plus"></i> Crear OT';
+    }
+}
 
 // Conectar filtros, búsqueda, paginación y cantidad de filas.
 function enlazarFiltrosOrdenesListado() {
@@ -2988,6 +3418,7 @@ async function registrarCita() {
 
 // Consultar los datos completos de la cita y mostrar el modal de detalle.
 async function abrirDetalleCita(idCita) {
+    citaDetalleActual = null;
     try {
         const respuesta = await axios.get(`/api/buscarCitaPorId/${idCita}`);
         if (!respuesta.data.ok || !respuesta.data.cita) {
@@ -2995,6 +3426,7 @@ async function abrirDetalleCita(idCita) {
         }
 
         const cita = respuesta.data.cita;
+        citaDetalleActual = cita;
         document.querySelector('#verCitaId').value = cita.id_cita;
         document.querySelector('#verCitaCodigo').textContent = `CIT-${String(cita.id_cita).padStart(4, '0')}`;
         document.querySelector('#verCitaFecha').textContent = formatearFechaDashboard(cita.fecha_cita);
@@ -3158,6 +3590,88 @@ document.addEventListener('click', async function (event) {
     if (boton.classList.contains('btn-cancelar-cita')) await actualizarEstadoCita(idCita, 'CANCELADA', boton);
     if (boton.classList.contains('btn-eliminar-cita')) await eliminarCita(idCita, boton);
 });
+
+// Abrir una cotización nueva con los datos de la cita que se está consultando.
+document.addEventListener('click', async function (event) {
+    const boton = event.target.closest('#btnCrearCotizacionDesdeCita');
+    if (!boton) return;
+    await abrirCotizacionDesdeCita(boton);
+});
+
+// Preparar el formulario de cotización con el cliente y vehículo de la cita seleccionada.
+async function abrirCotizacionDesdeCita(boton) {
+    const cita = citaDetalleActual;
+    const citaListado = listadoGeneralCitas.find(item => Number(item.id_cita) === Number(cita?.id_cita));
+    const estado = String(cita?.estado || '').toUpperCase();
+    const tieneOrden = Number(citaListado?.tiene_ot) === 1 ||
+        listadoGeneralOrdenes.some(orden => Number(orden.id_cita) === Number(cita?.id_cita));
+
+    if (!cita || !['PENDIENTE', 'CONFIRMADA'].includes(estado) || tieneOrden) {
+        mostrarToast('advertencia', 'Cita no disponible', 'Solo se pueden cotizar citas pendientes o confirmadas sin una OT asociada.');
+        return;
+    }
+
+    if (boton.disabled) return;
+    boton.disabled = true;
+    let modalNuevaCotizacion = null;
+
+    try {
+        modalNuevaCotizacion = obtenerModalNuevaCotizacionDisponible();
+        limpiarFormularioCotizacion();
+        await cargarCatalogosOrden(cita.id_sucursal);
+
+        clienteCotizacionActual = {
+            id_persona: cita.id_persona,
+            nombres: cita.cliente_nombres,
+            apellidos: cita.cliente_apellidos,
+            documento: cita.documento,
+            telefono: cita.cliente_telefono
+        };
+        vehiculoCotizacionActual = cita;
+
+        const placa = document.querySelector('#inputPlacaCotizacion');
+        const botonBuscarPlaca = document.querySelector('#btnBuscarPlaca');
+        if (placa) {
+            placa.value = cita.placa || '';
+            placa.disabled = true;
+        }
+        if (botonBuscarPlaca) botonBuscarPlaca.disabled = true;
+        document.querySelector('#textareaObservacionesCotizacion').value = cita.motivo || '';
+        mostrarInfoClienteCotizacion(clienteCotizacionActual, vehiculoCotizacionActual);
+
+        const modalDetalle = document.querySelector('#modalVerCita');
+        const abrirFormulario = function () {
+            bootstrap.Modal.getOrCreateInstance(modalNuevaCotizacion).show();
+        };
+
+        if (modalDetalle.classList.contains('show')) {
+            modalDetalle.addEventListener('hidden.bs.modal', abrirFormulario, { once: true });
+            bootstrap.Modal.getOrCreateInstance(modalDetalle).hide();
+        } else {
+            abrirFormulario();
+        }
+    } catch (error) {
+        console.error('Error preparando cotización desde cita:', error);
+        if (modalNuevaCotizacion?.dataset.modalTemporal === 'true') modalNuevaCotizacion.remove();
+        mostrarToast('error', 'No se pudo iniciar la cotización', error.response?.data?.mensaje || error.message || 'Inténtalo nuevamente.');
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+// Obtener el modal del formulario; desde citas se monta su copia sin insertar el listado completo.
+function obtenerModalNuevaCotizacionDisponible() {
+    const modalExistente = document.querySelector('#modalNuevaCotizacion');
+    if (modalExistente) return modalExistente;
+
+    const modalPlantilla = templateContenedorCotizaciones.querySelector('#modalNuevaCotizacion');
+    if (!modalPlantilla) throw new Error('No se encontró la plantilla del formulario de cotización.');
+
+    const modal = modalPlantilla.cloneNode(true);
+    modal.dataset.modalTemporal = 'true';
+    document.body.appendChild(modal);
+    return modal;
+}
 
 // MÓDULO DE COTIZACIONES
 // Gestiona el listado y el formulario: búsqueda por placa, conceptos, edición, kilometraje y estado.
@@ -3865,7 +4379,7 @@ async function guardarCotizacion() {
         }
 
         await cargarCotizaciones();
-        listarCotizacionesListado();
+        if (document.querySelector('#tablaCotizacionesListado')) listarCotizacionesListado();
         bootstrap.Modal.getOrCreateInstance(document.querySelector('#modalNuevaCotizacion')).hide();
         if (cotizacionActual && cotizacionEnEdicion && Number(cotizacionActual.id_cotizacion) === Number(cotizacionEnEdicion.id_cotizacion)) {
             cotizacionActual = { ...cotizacionActual, observacion, kilometraje, fecha_cotizacion: fecha, items: itemsCotizacion };
@@ -4160,7 +4674,9 @@ document.addEventListener('keydown', function (event) {
 
 // Abre el formulario con los datos de la cotización pendiente seleccionada.
 document.addEventListener('hidden.bs.modal', function (event) {
-    if (event.target.id === 'modalNuevaCotizacion' && !enviandoCotizacion) limpiarFormularioCotizacion();
+    if (event.target.id !== 'modalNuevaCotizacion') return;
+    if (!enviandoCotizacion) limpiarFormularioCotizacion();
+    if (event.target.dataset.modalTemporal === 'true') event.target.remove();
 });
 
 // MÓDULO DE CLIENTES

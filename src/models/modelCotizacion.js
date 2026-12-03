@@ -1,5 +1,6 @@
 const poolDB = require('../config_db/config_mysql');
 const { toISODate } = require('../utils/fechas');
+const { sumarImportesIncluidos, calcularDesgloseIgvIncluido } = require('../utils/impuestos');
 // ======================================================
 // LISTAR COTIZACIONES (con filtros opcionales)
 // ======================================================
@@ -232,8 +233,7 @@ const registrarCotizacion = async (datos) => {
         estado = 'PENDIENTE',
         validez = null,
         fecha_cotizacion,
-        items = [],
-        operacionesImpuestos
+        items = []
     } = datos;
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -255,8 +255,8 @@ const registrarCotizacion = async (datos) => {
         }
 
         const tasaIgv = Number(sucursalRows[0].igv);
-        const montoConIgv = operacionesImpuestos.sumarImportesIncluidos(items);
-        const totales = operacionesImpuestos.calcularDesgloseIgvIncluido(montoConIgv, tasaIgv);
+        const montoConIgv = sumarImportesIncluidos(items);
+        const totales = calcularDesgloseIgvIncluido(montoConIgv, tasaIgv);
 
         const sqlCab = `
             INSERT INTO COTIZACIONES
@@ -343,7 +343,7 @@ const actualizarCotizacion = async (idCotizacion, datos) => {
     }
 };
 
-const reemplazarDetallesCotizacion = async (idCotizacion, items, operacionesImpuestos) => {
+const reemplazarDetallesCotizacion = async (idCotizacion, items) => {
     if (!Array.isArray(items) || items.length === 0) {
         throw new Error('La cotización debe tener al menos un item');
     }
@@ -368,8 +368,8 @@ const reemplazarDetallesCotizacion = async (idCotizacion, items, operacionesImpu
         }
 
         const tasaIgv = Number(cotizacionRows[0].tasa_igv);
-        const montoConIgv = operacionesImpuestos.sumarImportesIncluidos(items);
-        const totales = operacionesImpuestos.calcularDesgloseIgvIncluido(montoConIgv, tasaIgv);
+        const montoConIgv = sumarImportesIncluidos(items);
+        const totales = calcularDesgloseIgvIncluido(montoConIgv, tasaIgv);
 
         const values = items.map(it => [
             idCotizacion,

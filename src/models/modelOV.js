@@ -1,5 +1,6 @@
 const poolDB = require('../config_db/config_mysql');
 const { toISODate } = require('../utils/fechas');
+const { redondearMonto, sumarImportesIncluidos, calcularDesgloseIgvIncluido } = require('../utils/impuestos');
 // ======================================================
 // LISTAR ÓRDENES DE VENTA (con filtros opcionales)
 // ======================================================
@@ -178,8 +179,7 @@ const registrarOrdenVenta = async (datos) => {
         descuento = 0,
         fecha_atencion = null,
         estado = 'PENDIENTE',
-        items = [],
-        operacionesImpuestos
+        items = []
     } = datos;
 
     if (!Array.isArray(items) || items.length === 0) {
@@ -508,8 +508,7 @@ const emitirComprobante = async (datos) => {
         descuento = 0,
         estado = 'EMITIDO',
         observacion = null,
-        items = [],
-        operacionesImpuestos
+        items = []
     } = datos;
 
     // Validar XOR: exactamente uno de orden_trabajo u orden_venta
@@ -536,14 +535,14 @@ const emitirComprobante = async (datos) => {
             throw new Error('La sucursal del comprobante no existe');
         }
 
-        const importeConceptos = operacionesImpuestos.sumarImportesIncluidos(items);
-        const descuentoAplicado = operacionesImpuestos.redondearMonto(descuento);
+        const importeConceptos = sumarImportesIncluidos(items);
+        const descuentoAplicado = redondearMonto(descuento);
         if (descuentoAplicado < 0 || descuentoAplicado > importeConceptos) {
             throw new Error('El descuento del comprobante no es válido');
         }
 
-        const montoFinal = operacionesImpuestos.redondearMonto(importeConceptos - descuentoAplicado);
-        const totales = operacionesImpuestos.calcularDesgloseIgvIncluido(montoFinal, Number(sucursalRows[0].igv));
+        const montoFinal = redondearMonto(importeConceptos - descuentoAplicado);
+        const totales = calcularDesgloseIgvIncluido(montoFinal, Number(sucursalRows[0].igv));
 
         // Calcular siguiente número dentro de la transacción
         const [numRows] = await conn.query(

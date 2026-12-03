@@ -1,5 +1,6 @@
 const poolDB = require('../config_db/config_mysql');
 const { toISODate } = require('../utils/fechas');
+const { sumarImportesIncluidos, calcularDesgloseIgvIncluido } = require('../utils/impuestos');
 const TIPO_TICKET_OT = 'TICKET_OT';
 
 // Recupera la cabecera y las líneas del ticket asociado a un comprobante.
@@ -86,7 +87,7 @@ const buscarTicketPorOrden = async (idOrdenTrabajo) => {
 };
 
 // Crea una sola vez el ticket interno a partir de una orden finalizada.
-const crearTicketDesdeOrden = async (idOrdenTrabajo, idUsuarioEmisor = null, operacionesImpuestos) => {
+const crearTicketDesdeOrden = async (idOrdenTrabajo, idUsuarioEmisor = null) => {
     const conn = await poolDB.getConnection();
     let transaccionIniciada = false;
     let bloqueoNumeracionTomado = false;
@@ -223,8 +224,8 @@ const crearTicketDesdeOrden = async (idOrdenTrabajo, idUsuarioEmisor = null, ope
              WHERE id_orden_trabajo = ?`,
             [idOrdenTrabajo]
         );
-        const montoConIgv = operacionesImpuestos.sumarImportesIncluidos([{ subtotal: totalRows[0].total }]);
-        const totales = operacionesImpuestos.calcularDesgloseIgvIncluido(montoConIgv, Number(datos.sucursal_igv));
+        const montoConIgv = sumarImportesIncluidos([{ subtotal: totalRows[0].total }]);
+        const totales = calcularDesgloseIgvIncluido(montoConIgv, Number(datos.sucursal_igv));
 
         // Separa el IGV incluido en los importes de los conceptos de la OT.
         const [insertCabecera] = await conn.query(

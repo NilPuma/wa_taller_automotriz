@@ -44,20 +44,8 @@ const calcularDesgloseIgvIncluido = (montoFinal, tasaIgv) => {
     };
 };
 
-// Expone las operaciones de impuesto por medio de la petición.
-// Los modelos las ejecutan dentro de sus transacciones para usar datos actuales de la base.
-const prepararOperacionesImpuestos = (req, res, next) => {
-    req.operacionesImpuestos = {
-        redondearMonto,
-        sumarImportesIncluidos,
-        calcularDesgloseIgvIncluido
-    };
-    return next();
-};
-
 module.exports = {
     redondearMonto,
     sumarImportesIncluidos,
-    calcularDesgloseIgvIncluido,
-    prepararOperacionesImpuestos
+    calcularDesgloseIgvIncluido
 };

@@ -226,6 +226,49 @@ a:hover {
   box-shadow: 0 2px 8px rgba(40, 68, 115, 0.4);
 }
 
+.btn-secundario-cotizacion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  padding: 12px 28px;
+  border: 1px solid #284473;
+  border-radius: 10px;
+  background: #FFFFFF;
+  color: #284473;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-secundario-cotizacion:hover {
+  transform: translateY(-1px);
+  border-color: #131F33;
+  background: #131F33;
+  color: #FFFFFF;
+  box-shadow: 0 4px 15px rgba(40, 68, 115, 0.3);
+}
+
+.btn-secundario-cotizacion:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(40, 68, 115, 0.3);
+}
+
+.btn-secundario-cotizacion:focus-visible {
+  outline: 3px solid rgba(40, 68, 115, 0.25);
+  outline-offset: 2px;
+}
+
+.btn-secundario-cotizacion:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .btn-cancelar {
   display: inline-flex;
   align-items: center;

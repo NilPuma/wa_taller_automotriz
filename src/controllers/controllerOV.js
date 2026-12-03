@@ -235,8 +235,7 @@ const registrarVenta = async (req, res) => {
             descuento: Number(descuento) || 0,
             fecha_atencion: fecha_atencion || null,
             estado: 'PENDIENTE',
-            items: itemsValidados,
-            operacionesImpuestos: req.operacionesImpuestos
+            items: itemsValidados
         });
 
         return res.status(201).json({
@@ -560,8 +559,7 @@ const emitirComprobante = async (req, res) => {
             descuento: descuentoAplicado,
             estado: 'EMITIDO',
             observacion: observacion || null,
-            items: itemsValidados,
-            operacionesImpuestos: req.operacionesImpuestos
+            items: itemsValidados
         });
 
         return res.status(201).json({
