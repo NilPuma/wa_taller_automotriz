@@ -56,6 +56,10 @@ let enviandoKilometrajeCotizacion = false;
 let ordenActual = null;
 let clienteActual = null;
 let vehiculosClienteActual = [];
+let documentoConsultaEnCurso = '';
+let ultimoDocumentoConsultado = '';
+let placaConsultaEnCurso = '';
+let ultimaPlacaConsultada = '';
 let itemsOT = [];
 let perfilActual = null;
 let mecanicoActual = null;
@@ -4813,6 +4817,22 @@ function enlazarFiltrosClientes() {
    MODALES Y FORMULARIOS DE CLIENTE
 ------------------------------------------ */
 
+// Consultar una ruta local de datos externos y mostrar de forma común sus errores.
+async function obtenerDatosConsultaFormulario(ruta, tituloError) {
+    try {
+        const respuesta = await axios.get(ruta);
+        if (!respuesta.data?.ok) {
+            throw new Error(respuesta.data?.mensaje || 'No se pudo completar la consulta.');
+        }
+
+        return respuesta.data.datos || {};
+    } catch (error) {
+        const mensaje = error.response?.data?.mensaje || error.message || 'No se pudo completar la consulta.';
+        mostrarToast('error', tituloError, mensaje);
+        return null;
+    }
+}
+
 // Mostrar un modal de Bootstrap usando su instancia existente si la hay.
 function abrirModalCliente(selector) {
     const modal = document.querySelector(selector);
@@ -4832,7 +4852,96 @@ function cerrarModalCliente(selector) {
 function limpiarFormularioNuevoCliente() {
     document.querySelector('#formNuevoCliente').reset();
     document.querySelector('#selectTipoDocumentoCliente').value = 'DNI';
+    ultimoDocumentoConsultado = '';
     actualizarCamposNuevoCliente();
+}
+
+// Consultar nuestro backend con DNI o RUC y llenar los campos del formulario de cliente.
+// El backend valida el documento, consulta APIsPERU y devuelve una respuesta normalizada.
+async function consultarDatosClientePorDocumento(tipoDocumento, documento) {
+    const tipo = String(tipoDocumento || '').trim().toUpperCase();
+    const numero = String(documento || '').trim();
+    const longitudEsperada = tipo === 'DNI' ? 8 : tipo === 'RUC' ? 11 : 0;
+    const claveConsulta = `${tipo}:${numero}`;
+
+    if (!longitudEsperada || !new RegExp(`^\\d{${longitudEsperada}}$`).test(numero) ||
+        claveConsulta === ultimoDocumentoConsultado || claveConsulta === documentoConsultaEnCurso) return;
+
+    documentoConsultaEnCurso = claveConsulta;
+
+    try {
+        const datos = await obtenerDatosConsultaFormulario(
+            `/api/consultarDocumento/${encodeURIComponent(tipo)}/${encodeURIComponent(numero)}`,
+            'No se pudo consultar el documento'
+        );
+        if (!datos) return;
+
+        // No aplicar una respuesta antigua si cambió el documento o su tipo mientras se consultaba.
+        if (document.querySelector('#inputDocumentoCliente').value.trim() !== numero ||
+            document.querySelector('#selectTipoDocumentoCliente').value !== tipo) return;
+
+        if (tipo === 'DNI') {
+            const nombres = String(datos.nombres || '').trim();
+            const apellidos = String(datos.apellidos || '').trim();
+
+            if (!nombres || !apellidos) {
+                mostrarToast('error', 'No se pudo consultar el documento', 'La consulta no devolvió nombres y apellidos completos.');
+                return;
+            }
+
+            document.querySelector('#inputNombresCliente').value = nombres;
+            document.querySelector('#inputApellidosCliente').value = apellidos;
+        } else {
+            const razonSocial = String(datos.razon_social || '').trim();
+            if (!razonSocial) {
+                mostrarToast('error', 'No se pudo consultar el documento', 'La consulta no devolvió la razón social.');
+                return;
+            }
+
+            document.querySelector('#inputRazonSocialCliente').value = razonSocial;
+            document.querySelector('#inputDireccionCliente').value = String(datos.direccion || '').trim();
+        }
+
+        ultimoDocumentoConsultado = claveConsulta;
+    } finally {
+        if (documentoConsultaEnCurso === claveConsulta) documentoConsultaEnCurso = '';
+    }
+}
+
+// Consultar una placa completa y llenar los datos devueltos para el formulario de vehículo.
+async function consultarDatosVehiculoPorPlaca(valorPlaca) {
+    const placa = String(valorPlaca || '').trim().toUpperCase().replace(/[\s-]/g, '');
+    const modoFormulario = document.querySelector('#inputModoVehiculo').value;
+
+    if (modoFormulario !== 'crear' || !/^[A-Z0-9]{6}$/.test(placa) ||
+        placa === ultimaPlacaConsultada || placa === placaConsultaEnCurso) return;
+
+    placaConsultaEnCurso = placa;
+
+    try {
+        const datos = await obtenerDatosConsultaFormulario(
+            `/api/consultarVehiculoExterno/${encodeURIComponent(placa)}`,
+            'No se pudo consultar la placa'
+        );
+        if (!datos) return;
+
+        const placaActual = document.querySelector('#inputPlacaVehiculo').value
+            .trim()
+            .toUpperCase()
+            .replace(/[\s-]/g, '');
+        if (placaActual !== placa || document.querySelector('#inputModoVehiculo').value !== 'crear') return;
+
+        document.querySelector('#inputMarcaVehiculo').value = String(datos.marca || '').trim();
+        document.querySelector('#inputModeloVehiculo').value = String(datos.modelo || '').trim();
+        document.querySelector('#inputAnioVehiculo').value = String(datos.anio || '').trim();
+        document.querySelector('#inputColorVehiculo').value = String(datos.color || '').trim();
+        document.querySelector('#inputVinVehiculo').value = String(datos.vin || datos.serie || '').trim();
+        document.querySelector('#inputNumeroMotorVehiculo').value = String(datos.motor || '').trim();
+        document.querySelector('#inputNumeroChasisVehiculo').value = String(datos.serie || datos.vin || '').trim();
+        ultimaPlacaConsultada = placa;
+    } finally {
+        if (placaConsultaEnCurso === placa) placaConsultaEnCurso = '';
+    }
 }
 
 // Generar el correo predeterminado siguiendo el formato del respaldo.
@@ -5088,6 +5197,7 @@ function limpiarFormularioVehiculoCliente() {
     document.querySelector('#inputIdClienteVehiculo').value = clienteActual?.id_persona || '';
     document.querySelector('#inputModoVehiculo').value = 'crear';
     document.querySelector('#inputIdVehiculoEditar').value = '';
+    ultimaPlacaConsultada = '';
 }
 
 // Preparar formulario de alta o edición con el vehículo seleccionado.
@@ -5220,8 +5330,36 @@ document.addEventListener('click', function (event) {
 
 // Cambiar la estructura del formulario según el tipo de documento.
 document.addEventListener('change', function (event) {
-    if (event.target.closest('#selectTipoDocumentoCliente')) actualizarCamposNuevoCliente();
+    if (event.target.closest('#selectTipoDocumentoCliente')) {
+        ultimoDocumentoConsultado = '';
+        actualizarCamposNuevoCliente();
+    }
     if (event.target.closest('#selectTipoDocumentoEditarCliente')) actualizarCamposEdicionCliente();
+});
+
+// Consultar automáticamente al completar el DNI o RUC según el tipo de documento elegido.
+document.addEventListener('input', function (event) {
+    if (!event.target.matches('#inputDocumentoCliente')) return;
+
+    ultimoDocumentoConsultado = '';
+    const tipo = document.querySelector('#selectTipoDocumentoCliente').value;
+    const longitudEsperada = tipo === 'DNI' ? 8 : tipo === 'RUC' ? 11 : 0;
+    const documento = event.target.value.trim();
+
+    if (longitudEsperada && new RegExp(`^\\d{${longitudEsperada}}$`).test(documento)) {
+        consultarDatosClientePorDocumento(tipo, documento);
+    }
+});
+
+// Consultar automáticamente al completar la placa en el formulario de alta de vehículo.
+document.addEventListener('input', function (event) {
+    if (!event.target.matches('#inputPlacaVehiculo')) return;
+
+    ultimaPlacaConsultada = '';
+    if (document.querySelector('#inputModoVehiculo').value !== 'crear') return;
+
+    const placa = event.target.value.trim().toUpperCase().replace(/[\s-]/g, '');
+    if (/^[A-Z0-9]{6}$/.test(placa)) consultarDatosVehiculoPorPlaca(placa);
 });
 
 // Crear persona usando la ruta existente del backend.

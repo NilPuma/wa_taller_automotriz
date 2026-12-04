@@ -7,6 +7,8 @@ const router = express.Router();
 const { verificarToken, verificarVista, verificarRol, verificarRolVista } = require('../middleware/authMiddleware');
 const { uploadEvidencias } = require('../middleware/fileMiddleware');
 const { prepararTicketPDF } = require('../middleware/formatoPDFMiddleware');
+const { consultarDocumentoDniRuc } = require('../middleware/consultaDniRucMiddleware');
+const { consultarVehiculoExterno } = require('../middleware/consultaVehiculoMiddleware');
 
 // ==========================================================
 // CONTROLLERS
@@ -70,6 +72,7 @@ router.use('/api', verificarRol(1, 3));
 // ==========================================================
 // API: PERSONAS
 // ==========================================================
+router.get('/api/consultarDocumento/:tipoDocumento/:documento', consultarDocumentoDniRuc);
 router.get('/api/listarPersonas', controllerPersona.listarPersonas);
 router.get('/api/listarPersonasPorRol/:idRol', controllerPersona.listarPersonasPorRol);
 router.get('/api/buscarPersonaPorDocumento/:tipoDocumento/:documento', controllerPersona.buscarPersonaPorDocumento);
@@ -88,6 +91,7 @@ router.delete('/api/eliminarPersonaFisica/:id', controllerPersona.eliminarPerson
 // ==========================================================
 router.get('/api/listarVehiculos', controllerVehiculo.listarVehiculos);
 router.get('/api/listarVehiculosPorPersona/:idPersona', controllerVehiculo.listarVehiculosPorPersona);
+router.get('/api/consultarVehiculoExterno/:placa', consultarVehiculoExterno);
 router.get('/api/buscarVehiculoPorPlaca/:placa', controllerVehiculo.buscarVehiculoPorPlaca);
 router.get('/api/buscarVehiculoPorId/:id', controllerVehiculo.buscarVehiculoPorId);
 
