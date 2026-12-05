@@ -1,54 +1,155 @@
 const jwt = require('jsonwebtoken');
+const modelAuth = require('../models/modelAuth');
 
-const verificarToken = (req, res, next) => {
+
+/* ==================== PROTEGER API ==================== */
+
+const verificarToken = async (req, res, next) => {
+    const token = req.cookies?.token;
+
+    if (!token) {
+        return res.status(401).json({
+            ok: false,
+            mensaje: 'Debe iniciar sesión'
+        });
+    }
+
+    let datosToken;
+
+    // Comprobar el JWT.
     try {
-        const token = req.cookies.token;
-        // No existe token
-        if (!token) {
+        datosToken = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (!datosToken.usuario) {
             return res.status(401).json({
                 ok: false,
-                mensaje: 'No autorizado'
+                mensaje: 'Sesión no válida'
             });
         }
-        // Verificar JWT
-        const datosUsuario = jwt.verify(token, process.env.JWT_SECRET);
 
-        // Guardamos información del usuario
-        req.usuario = datosUsuario;
-
-        // Continuar hacia el controlador
-        next();
     } catch (error) {
-        console.error('Error JWT:', error.message);
         return res.status(401).json({
             ok: false,
             mensaje: 'Sesión inválida o expirada'
         });
     }
-};
 
-// Prteger las vistas
-
-const verificarVista = (req, res, next) => {
-
+    // Consultar usuario y rol actual mediante el modelo.
     try {
-        const token = req.cookies.token;
-        if (!token) {
+        const usuario = await modelAuth.buscarUsuarioAutorizado(
+            datosToken.usuario
+        );
 
-            return res.redirect('/');
+        if (!usuario) {
+            return res.status(401).json({
+                ok: false,
+                mensaje: 'El usuario o su rol no se encuentra activo'
+            });
         }
 
-        const usuario = jwt.verify(token, process.env.JWT_SECRET);
         req.usuario = usuario;
 
         next();
-    } catch (error) {
 
-        return res.redirect('/');
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            ok: false,
+            mensaje: 'Error al verificar la sesión'
+        });
     }
 };
 
+
+/* ==================== PROTEGER VISTAS HBS ==================== */
+
+const verificarVista = async (req, res, next) => {
+    const token = req.cookies?.token;
+
+    if (!token) {
+        return res.redirect('/');
+    }
+
+    let datosToken;
+
+    try {
+        datosToken = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (!datosToken.usuario) {
+            return res.redirect('/');
+        }
+
+    } catch (error) {
+        return res.redirect('/');
+    }
+
+    try {
+        const usuario = await modelAuth.buscarUsuarioAutorizado(
+            datosToken.usuario
+        );
+
+        if (!usuario) {
+            return res.redirect('/');
+        }
+
+        req.usuario = usuario;
+
+        next();
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).send('Error al verificar la sesión');
+    }
+};
+
+
+/* ==================== ROLES PARA API ==================== */
+
+const verificarRol = (...rolesPermitidos) => {
+    return (req, res, next) => {
+        if (!req.usuario) {
+            return res.status(401).json({
+                ok: false,
+                mensaje: 'Debe iniciar sesión'
+            });
+        }
+
+        if (!rolesPermitidos.includes(req.usuario.rol)) {
+            return res.status(403).json({
+                ok: false,
+                mensaje: 'No tiene permisos para realizar esta operación'
+            });
+        }
+
+        next();
+    };
+};
+
+
+/* ==================== ROLES PARA VISTAS ==================== */
+
+const verificarRolVista = (...rolesPermitidos) => {
+    return (req, res, next) => {
+        if (!req.usuario) {
+            return res.redirect('/');
+        }
+
+        if (!rolesPermitidos.includes(req.usuario.rol)) {
+            return res.status(403).send(
+                'ACCESO DENEGADO!!!'
+            );
+        }
+
+        next();
+    };
+};
+
+
 module.exports = {
     verificarToken,
-    verificarVista
-}
+    verificarVista,
+    verificarRol,
+    verificarRolVista
+};

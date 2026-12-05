@@ -292,7 +292,7 @@
 
                             </div>
 
-                            {{!-- CERTIFICADOS --}}
+                            {{!-- citas --}}
                             <div class="dashboard-seccion">
 
                                 <div class="dashboard-tabla-header">
@@ -355,7 +355,7 @@
                                                 <i class="bi bi-search"></i>
                                             </span>
                                             <input type="text" class="form-control form-control-sm"
-                                                id="inputBuscarCertificado" placeholder="Buscar por código o nombre...">
+                                                id="inputBuscarPersona" placeholder="Buscar por código o nombre...">
                                         </div>
                                         <div>
                                             <span type="button" class="btn btn-primario btn-guardar-registro" data-bs-toggle="modal" data-bs-target="#modalRegistro">
@@ -390,14 +390,9 @@
                                                 {{!-- <td id="contenedorEstadoListar" class="text-center"></td> --}}
                                                 <td>
                                                     <div class="d-flex justify-content-center">
-                                                        <span id="verVehiculo" class="bi bi-car-front-fill text-primary"
-                                                            title="Ver certificados del cliente"></span>
-                                                        <span id="editarPersona"
-                                                            class="bi bi-pen-fill me-3 ms-3 text-secondary"
-                                                            data-bs-toggle="modal"
-                                                            data-bs-target="#modalEditarPersona"></span>
-                                                        <span id="eliminarPersona"
-                                                            class="bi bi-trash3-fill text-danger"></span>
+                                                        <span id="verVehiculo" class="bi bi-car-front-fill text-primary"title="Ver Vehiculos del cliente"></span>
+                                                        <span id="editarPersona" class="bi bi-pen-fill me-3 ms-3 text-secondary" data-bs-toggle="modal" data-bs-target="#modalEditarPersona"></span>
+                                                        <span id="eliminarPersona" class="bi bi-trash3-fill text-danger"></span>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -503,11 +498,278 @@
             </div>
         </div>
     </div>
+    {{!-- ==================== Modal Listar Vehiculos ==================== --}}
+    <div class="modal fade modal-personalizado" id="modalListarVehiculos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="modalVehiculoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <!-- HEADER -->
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalVehiculoLabel">VEHICULOS</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <!-- BODY -->
+                <div id="registroBody"  class="modal-body">
+                    <!-- INFORMACIÓN DEL CLIENTE -->
+                    <div class="card p-3 mb-3">
+                        <div class="row">
+                            <div class="col-md-6 d-flex mb-2">
+                                <span class="fw-bold"> DNI/RUC: &nbsp</span>
+                                <span class="doc-cliente-vehiculo"></span>
+                            </div>
+                            <div class="col-md-6 d-flex">
+                                <span class="fw-bold">Nombre/Empresa: &nbsp</span>
+                                <span class="nombre-cliente-vehiculo"></span>
+                            </div>
+                        </div>
+                    </div>    
+                    <!-- BOTÓN AGREGAR -->
+                    <div class="d-flex justify-content-end mb-3">
+                        <span id="btnAgregarVehiculo" class="btn btn-primario bi bi-file-earmark-plus">Añadir Vehiculo</span>
+                    </div>
+                    <!-- INPUT VEHICULO -->
+                    <div id="contenedorAgregarVehiculo" class="card p-3 mb-3 d-none">
+                        <div class="row g-3 mb-3 ">
+                            <span id="tituloVehiculo"></span>
+                            {{!-- <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="idVehiculo" placeholder=" " required>
+                                    <label for="idVehiculo"><i class="bi bi-card-text"></i> ID Vehiculo</label>
+                                </div>
+                            </div> --}}
+                            <div class="col-md-6">
+                                <div class="placa-buscador mb-3">
+                                    <input
+                                        id="placa"
+                                        type="text"
+                                        class="form-control"
+                                        maxlength="20"
+                                        placeholder="Placa"
+                                        aria-label="Placa del vehículo">
 
+                                    <button
+                                        id="btnConsultarPlaca"
+                                        type="button"
+                                        class="placa-buscador-boton"
+                                        title="Consultar placa"
+                                        aria-label="Consultar placa">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="marca" placeholder=" " required>
+                                    <label for="marca"><i class="bi bi-tag"></i> Marca</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="modelo" placeholder=" " required>
+                                    <label for="modelo"><i class="bi bi-tag-fill"></i> Modelo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="number" class="form-control" id="anio" placeholder=" " min="1900" max="2100" required>
+                                    <label for="anio"><i class="bi bi-calendar3"></i> Año</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="color" placeholder=" ">
+                                    <label for="color"><i class="bi bi-palette"></i> Color</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="vin" placeholder=" ">
+                                    <label for="vin"><i class="bi bi-upc-scan"></i> VIN</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="numeroMotor" placeholder=" ">
+                                    <label for="numeroMotor"><i class="bi bi-gear"></i> N° Motor</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control  text-uppercase" id="numeroChasis" placeholder=" ">
+                                    <label for="numeroChasis"><i class="bi bi-hdd-stack "></i> N° Chasis</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="input-style">
+                                    <textarea class="form-control" id="observaciones" rows="2" placeholder=" "></textarea>
+                                    <label for="observaciones"><i class="bi bi-pencil-square"></i> Observaciones</label>
+                                </div>
+                            </div>
+                        </div>
+                        {{!-- <div class="mb-3">
+                            <label class="form-label">Archivo PDF</label>
+                            <input type="file" id="archivoVehiculo" class="form-control form-control-sm" accept="application/pdf">
+                        </div> --}}
+                        <div class="text-end">
+                            <span id="btnCancelarVehiculo" type="button" class="btn btn-cancelar me-2">Cancelar</span>
+                            <span id="btnGuardarVehiculo" type="button" class="btn btn-primario btn-guardar-registro">Guardar</span>
+                        </div>
+                    </div>
+                    <!-- TABLA -->
+                    <div class="card table-responsive-sm p-2 mt-3">
+                        <table id="tbVehiculos" class="table table-sm table-hover style-tabla ">
+                            <thead>
+                                <tr>
+                                    <th>Placa</th>
+                                    <th>Marca</th>
+                                    <th>Modelo</th>
+                                    <th>Año</th>
+                                    <th class="text-center">Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contenedorVehiculos">
+                                {{!-- Se reenderiza dianmicamente --}}
+                            </tbody>
+                        </table>
+                        <!-- TEMPLATE -->
+                        <template id="templateVehiculo">
+                            <tr>
+                                <td class="placa"></td>
+                                <td class="marca"></td>
+                                <td class="modelo"></td>
+                                <td class="anio"></td>
+                                <td>
+                                    <div class="d-flex justify-content-center">
+                                        <!-- VER VEHICULO -->
+                                        {{!-- <span class="btn btn-sm btn-ver-vehiculo" title="Ver Vehiculo">
+                                            <i class="bi bi-car-front-fill text-primar"></i>
+                                        </span> --}}
+                                        <!-- EDITAR -->
+                                        <span class="btn btn-sm btn-editar-vehiculo"title="Editar">
+                                            <i class="bi bi-pencil-fill text-secondary"></i>
+                                        </span>
+                                        <!-- ELIMINAR -->
+                                        <span  class="btn btn-sm btn-eliminar-vehiculo" title="Eliminar Vehiculo">
+                                            <i class="bi bi-trash-fill text-danger"></i>
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </template>
+                        <div id="vehiculoVacio" class="text-center"></div>
+                    </div>
+                </div>
+                <!-- FOOTER -->
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">
+                        Cerrar
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    {{!-- ==================== Modal Editar Vehiculo ==================== --}}
+    <div class="modal fade modal-personalizado" id="modalEditarVehiculo" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="modalVehiculoLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <!-- HEADER -->
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalVehiculoLabel">VEHICULO</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <!-- BODY -->
+                <div id="editarVehiculoBody"  class="modal-body">
+                      
+                    
+                    <!-- INPUT VEHICULO -->
+                    <div id="contenedorEditarVehiculo" class="card p-3 mb-3">
+                        <div class="row g-3 mb-3 ">
+                            <span id="tituloVehiculoEditar"></span>
+                            {{!-- <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="idVehiculo" placeholder=" " required>
+                                    <label for="idVehiculo"><i class="bi bi-card-text"></i> ID Vehiculo</label>
+                                </div>
+                            </div> --}}
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="editarPlaca" placeholder=" " required>
+                                    <label for="editarPlaca"><i class="bi bi-card-text"></i> Placa</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="editarMarca" placeholder=" " required>
+                                    <label for="editarMarca"><i class="bi bi-tag"></i> Marca</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="editarModelo" placeholder=" " required>
+                                    <label for="editarModelo"><i class="bi bi-tag-fill"></i> Modelo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="number" class="form-control" id="editarAnio" placeholder=" " min="1900" max="2100" required>
+                                    <label for="editarAnio"><i class="bi bi-calendar3"></i> Año</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="editarColor" placeholder=" ">
+                                    <label for="editarColor"><i class="bi bi-palette"></i> Color</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="editarVin" placeholder=" ">
+                                    <label for="editarVin"><i class="bi bi-upc-scan"></i> VIN</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase" id="editarNumeroMotor" placeholder=" ">
+                                    <label for="editarNumeroMotor"><i class="bi bi-gear"></i> N° Motor</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control  text-uppercase" id="editarNumeroChasis" placeholder=" ">
+                                    <label for="editarNumeroChasis"><i class="bi bi-hdd-stack "></i> N° Chasis</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="input-style">
+                                    <textarea class="form-control" id="editarObservaciones" rows="2" placeholder=" "></textarea>
+                                    <label for="editarObservaciones"><i class="bi bi-pencil-square"></i> Observaciones</label>
+                                </div>
+                            </div>
+                        </div>
+                    {{!-- botone footer --}}
+                    </div>
+                </div>
+                <!-- FOOTER -->
+                <div class="modal-footer border-0 pt-0">
+                    <div class="text-end">
+                            <span id="btnCancelarVehiculoEditar" type="button" class="btn btn-cancelar me-2">Cancelar</span>
+                            <span id="btnGuardarVehiculoEditar" type="button" class="btn btn-primario btn-guardar-registro">Guardar</span>
+                        </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 
     <!-- Toast de notificaciones -->
     <div id="toastContainer" class="toast-container-custom" aria-live="polite" aria-atomic="true">
-        <div id="toastCertificado" class="toast-personalizado" role="alert">
+        <div id="toastApp" class="toast-personalizado" role="alert">
             <i id="toastIcono" class="bi toast-icono"></i>
             <div class="toast-contenido">
                 <p id="toastTitulo" class="toast-titulo mb-0"></p>

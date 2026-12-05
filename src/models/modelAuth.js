@@ -21,7 +21,29 @@ const buscarUsuario = async (usuario) => {
         throw error;
     }
 };
+/* Obtener usuario activo con su rol actual */
+const buscarUsuarioAutorizado = async (usuario) => {
+    const sql = `
+        SELECT
+            u.id_usuario,
+            u.id_persona,
+            u.usuario,
+            u.id_rol,
+            UPPER(r.nombre) AS rol
+        FROM USUARIOS u
+        INNER JOIN ROLES r ON r.id_rol = u.id_rol
+        WHERE u.usuario = ?
+          AND UPPER(u.estado) = 'ACTIVO'
+          AND UPPER(r.estado) = 'ACTIVO'
+        LIMIT 1
+    `;
+
+    const [rows] = await poolDB.query(sql, [usuario]);
+
+    return rows.length > 0 ? rows[0] : null;
+};
 
 module.exports = {
-    buscarUsuario
+    buscarUsuario,
+    buscarUsuarioAutorizado
 }
