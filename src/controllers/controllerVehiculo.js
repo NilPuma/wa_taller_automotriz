@@ -1,5 +1,6 @@
 const model = require('../models/modelVehiculo');
 const modelPersonas = require('../models/modelPersona');
+const axios = require('axios');
 
 // ======================================================
 // LISTAR VEHÍCULOS (con búsqueda opcional)
@@ -116,6 +117,83 @@ const buscarVehiculoPorPlaca = async (req, res) => {
         return res.status(500).json({
             ok: false,
             mensaje: 'Error al buscar vehículo por placa'
+        });
+    }
+};
+
+// ======================================================
+// CONSULTAR VEHÍCULO EXTERNO POR PLACA
+// POST /api/consultarVehiculoExterno
+// ======================================================
+const consultarVehiculoExterno = async (req, res) => {
+    try {
+        const { placa } = req.body;
+
+        if (typeof placa !== 'string' || !placa.trim()) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'Por favor ingrese la placa'
+            });
+        }
+
+        const placaConsulta = placa.trim().toUpperCase().replace(/[\s-]/g, '');
+
+        if (!/^[A-Z0-9]{1,20}$/.test(placaConsulta)) {
+            return res.status(400).json({
+                ok: false,
+                mensaje: 'La placa no es válida'
+            });
+        }
+
+        const apiKey = process.env.JSON_PE_API_KEY;
+        if (!apiKey) {
+            return res.status(500).json({
+                ok: false,
+                mensaje: 'No está configurada la clave de consulta vehicular.'
+            });
+        }
+
+        const respuesta = await axios.post(
+            process.env.JSON_PE_API_URL || 'https://api.json.pe/api/placa',
+            { placa: placaConsulta },
+            {
+                headers: {
+                    Authorization: `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json'
+                },
+                timeout: 10000
+            }
+        );
+
+        if (!respuesta.data.success || !respuesta.data.data) {
+            return res.status(404).json({
+                ok: false,
+                mensaje: 'No se encontraron datos para la placa'
+            });
+        }
+
+        const datosProveedor = respuesta.data.data;
+
+        // Preparar los datos con los nombres de campos del formulario de vehículos.
+        const vehiculo = {
+            placa: datosProveedor.placa || placaConsulta,
+            marca: datosProveedor.marca || '',
+            modelo: datosProveedor.modelo || '',
+            anio: datosProveedor.anio || '',
+            color: datosProveedor.color || '',
+            vin: datosProveedor.vin || '',
+            numero_motor: datosProveedor.motor || '',
+            numero_chasis: datosProveedor.serie || ''
+        };
+
+        return res.json({ ok: true, datos: vehiculo });
+    } catch (error) {
+        console.error('Error al consultar placa:', error.response?.status || error.code);
+
+        return res.status(502).json({
+            ok: false,
+            mensaje: 'No se pudo consultar la placa. Revise el servicio, token y créditos disponibles'
         });
     }
 };
@@ -381,6 +459,7 @@ module.exports = {
     listarVehiculosPorPersona,
     buscarVehiculoPorId,
     buscarVehiculoPorPlaca,
+    consultarVehiculoExterno,
     registrarVehiculo,
     actualizarVehiculo,
     cambiarEstadoVehiculo,

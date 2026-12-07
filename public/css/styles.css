@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Monda&display=swap");
+/* @import url("https://fonts.googleapis.com/css2?family=Monda&display=swap"); */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
 :root {
   --color1: #FFFFFF;
@@ -17,8 +18,6 @@
   --width: 250px;
   --padding: 10px;
   --width-collapsed: 50px;
-
-  
 
 }
 
@@ -186,7 +185,43 @@ a:hover {
     min-height: 90px;
   }
 }
+/* ====================================================Input para apis externas */
+.placa-buscador {
+    position: relative;
+}
 
+.placa-buscador .form-control {
+    padding-right: 45px;
+    border-radius: 10px;
+}
+
+.placa-buscador-boton {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #294978;
+}
+
+.placa-buscador-boton:hover {
+    background: #e5ecf6;
+}
+
+.placa-buscador-boton:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
 
 /* =======================================================Botones */
 .espacio-margin-btn{
@@ -226,49 +261,6 @@ a:hover {
   box-shadow: 0 2px 8px rgba(40, 68, 115, 0.4);
 }
 
-.btn-secundario-cotizacion {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  text-decoration: none;
-  padding: 12px 28px;
-  border: 1px solid #284473;
-  border-radius: 10px;
-  background: #FFFFFF;
-  color: #284473;
-  cursor: pointer;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.btn-secundario-cotizacion:hover {
-  transform: translateY(-1px);
-  border-color: #131F33;
-  background: #131F33;
-  color: #FFFFFF;
-  box-shadow: 0 4px 15px rgba(40, 68, 115, 0.3);
-}
-
-.btn-secundario-cotizacion:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(40, 68, 115, 0.3);
-}
-
-.btn-secundario-cotizacion:focus-visible {
-  outline: 3px solid rgba(40, 68, 115, 0.25);
-  outline-offset: 2px;
-}
-
-.btn-secundario-cotizacion:disabled {
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
 .btn-cancelar {
   display: inline-flex;
   align-items: center;
@@ -302,6 +294,13 @@ a:hover {
   box-shadow: 0 2px 6px rgba(204, 0, 0, 0.4);
 }
 
+/* ====================================Estilo icono de boton */
+.btn-icono{
+  font-size: 18px;
+}
+.icono-cerrar-sesion{
+  font-size: 50px;
+}
 /* ====================================Estilos Globales para Modales */
 .modal-personalizado .modal-content{
   border-radius: 15px;
@@ -309,15 +308,15 @@ a:hover {
 
 .modal-personalizado .modal-body {
   font-size: 1rem;
-  font-weight: 700;
+  /* font-weight: 700; */
   /* color: var(--color5); */
   letter-spacing: -0.01em;
   padding: 35px;
 }
 
-.modal-backdrop ~ .modal-backdrop {
+/* .modal-backdrop ~ .modal-backdrop {
   display: none !important;
-}
+} */
 /* Fin de Estilos Globales para Modales */
 
 
@@ -377,6 +376,11 @@ a:hover {
   margin-left: var(--width-collapsed);
 }
 
+.body-expandido{
+  /* margin-left: var(--width); */
+  margin-left: calc(var(--width) - var(--width-collapsed));
+}
+
 #sideMenu{
   background-color: var(--color1);
   text-decoration: none;
@@ -400,6 +404,7 @@ a:hover {
   box-sizing: border-box;
   overflow: hidden;
   vertical-align: middle;
+  color: #4F5866;
 }
 
 #sideMenu #cabecera #titulo, #sideMenu #cabecera #menuBtn{
@@ -422,7 +427,7 @@ a:hover {
 }
 
 #sideMenu #cabecera #menuBtn .btn-hamburger{
-  background-color: var(--color3);
+  background-color: #4F5866;;
   width: 100%;
   height: 3px;
   margin: 7px 0;
@@ -447,6 +452,7 @@ a:hover {
   font-size: 24;
   padding: var(--padding) 0;
   overflow: hidden;
+  color: #4F5866;
 }
 
 /* Items */
@@ -456,9 +462,9 @@ a:hover {
 #sideMenu #menuItems .item{
   width: var(--width);
 }
-#sideMenu #menuItems .item .icono{
+/* #sideMenu #menuItems .item .icono{
   display: inline-block;
-}
+} */
 #sideMenu #menuItems .item .icono,
 #sideMenu #menuItems .item .titulo{
   font-size: 15px;
@@ -473,9 +479,11 @@ a:hover {
   background-color: var(--color2);
 }
 #sideMenu #menuItems .item .icono{
+  display: inline-block;
   box-sizing: border-box;
   padding: var(--padding);
   width: var(--width-collapsed);
+  color: #4F5866;
 }
 #sideMenu #menuItems .item .icono i{
   width: 100%;
@@ -486,7 +494,7 @@ a:hover {
   padding: var(--padding) 0;
   margin-left: 5px;
   margin-right: 30px;
-  color: #334866;
+  color: #4F5866;
 }
 #sideMenu #menuItems .item-separator{
   height: 1px;
@@ -537,7 +545,6 @@ a:hover {
 .menu-colapsado .item{
   width: 100px;
 }
-
 /* ===================================FIN MENU DE NAVEGACION=================================== */
 /* ============================TOASTS / ALERTAS PERSONALIZADAS================================= */
 .toast-container-custom {
@@ -704,77 +711,1759 @@ a:hover {
   transform: scale(1.12);
 }
 
+/* ==========================================
+   DASHBOARD AGL
+========================================== */
+
+.dashboard {
+    --agl-primary: #254a78;
+    --agl-text: #172b4d;
+    --agl-muted: #65748b;
+
+    background: #f5f7fb;
+    padding: 18px;
+    min-height: 100%;
+    color: var(--agl-text);
+    font-family: inherit;
+}
+
+/* ==========================================
+   BANNER
+========================================== */
+
+.dashboard .dashboard-banner {
+    min-height: 180px;
+    border-radius: 14px;
+    padding: 30px 40px;
+
+    display: flex;
+    align-items: center;
+    /* justify-content: space-between; */
+    justify-content: space-around;
+    gap: 25px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(232, 242, 255, 0.98) 0%,
+            rgba(232, 242, 255, 0.94) 55%,
+            rgba(232, 242, 255, 0.45) 100%
+        ),
+        url('/img/industria_automotriz.jpg')
+        right center / auto 220% no-repeat;
+
+    overflow: hidden;
+}
+
+.dashboard .dashboard-bienvenida {
+    max-width: 550px;
+}
+
+.dashboard .dashboard-bienvenida span {
+    font-size: 20px;
+}
+
+.dashboard .dashboard-bienvenida h2 {
+    font-size: 29px;
+    font-weight: 750;
+    margin: 3px 0 12px;
+    color: #102447;
+}
+
+.dashboard .dashboard-bienvenida p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    color: #344e70;
+}
+
+.dashboard .dashboard-logo {
+    flex-shrink: 0;
+    width: 150px;
+    text-align: center;
+}
+
+.dashboard .dashboard-logo img {
+    width: 100%;
+    max-height: 135px;
+    object-fit: contain;
+}
+
+/* ==========================================
+   TARJETAS ESTADÍSTICAS
+========================================== */
+
+.dashboard .dashboard-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 18px;
+    margin-bottom: 15px;
+}
+
+.dashboard .dashboard-stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    box-shadow: 0 4px 20px rgba(20, 50, 90, .04);
+}
+
+.dashboard .stat-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 26px;
+}
+
+.dashboard .azul {
+    background: #e2efff;
+    color: #1672ed;
+}
+
+.dashboard .verde {
+    background: #dff7eb;
+    color: #06a66a;
+}
+
+.dashboard .naranja {
+    background: #fff0e4;
+    color: #ff7416;
+}
+
+.dashboard .morado {
+    background: #f0e5ff;
+    color: #7938ee;
+}
+
+.dashboard .stat-contenido {
+    min-width: 0;
+}
+
+.dashboard .stat-contenido h3 {
+    font-size: 27px;
+    font-weight: 750;
+    margin: 0;
+    color: #102447;
+}
+
+.dashboard .stat-contenido p {
+    font-size: 13px;
+    margin: 3px 0 7px;
+    color: #425775;
+}
+
+.dashboard .stat-contenido span {
+    font-size: 11px;
+    color: #7b899d;
+}
+
+/* ==========================================
+   SECCIONES
+========================================== */
+
+.dashboard .dashboard-seccion {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(20, 50, 90, .04);
+}
+
+.dashboard .dashboard-seccion-titulo {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard .dashboard-seccion-titulo i {
+    color: #285a9b;
+    font-size: 18px;
+}
+
+/* ==========================================
+   ACCIONES RÁPIDAS
+========================================== */
+
+.dashboard .dashboard-acciones {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 20px;
+}
+
+.dashboard .dashboard-accion {
+    border: none;
+    border-radius: 12px;
+    padding: 17px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.dashboard .dashboard-accion:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(20, 50, 90, .09);
+}
+
+.dashboard .accion-azul {
+    background: #f0f6ff;
+}
+
+.dashboard .accion-verde {
+    background: #f0faf6;
+}
+
+.dashboard .accion-naranja {
+    background: #fff8f2;
+}
+
+.dashboard .accion-morado {
+    background: #f8f5ff;
+}
+
+.dashboard .accion-icono {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 23px;
+}
+
+.dashboard .accion-azul .accion-icono {
+    background: #dceaff;
+    color: #1672ed;
+}
+
+.dashboard .accion-verde .accion-icono {
+    background: #d9f4e6;
+    color: #06a66a;
+}
+
+.dashboard .accion-naranja .accion-icono {
+    background: #ffebdb;
+    color: #ff7416;
+}
+
+.dashboard .accion-morado .accion-icono {
+    background: #eee3ff;
+    color: #7938ee;
+}
+
+.dashboard .accion-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard .accion-texto strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.dashboard .accion-texto small {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #60718a;
+}
+
+.dashboard .accion-flecha {
+    color: #617996;
+    font-size: 13px;
+}
+
+/* ==========================================
+   TABLAS
+========================================== */
+
+.dashboard .dashboard-actividad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.dashboard .dashboard-tabla-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.dashboard .dashboard-ver-todos {
+    border: none;
+    background: transparent;
+    color: #1672ed;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dashboard .dashboard-ver-todos:hover {
+    text-decoration: underline;
+}
+
+.dashboard .dashboard-tabla {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.dashboard .dashboard-tabla thead th {
+    background: #f2f5f9;
+    color: #203658;
+    font-weight: 700;
+    padding: 11px 9px;
+    white-space: nowrap;
+    border: none;
+}
+
+.dashboard .dashboard-tabla tbody td {
+    padding: 11px 9px;
+    color: #40516b;
+    border-color: #edf0f5;
+}
+
+.dashboard .dashboard-tabla .texto-corto {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .dashboard .dashboard-estadisticas,
+    .dashboard .dashboard-acciones {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard .dashboard-actividad {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .dashboard {
+        padding: 12px;
+    }
+
+    .dashboard .dashboard-banner {
+        padding: 24px;
+        min-height: 160px;
+    }
+
+    .dashboard .dashboard-logo {
+        display: none;
+    }
+
+    .dashboard .dashboard-bienvenida h2 {
+        font-size: 24px;
+    }
+
+    .dashboard .dashboard-estadisticas,
+    .dashboard .dashboard-acciones {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard .dashboard-seccion {
+        padding: 15px;
+    }
+
+    .dashboard .dashboard-tabla-header {
+        align-items: flex-start;
+    }
+}
+
+/* ===================================ADMINISTRADOR=================================== */
+
+.select-style{
+  color: #778599;
+  background: #f7f8fa;
+  border: 1.5px solid rgba(22, 32, 46, 0.2);
+  border-radius: 10px;
+}
+
+.option-styles{
+  color: #778599;
+  background: #f7f8fa;
+  border: 1.5px solid rgba(22, 32, 46, 0.2);
+}
+
+/* ================= PORTAL CLIENTE ================= */
+
+/* Contenedor de órdenes del portal Cliente. */
+#bodyAdministrador.portal-cliente #ordenesCliente {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: 100%;
+  padding: 1.25rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* Reglas generales del portal Cliente. */
+/* Estas reglas son propias del rol Cliente y se mantienen separadas del bloque Mecánico. */
+#bodyAdministrador.portal-cliente .seccion-cabecera {
+  align-items: center;
+  padding: 0.9rem 1.1rem;
+}
+#bodyAdministrador.portal-cliente .seccion-cabecera-titulo h5,
+  #bodyAdministrador.portal-cliente .seccion-cabecera-subtitulo {
+  white-space: normal;
+}
+#bodyAdministrador.portal-cliente .seccion-cabecera-acciones {
+  justify-content: flex-end;
+}
+/* Dashboard del portal Cliente: accesos y tarjetas informativas. */
+#bodyAdministrador.portal-cliente #dashboard > .seccion-cabecera {
+  flex: 0 0 auto;
+}
+#bodyAdministrador.portal-cliente #dashboard .dashboard-client-layout > aside > article .panel-tabla-body {
+  overflow: visible;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-compact {
+  min-width: 0;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-header {
+  gap: 0.75rem;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-header > .btn {
+  flex-shrink: 0;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light {
+  min-width: 0;
+  border: 1px solid var(--borde-suave);
+  background: #F7F9FC !important;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light strong,
+  #bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light span {
+  overflow-wrap: anywhere;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light .badge {
+  color: #40516B;
+  border: 1px solid var(--borde-suave);
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body.text-center {
+  padding: 1.25rem;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body.text-center > p,
+  #bodyAdministrador.portal-cliente #dashboard article .panel-tabla-body p {
+  max-width: 34ch;
+  margin-right: auto;
+  margin-left: auto;
+  line-height: 1.5;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body.text-center > .btn,
+  #bodyAdministrador.portal-cliente #dashboard article .panel-tabla-body .btn {
+  white-space: normal;
+}
+#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body .display-5 {
+  line-height: 1.1;
+}
+/* Tablas: el scroll lateral queda únicamente dentro del contenedor de tabla. */
+#bodyAdministrador.portal-cliente .panel-tabla-scroll {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+#bodyAdministrador.portal-cliente .panel-tabla-scroll > .tabla-sistema {
+  display: table;
+  width: 100%;
+  margin-bottom: 0;
+  white-space: normal;
+}
+#bodyAdministrador.portal-cliente .tabla-sistema thead th {
+  padding: 0.7rem 0.8rem;
+}
+#bodyAdministrador.portal-cliente .tabla-sistema tbody td {
+  padding: 0.7rem 0.8rem;
+  overflow-wrap: anywhere;
+}
+/* Filtros y búsqueda en cabeceras de listados. */
+#bodyAdministrador.portal-cliente .panel-tabla-acciones .form-select {
+  min-width: 150px;
+  max-width: 100%;
+  border-color: var(--borde-suave);
+  color: var(--texto-principal);
+  font-size: 0.78rem;
+}
+#bodyAdministrador.portal-cliente .seccion-cabecera-buscar {
+  flex: 0 1 300px;
+  min-width: 220px;
+}
+/* Perfil: tarjeta de identidad y formulario con espacios consistentes. */
+#bodyAdministrador.portal-cliente #perfilCliente > .vista-row-altura {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  margin-top: 0;
+}
+#bodyAdministrador.portal-cliente #perfilCliente > .vista-row-altura > [class*="col-"] {
+  min-width: 0;
+}
+#bodyAdministrador.portal-cliente #perfilCliente .panel-tabla-body.card-scroll {
+  padding: 1.1rem;
+}
+#bodyAdministrador.portal-cliente #perfilCliente #formPerfilCliente .input-style {
+  min-width: 0;
+}
+#bodyAdministrador.portal-cliente #perfilCliente #formPerfilCliente .input-style input {
+  box-sizing: border-box;
+  width: 100%;
+}
+#bodyAdministrador.portal-cliente .ordenes-cliente-layout > .panel-tabla {
+  min-width: 0;
+}
+
+/* Responsividad existente de Portal Cliente, conservada sin cambios. */
+@media (max-width: 575.98px) {
+  /* Regla de Cliente conservada sin cambios; no pertenece a OT. */
+  #bodyAdministrador.portal-cliente #ordenesCliente {
+    gap: 0.75rem;
+    padding: 0.65rem;
+  }
+
+  /* Portal Cliente: controles adaptados al ancho móvil. */
+  #bodyAdministrador.portal-cliente .seccion-cabecera {
+    align-items: stretch;
+    padding: 0.8rem;
+  }
+
+  #bodyAdministrador.portal-cliente .seccion-cabecera-titulo h5 {
+    font-size: 0.95rem;
+  }
+
+  #bodyAdministrador.portal-cliente .seccion-cabecera-acciones {
+    justify-content: stretch;
+  }
+
+  #bodyAdministrador.portal-cliente .seccion-cabecera-acciones > .btn {
+    width: 100%;
+  }
+
+  #bodyAdministrador.portal-cliente .seccion-cabecera-buscar {
+    flex-basis: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  #bodyAdministrador.portal-cliente .panel-tabla-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  #bodyAdministrador.portal-cliente .panel-tabla-acciones,
+  #bodyAdministrador.portal-cliente .panel-tabla-acciones .form-select {
+    width: 100%;
+  }
+
+  #bodyAdministrador.portal-cliente #dashboard .panel-tabla-header > .btn {
+    width: auto;
+  }
+
+  #bodyAdministrador.portal-cliente #perfilCliente .panel-tabla-body.card-scroll {
+    padding: 0.85rem;
+  }
+}
+
 /* ============================= MECÁNICO ============================= */
+
+/* Componentes compartidos de las vistas Mecánico. */
+/* ================= COMPONENTES COMPARTIDOS DEL MECÁNICO ================= */
+/*
+   Base común para Dashboard, OT, Cotizaciones, Citas y Clientes.
+   Dependencias: Bootstrap 5, colores base --color1/2/3 y tokens Mecánico.
+   Los bloques marcados como exclusivos de una vista van en su propia sección.
+*/
+
+/* Datos: diferencia visual entre el nombre del campo y su contenido. */
+.campo-mecanico-etiqueta {
+  color: #203658;
+  font-weight: 700;
+}
+.campo-mecanico-valor {
+  color: #4c5968;
+  font-weight: 400;
+}
+/* Filas y columnas: distribuyen paneles a la altura disponible. */
+.vista-row-altura {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+/* Columnas dentro de rows con vista-row-altura heredan el alto del row */
+.vista-row-altura > [class*="col-"] {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vista-row-altura > [class*="col-"] > .panel-tabla,
+  .vista-row-altura > [class*="col-"] > .d-flex {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* Scroll interno: utilidades para tarjetas y listas con límite de altura. */
+.card-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #284473 transparent;
+}
+.card-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.card-scroll::-webkit-scrollbar-thumb {
+  background: #284473;
+  border-radius: 6px;
+}
+.card-scroll::-webkit-scrollbar-thumb:hover {
+  background: #131F33;
+}
+.card-scroll-xs {
+  max-height: 120px;
+}
+.card-scroll-sm {
+  max-height: 160px;
+}
+.card-scroll-md {
+  max-height: 220px;
+}
+.card-scroll-lg {
+  max-height: 400px;
+}
+.card-scroll-flex {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+/* Cabecera de vista: título, descripción, búsqueda, filtros y acciones. */
+.seccion-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 0;
+  background: var(--superficie);
+  border: 1px solid var(--borde-suave);
+  border-radius: 10px;
+  box-shadow: var(--sombra-xs);
+  min-width: 0;
+  flex-shrink: 0;
+}
+.seccion-cabecera-titulo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.seccion-cabecera-titulo h5 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  letter-spacing: 0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seccion-cabecera-titulo h5 i {
+  color: var(--texto-principal);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+.seccion-cabecera-subtitulo {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seccion-cabecera-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+.seccion-cabecera-acciones .btn-group {
+  flex-shrink: 0;
+}
+.seccion-cabecera-acciones .btn {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  font-size: 0.75rem;
+}
+.seccion-cabecera-buscar {
+  flex: 1 1 220px;
+  min-width: 180px;
+  max-width: 320px;
+}
+/* Selector de cantidad: control de registros por página. */
+.selector-por-pagina-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.selector-por-pagina-wrap .form-select {
+  min-width: 70px;
+  padding: 4px 24px 4px 10px;
+  font-size: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--borde-suave);
+  background-color: var(--color1);
+  color: var(--texto-principal);
+  cursor: pointer;
+  transition: var(--transicion-media);
+}
+.selector-por-pagina-wrap .form-select:hover {
+  border-color: rgba(40, 68, 115, 0.35);
+  background-color: #E8EBF0;
+}
+.selector-por-pagina-wrap .form-select:focus {
+  border-color: #284473;
+  box-shadow: 0 0 0 2px rgba(40, 68, 115, 0.15);
+  outline: none;
+}
+.selector-por-pagina-wrap .input-group-text {
+  font-size: 0.75rem;
+  color: var(--texto-secundario);
+  background: var(--color2);
+  border: 1px solid var(--borde-suave);
+}
+/* Paginación: rango, botones y selector de cantidad compartidos. */
+.paginador-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+}
+.paginador-info {
+  font-size: 0.72rem;
+  color: var(--texto-secundario);
+  white-space: nowrap;
+}
+.paginacion-listado-mecanico .page-link {
+  color: var(--texto-principal);
+  border: 1px solid var(--borde-suave);
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  background: var(--color1);
+  transition: var(--transicion-media);
+}
+.paginacion-listado-mecanico .page-item:not(.disabled) .page-link:hover {
+  background: #E8EBF0;
+  border-color: rgba(40, 68, 115, 0.35);
+  color: #284473;
+}
+.paginacion-listado-mecanico .page-item.active .page-link {
+  background: #284473;
+  border-color: #284473;
+  color: #FFFFFF;
+}
+.paginacion-listado-mecanico .page-item.disabled .page-link,
+  .paginacion-listado-mecanico .page-link:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.vista-registros-mecanico .paginador-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+.vista-registros-mecanico .paginacion-listado-mecanico {
+  justify-self: center;
+}
+.vista-registros-mecanico .selector-por-pagina-wrap {
+  justify-self: end;
+}
+/* Tabla compartida: base, encabezados, filas, totales y variantes. */
+.tabla-sistema {
+  width: 100%;
+  margin-bottom: 0;
+  font-size: 0.82rem;
+  color: var(--texto-principal);
+  vertical-align: middle;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: transparent;
+}
+/* Cabecera */
+.tabla-sistema thead th {
+  background: #E1E8F2;
+  color: #203658;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  padding: 11px 9px;
+  border: none;
+  text-align: left;
+  vertical-align: middle;
+}
+/* Cuerpo */
+.tabla-sistema tbody td {
+  padding: 11px 9px;
+  color: #40516b;
+  border: none;
+  border-bottom: 1px solid #EDF0F5;
+  vertical-align: middle;
+  background: transparent;
+}
+/* Totales de tabla: distinguidos con el mismo tono claro del sistema. */
+.tabla-sistema tfoot td {
+  padding: 8px 9px;
+  border-top: 1px solid #D7E0EB;
+  color: #40516b;
+  background: #F7F9FC;
+}
+
+/* Hover de fila */
+.tabla-sistema tbody tr:hover {
+  background: #E8EBF0;
+}
+/* Última fila sin borde inferior */
+.tabla-sistema tbody tr:last-child td {
+  border-bottom: none;
+}
+/* Utilidad: truncar texto */
+.tabla-sistema .texto-corto {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Variante compacta (dashboards y tablas densas) */
+.tabla-sistema-compact {
+  font-size: 0.72rem;
+}
+.tabla-sistema-compact thead th,
+  .tabla-sistema-compact tbody td {
+  padding: 8px 8px;
+}
+/* Variante centrada (listados del admin y del mecánico) */
+.tabla-sistema-center thead th,
+  .tabla-sistema-center tbody td {
+  text-align: center;
+}
+.tabla-sistema-center thead th:first-child,
+  .tabla-sistema-center tbody td:first-child {
+  text-align: left;
+}
+/* Panel compartido: tarjeta, encabezado, cuerpo, scroll y pie. */
+.panel-tabla {
+  background: var(--color1);
+  border-radius: 14px;
+  box-shadow: var(--sombra-card);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  transition: box-shadow var(--transicion-media);
+}
+.panel-tabla:hover {
+  box-shadow: var(--sombra-card-hover);
+}
+.panel-tabla-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+/* Encabezado del listado: mantiene el contador junto al título. */
+#ordenes > .panel-tabla > .panel-tabla-header,
+#cotizaciones > .panel-tabla > .panel-tabla-header,
+#citas > .panel-tabla > .panel-tabla-header,
+#clientes > .panel-tabla > .panel-tabla-header {
+  flex-wrap: nowrap;
+}
+.vista-registros-mecanico > .panel-tabla > .panel-tabla-header > .badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.panel-tabla-titulo {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--texto-principal);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-tabla-titulo i {
+  font-size: 1.05rem;
+  color: #284473;
+  flex-shrink: 0;
+}
+.panel-tabla-acciones {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.panel-tabla-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.panel-tabla-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #284473 transparent;
+}
+/* Tablas de registros: dimensiones y desplazamiento contenidos en cada tabla. */
+
+.vista-registros-mecanico > .panel-tabla {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+.vista-registros-mecanico .panel-tabla-body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.vista-registros-mecanico .panel-tabla-body > .table-responsive,
+.vista-registros-mecanico .panel-tabla-body > .panel-tabla-scroll {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #284473 transparent;
+}
+.vista-registros-mecanico .panel-tabla-body > .table-responsive thead th,
+.vista-registros-mecanico .panel-tabla-body > .panel-tabla-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.vista-registros-mecanico .panel-tabla-body > .table-responsive > .tabla-sistema,
+.vista-registros-mecanico .panel-tabla-body > .panel-tabla-scroll > .tabla-sistema {
+  width: 100%;
+  margin-bottom: 0;
+}
+#ordenes .panel-tabla-body > .table-responsive > .tabla-sistema,
+#cotizaciones .panel-tabla-body > .table-responsive > .tabla-sistema,
+#citas .panel-tabla-body > .panel-tabla-scroll > .tabla-sistema,
+#clientes .panel-tabla-body > .panel-tabla-scroll > .tabla-sistema {
+  min-width: 720px;
+}
+.panel-tabla-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.panel-tabla-scroll::-webkit-scrollbar-thumb {
+  background: #284473;
+  border-radius: 6px;
+}
+.panel-tabla-scroll::-webkit-scrollbar-thumb:hover {
+  background: #131F33;
+}
+.panel-tabla-footer {
+  flex-shrink: 0;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--borde-suave);
+}
+/* Panel compacto: se ajusta al contenido, salvo las variantes expansivas. */
+.panel-tabla-compact {
+  padding: 14px;
+  border-radius: 12px;
+  flex: 0 1 auto;
+}
+.panel-tabla-compact .panel-tabla-header {
+  margin-bottom: 10px;
+}
+.panel-tabla-compact .panel-tabla-titulo {
+  font-size: 0.85rem;
+}
+/* Variantes de panel compacto que llenan su columna. */
+.panel-tabla-compact.h-100,
+.panel-tabla-compact.flex-grow-1 {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* ============================================================
+   BOTONES DE SERVICIOS Y PRODUCTOS
+   ============================================================ */
+.item-disponible-servicio,
+.item-disponible-producto {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.65rem !important;
+  border: 0 !important;
+  border-bottom: 1px solid #F0F2F5 !important;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: var(--texto-principal);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.item-disponible-servicio:hover,
+.item-disponible-producto:hover {
+  background: #F0F2F5;
+}
+.item-disponible-servicio .nombre-servicio,
+.item-disponible-producto .nombre-producto {
+  min-width: 0;
+  margin-bottom: 1px;
+  overflow: hidden;
+  font-size: 0.72rem !important;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item-disponible-servicio .precio-servicio,
+.item-disponible-producto .precio-producto,
+.item-disponible-precio {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: #284473 !important;
+  font-size: 0.68rem !important;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Modal de formulario: espaciado común, campos, secciones y etiquetas. */
+.modal-formulario-mecanico .modal-header {
+  padding: 1.25rem 1.5rem 0.75rem;
+}
+.modal-formulario-mecanico .modal-body {
+  padding: 1rem 1.5rem;
+}
+.modal-formulario-mecanico .modal-footer {
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem 1.25rem;
+}
+.modal-formulario-mecanico .row.g-3 {
+  --bs-gutter-x: 1rem;
+  --bs-gutter-y: 0.9rem;
+}
+.modal-formulario-mecanico .form-label {
+  margin-bottom: 0.4rem;
+  color: #405065;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.modal-formulario-mecanico .modal-body strong {
+  font-weight: 400;
+}
+.modal-formulario-mecanico .input-style {
+  min-width: 0;
+}
+.modal-formulario-mecanico .input-style select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 16px 34px 4px 12px;
+  color: #16202E;
+  background-color: #f7f8fa;
+  border: 1.5px solid rgba(22, 32, 46, 0.2);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.82rem;
+  transition: all 0.25s ease;
+}
+.modal-formulario-mecanico .input-style select:focus {
+  background-color: #FFFFFF;
+  border-color: #003263;
+  box-shadow: 0 0 0 3px rgba(0, 75, 204, 0.08);
+  outline: none;
+}
+.modal-formulario-mecanico .input-style select:focus ~ label,
+  .modal-formulario-mecanico .input-style select:valid ~ label {
+  transform: translateY(-50%) translateY(-8px) scale(0.75);
+  color: #003263;
+  font-weight: 500;
+}
+.modal-formulario-mecanico .modal-seccion-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.9rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--borde-suave);
+  color: #284473;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.modal-formulario-mecanico .modal-seccion-titulo i {
+  font-size: 0.9rem;
+}
+.modal-detalle-mecanico .modal-body > .row.g-3.mb-3 {
+  margin-right: 0;
+  margin-left: 0;
+  padding: 0.85rem;
+  border: 1px solid var(--borde-suave);
+  border-radius: 10px;
+  background: #f7f8fa;
+}
+.modal-detalle-mecanico .modal-seccion-titulo {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--borde-suave);
+  color: #284473;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.modal-detalle-mecanico .modal-seccion-titulo-compact {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.modal-detalle-mecanico .modal-body strong {
+  font-weight: 400;
+}
+.datos-modal-mecanico-fila {
+  display: grid;
+  grid-template-columns: minmax(105px, 34%) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.4rem 0;
+  line-height: 1.4;
+}
+.datos-modal-mecanico-fila > span:first-child {
+  color: #203658;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.datos-modal-mecanico-fila > span:last-child {
+  min-width: 0;
+  color: #64748b;
+  font-size: 0.86rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.datos-modal-mecanico-fila > span.badge.bg-warning { color: #ffffff !important; background: #d49f00 !important; }
+.datos-modal-mecanico-fila > span.badge.bg-primary { color: #ffffff !important; background: #1D5FA0 !important; }
+.datos-modal-mecanico-fila > span.badge.bg-info { color: #ffffff !important; background: #F57C00 !important; }
+.datos-modal-mecanico-fila > span.badge.bg-success { color: #ffffff !important; background: #11A900 !important; }
+.datos-modal-mecanico-fila > span.badge.bg-danger { color: #ffffff !important; background: #D11400 !important; }
+.datos-modal-mecanico-fila > span.badge.bg-secondary { color: #435166 !important; background: #DCE2EA !important; }
+.datos-modal-mecanico-fila > .badge:not(.badge-estado) {
+  justify-self: start;
+  color: #fff;
+}
+
+.modal-registros-mecanico .modal-body {
+  overflow-x: hidden;
+}
+.modal-registros-mecanico .vista-row-altura {
+  flex: 0 0 auto;
+  height: auto;
+}
+.modal-registros-mecanico .vista-row-altura > [class*="col-"] {
+  height: auto;
+}
+.modal-registros-mecanico .panel-tabla,
+  .modal-registros-mecanico .panel-tabla-body,
+  .modal-registros-mecanico .panel-tabla-scroll,
+  .modal-registros-mecanico .ordenes-panel-scroll {
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+.modal-registros-mecanico .modal-ordenes-mecanico-contenido .seccion-cabecera-titulo,
+  .modal-registros-mecanico .modal-cotizaciones-mecanico-contenido .seccion-cabecera-titulo,
+  .modal-registros-mecanico .modal-ordenes-mecanico-contenido .seccion-cabecera .btn-group,
+  .modal-registros-mecanico .modal-cotizaciones-mecanico-contenido .seccion-cabecera .btn-group {
+  display: none;
+}
+.modal-registros-mecanico .modal-ordenes-mecanico-contenido .seccion-cabecera-acciones,
+  .modal-registros-mecanico .modal-cotizaciones-mecanico-contenido .seccion-cabecera-acciones {
+  width: 100%;
+  justify-content: flex-start;
+}
+/* Cabeceras y controles de los listados del portal mecánico. */
+.vista-registros-mecanico > .seccion-cabecera {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+.vista-registros-mecanico .seccion-cabecera-titulo {
+  min-width: 0;
+}
+.vista-registros-mecanico .seccion-cabecera-acciones {
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.vista-registros-mecanico .seccion-cabecera-buscar {
+  flex: 0 1 280px;
+  width: 280px;
+  min-width: 180px;
+  max-width: 320px;
+}
+.vista-registros-mecanico .seccion-cabecera-acciones > .btn {
+  flex: 0 0 auto;
+  min-height: 38px;
+  white-space: nowrap;
+}
+.vista-registros-mecanico .seccion-cabecera-acciones-filtros > .btn-group {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+/* Estado persistente y hover compartido por los filtros de OT y cotizaciones. */
+.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado,
+  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado {
+  border: 1px solid #C9D5E5;
+  background: #FFFFFF;
+  color: #284473;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado:hover:not(.active),
+  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado:hover:not(.active) {
+  border-color: #9FB2CC;
+  background: #EAF0F8;
+  color: #203658;
+}
+.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado.active,
+  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado.active:hover,
+  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado.active,
+  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado.active:hover {
+  border-color: #284473;
+  background: #284473;
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(40, 68, 115, 0.18);
+}
+.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado:focus-visible,
+  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado:focus-visible {
+  position: relative;
+  z-index: 2;
+  outline: 3px solid rgba(40, 68, 115, 0.2);
+  outline-offset: 2px;
+}
+
+/* Paneles de listado: mismo crecimiento y mínimos en las vistas de registro. */
+#cotizaciones > .panel-tabla,
+#citas > .panel-tabla,
+#agenda > .panel-tabla,
+#clientes > .panel-tabla {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Búsqueda: lupa integrada y entrada alineada en todas las vistas de registro. */
+#ordenes .seccion-cabecera-buscar.campo-busqueda-mecanico,
+#cotizaciones .seccion-cabecera-buscar.campo-busqueda-mecanico,
+#citas .seccion-cabecera-buscar.campo-busqueda-mecanico,
+#clientes .seccion-cabecera-buscar.campo-busqueda-mecanico {
+  position: relative;
+  min-width: 0;
+}
+#ordenes .seccion-cabecera-buscar .campo-busqueda-mecanico-icono,
+#cotizaciones .seccion-cabecera-buscar .campo-busqueda-mecanico-icono,
+#citas .seccion-cabecera-buscar .campo-busqueda-mecanico-icono,
+#clientes .seccion-cabecera-buscar .campo-busqueda-mecanico-icono {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0.75rem;
+  transform: translateY(-50%);
+  color: #758195;
+  pointer-events: none;
+}
+#ordenes .seccion-cabecera-buscar .form-control,
+#cotizaciones .seccion-cabecera-buscar .form-control,
+#citas .seccion-cabecera-buscar .form-control,
+#clientes .seccion-cabecera-buscar .form-control {
+  width: 100%;
+  min-width: 0;
+  padding-left: 2.15rem;
+  border-radius: 10px;
+}
+
+/* ================= ADMINISTRACIÓN ================= */
+
+/* ==========================================
+   DASHBOARD AGL
+========================================== */
+
+.dashboard {
+    --agl-primary: #254a78;
+    --agl-text: #172b4d;
+    --agl-muted: #65748b;
+
+    background: #f5f7fb;
+    padding: 18px;
+    min-height: 100%;
+    color: var(--agl-text);
+    font-family: inherit;
+}
+
+/* ==========================================
+   BANNER
+========================================== */
+
+.dashboard .dashboard-banner {
+    min-height: 180px;
+    border-radius: 14px;
+    padding: 30px 40px;
+
+    display: flex;
+    align-items: center;
+    /* justify-content: space-between; */
+    justify-content: space-around;
+    gap: 25px;
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(232, 242, 255, 0.98) 0%,
+            rgba(232, 242, 255, 0.94) 55%,
+            rgba(232, 242, 255, 0.45) 100%
+        ),
+        url('/img/industria_automotriz.jpg')
+        right center / auto 220% no-repeat;
+
+    overflow: hidden;
+}
+
+.dashboard .dashboard-bienvenida {
+    max-width: 550px;
+}
+
+.dashboard .dashboard-bienvenida span {
+    font-size: 20px;
+}
+
+.dashboard .dashboard-bienvenida h2 {
+    font-size: 29px;
+    font-weight: 750;
+    margin: 3px 0 12px;
+    color: #102447;
+}
+
+.dashboard .dashboard-bienvenida p {
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+    color: #344e70;
+}
+
+.dashboard .dashboard-logo {
+    flex-shrink: 0;
+    width: 150px;
+    text-align: center;
+}
+
+.dashboard .dashboard-logo img {
+    width: 100%;
+    max-height: 135px;
+    object-fit: contain;
+}
+
+/* ==========================================
+   TARJETAS ESTADÍSTICAS
+========================================== */
+
+.dashboard .dashboard-estadisticas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 18px;
+    margin-bottom: 15px;
+}
+
+.dashboard .dashboard-stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px 18px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    min-width: 0;
+    box-shadow: 0 4px 20px rgba(20, 50, 90, .04);
+}
+
+.dashboard .stat-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 26px;
+}
+
+.dashboard .azul {
+    background: #e2efff;
+    color: #1672ed;
+}
+
+.dashboard .verde {
+    background: #dff7eb;
+    color: #06a66a;
+}
+
+.dashboard .naranja {
+    background: #fff0e4;
+    color: #ff7416;
+}
+
+.dashboard .morado {
+    background: #f0e5ff;
+    color: #7938ee;
+}
+
+.dashboard .stat-contenido {
+    min-width: 0;
+}
+
+.dashboard .stat-contenido h3 {
+    font-size: 27px;
+    font-weight: 750;
+    margin: 0;
+    color: #102447;
+}
+
+.dashboard .stat-contenido p {
+    font-size: 13px;
+    margin: 3px 0 7px;
+    color: #425775;
+}
+
+.dashboard .stat-contenido span {
+    font-size: 11px;
+    color: #7b899d;
+}
+
+/* ==========================================
+   SECCIONES
+========================================== */
+
+.dashboard .dashboard-seccion {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 4px 20px rgba(20, 50, 90, .04);
+}
+
+.dashboard .dashboard-seccion-titulo {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard .dashboard-seccion-titulo i {
+    color: #285a9b;
+    font-size: 18px;
+}
+
+/* ==========================================
+   ACCIONES RÁPIDAS
+========================================== */
+
+.dashboard .dashboard-acciones {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-top: 20px;
+}
+
+.dashboard .dashboard-accion {
+    border: none;
+    border-radius: 12px;
+    padding: 17px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: transform .2s, box-shadow .2s;
+}
+
+.dashboard .dashboard-accion:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(20, 50, 90, .09);
+}
+
+.dashboard .accion-azul {
+    background: #f0f6ff;
+}
+
+.dashboard .accion-verde {
+    background: #f0faf6;
+}
+
+.dashboard .accion-naranja {
+    background: #fff8f2;
+}
+
+.dashboard .accion-morado {
+    background: #f8f5ff;
+}
+
+.dashboard .accion-icono {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 23px;
+}
+
+.dashboard .accion-azul .accion-icono {
+    background: #dceaff;
+    color: #1672ed;
+}
+
+.dashboard .accion-verde .accion-icono {
+    background: #d9f4e6;
+    color: #06a66a;
+}
+
+.dashboard .accion-naranja .accion-icono {
+    background: #ffebdb;
+    color: #ff7416;
+}
+
+.dashboard .accion-morado .accion-icono {
+    background: #eee3ff;
+    color: #7938ee;
+}
+
+.dashboard .accion-texto {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard .accion-texto strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.dashboard .accion-texto small {
+    display: block;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #60718a;
+}
+
+.dashboard .accion-flecha {
+    color: #617996;
+    font-size: 13px;
+}
+
+/* ==========================================
+   TABLAS
+========================================== */
+
+.dashboard .dashboard-actividad {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 15px;
+}
+
+.dashboard .dashboard-tabla-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.dashboard .dashboard-ver-todos {
+    border: none;
+    background: transparent;
+    color: #1672ed;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.dashboard .dashboard-ver-todos:hover {
+    text-decoration: underline;
+}
+
+.dashboard .dashboard-tabla {
+    width: 100%;
+    margin-bottom: 0;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.dashboard .dashboard-tabla thead th {
+    background: #f2f5f9;
+    color: #203658;
+    font-weight: 700;
+    padding: 11px 9px;
+    white-space: nowrap;
+    border: none;
+}
+
+.dashboard .dashboard-tabla tbody td {
+    padding: 11px 9px;
+    color: #40516b;
+    border-color: #edf0f5;
+}
+
+.dashboard .dashboard-tabla .texto-corto {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 1250px) {
+
+    .dashboard .dashboard-estadisticas,
+    .dashboard .dashboard-acciones {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard .dashboard-actividad {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .dashboard {
+        padding: 12px;
+    }
+
+    .dashboard .dashboard-banner {
+        padding: 24px;
+        min-height: 160px;
+    }
+
+    .dashboard .dashboard-logo {
+        display: none;
+    }
+
+    .dashboard .dashboard-bienvenida h2 {
+        font-size: 24px;
+    }
+
+    .dashboard .dashboard-estadisticas,
+    .dashboard .dashboard-acciones {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard .dashboard-seccion {
+        padding: 15px;
+    }
+
+    .dashboard .dashboard-tabla-header {
+        align-items: flex-start;
+    }
+}
 
 /* ---------------- GENERAL DEL PORTAL ---------------- */
 
-/* Sidebar sobre las tablas y su fondo de cierre en móvil. */
+/* El sidebar del portal Mecánico se mantiene sobre el contenido. */
 #sideMenu {
   z-index: 1051;
-}
-.menu-fondo {
-  display: none;
-}
-#bodyAdministrador.body-expandido {
-  margin-left: var(--width);
-}
-
-@media (max-width: 767.98px) {
-  /* El menú fijo debe seguir el alto visible del dispositivo al cambiar el viewport. */
-  #sideMenu {
-    height: 100vh;
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #bodyAdministrador.body-expandido {
-    margin-left: var(--width-collapsed);
-  }
-
-  #sideMenu.menu-expandido {
-    width: min(var(--width), calc(100vw - 1rem));
-    height: 100vh;
-    height: 100dvh;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #sideMenu.menu-expandido #menuItems {
-    overflow: visible;
-  }
-
-  #sideMenu.menu-expandido #menuItems .item {
-    width: 100%;
-  }
-
-  #bodyAdministrador.body-expandido > .menu-fondo {
-    position: fixed;
-    z-index: 1050;
-    inset: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: rgba(19, 31, 51, 0.42);
-  }
-
-  body.menu-movil-abierto {
-    overflow: hidden;
-  }
-}
-
-/* Estructura del portal Mecánico: mantiene el header y limita el scroll al contenido. */
-#bodyAdministrador {
-  height: 100vh;
-  min-width: 0;
-  overflow: hidden;
 }
 
 /* El contenedor principal distribuye header y vista en el alto de la ventana. */
@@ -1483,944 +3172,6 @@ main#dashboard #tablaOrdenesPendientes td {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Portal Cliente: contenedor de sus órdenes; regla existente, independiente de OT Mecánico. */
-#bodyAdministrador.portal-cliente #ordenesCliente {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 1rem;
-  width: 100%;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  max-height: 100%;
-  padding: 1.25rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-}
-
-/* ================= COMPONENTES COMPARTIDOS DEL MECÁNICO ================= */
-/*
-   Base común para Dashboard, OT, Cotizaciones, Citas y Clientes.
-   Dependencias: Bootstrap 5, colores base --color1/2/3 y tokens Mecánico.
-   Los bloques marcados como exclusivos de una vista van en su propia sección.
-*/
-
-/* Datos: diferencia visual entre el nombre del campo y su contenido. */
-.campo-mecanico-etiqueta {
-  color: #203658;
-  font-weight: 700;
-}
-.campo-mecanico-valor {
-  color: #4c5968;
-  font-weight: 400;
-}
-/* Filas y columnas: distribuyen paneles a la altura disponible. */
-.vista-row-altura {
-  flex: 1 1 auto;
-  min-height: 0;
-  height: auto;
-}
-/* Columnas dentro de rows con vista-row-altura heredan el alto del row */
-.vista-row-altura > [class*="col-"] {
-  height: 100%;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-.vista-row-altura > [class*="col-"] > .panel-tabla,
-  .vista-row-altura > [class*="col-"] > .d-flex {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-/* Scroll interno: utilidades para tarjetas y listas con límite de altura. */
-.card-scroll {
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #284473 transparent;
-}
-.card-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.card-scroll::-webkit-scrollbar-thumb {
-  background: #284473;
-  border-radius: 6px;
-}
-.card-scroll::-webkit-scrollbar-thumb:hover {
-  background: #131F33;
-}
-.card-scroll-xs {
-  max-height: 120px;
-}
-.card-scroll-sm {
-  max-height: 160px;
-}
-.card-scroll-md {
-  max-height: 220px;
-}
-.card-scroll-lg {
-  max-height: 400px;
-}
-.card-scroll-flex {
-  flex: 1 1 auto;
-  min-height: 0;
-  max-height: none;
-}
-/* Cabecera de vista: título, descripción, búsqueda, filtros y acciones. */
-.seccion-cabecera {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  margin-bottom: 0;
-  background: var(--superficie);
-  border: 1px solid var(--borde-suave);
-  border-radius: 10px;
-  box-shadow: var(--sombra-xs);
-  min-width: 0;
-  flex-shrink: 0;
-}
-.seccion-cabecera-titulo {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1 1 auto;
-}
-.seccion-cabecera-titulo h5 {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--texto-principal);
-  letter-spacing: 0.01em;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.seccion-cabecera-titulo h5 i {
-  color: var(--texto-principal);
-  opacity: 0.85;
-  flex-shrink: 0;
-}
-.seccion-cabecera-subtitulo {
-  font-size: 0.75rem;
-  color: var(--texto-secundario);
-  margin-top: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.seccion-cabecera-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  min-width: 0;
-}
-.seccion-cabecera-acciones .btn-group {
-  flex-shrink: 0;
-}
-.seccion-cabecera-acciones .btn {
-  flex-shrink: 0;
-  padding: 6px 14px;
-  font-size: 0.75rem;
-}
-.seccion-cabecera-buscar {
-  flex: 1 1 220px;
-  min-width: 180px;
-  max-width: 320px;
-}
-/* Selector de cantidad: control de registros por página. */
-.selector-por-pagina-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-.selector-por-pagina-wrap .form-select {
-  min-width: 70px;
-  padding: 4px 24px 4px 10px;
-  font-size: 0.75rem;
-  border-radius: 6px;
-  border: 1px solid var(--borde-suave);
-  background-color: var(--color1);
-  color: var(--texto-principal);
-  cursor: pointer;
-  transition: var(--transicion-media);
-}
-.selector-por-pagina-wrap .form-select:hover {
-  border-color: rgba(40, 68, 115, 0.35);
-  background-color: #E8EBF0;
-}
-.selector-por-pagina-wrap .form-select:focus {
-  border-color: #284473;
-  box-shadow: 0 0 0 2px rgba(40, 68, 115, 0.15);
-  outline: none;
-}
-.selector-por-pagina-wrap .input-group-text {
-  font-size: 0.75rem;
-  color: var(--texto-secundario);
-  background: var(--color2);
-  border: 1px solid var(--borde-suave);
-}
-/* Paginación: rango, botones y selector de cantidad compartidos. */
-.paginador-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 8px 0;
-}
-.paginador-info {
-  font-size: 0.72rem;
-  color: var(--texto-secundario);
-  white-space: nowrap;
-}
-.paginacion-listado-mecanico .page-link {
-  color: var(--texto-principal);
-  border: 1px solid var(--borde-suave);
-  padding: 4px 10px;
-  font-size: 0.78rem;
-  background: var(--color1);
-  transition: var(--transicion-media);
-}
-.paginacion-listado-mecanico .page-item:not(.disabled) .page-link:hover {
-  background: #E8EBF0;
-  border-color: rgba(40, 68, 115, 0.35);
-  color: #284473;
-}
-.paginacion-listado-mecanico .page-item.active .page-link {
-  background: #284473;
-  border-color: #284473;
-  color: #FFFFFF;
-}
-.paginacion-listado-mecanico .page-item.disabled .page-link,
-  .paginacion-listado-mecanico .page-link:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.vista-registros-mecanico .paginador-wrap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 0.75rem;
-  width: 100%;
-}
-.vista-registros-mecanico .paginacion-listado-mecanico {
-  justify-self: center;
-}
-.vista-registros-mecanico .selector-por-pagina-wrap {
-  justify-self: end;
-}
-/* Tabla compartida: base, encabezados, filas, totales y variantes. */
-.tabla-sistema {
-  width: 100%;
-  margin-bottom: 0;
-  font-size: 0.82rem;
-  color: var(--texto-principal);
-  vertical-align: middle;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: transparent;
-}
-/* Cabecera */
-.tabla-sistema thead th {
-  background: #E1E8F2;
-  color: #203658;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: normal;
-  text-transform: none;
-  white-space: nowrap;
-  padding: 11px 9px;
-  border: none;
-  text-align: left;
-  vertical-align: middle;
-}
-/* Cuerpo */
-.tabla-sistema tbody td {
-  padding: 11px 9px;
-  color: #40516b;
-  border: none;
-  border-bottom: 1px solid #EDF0F5;
-  vertical-align: middle;
-  background: transparent;
-}
-/* Totales de tabla: distinguidos con el mismo tono claro del sistema. */
-.tabla-sistema tfoot td {
-  padding: 8px 9px;
-  border-top: 1px solid #D7E0EB;
-  color: #40516b;
-  background: #F7F9FC;
-}
-
-/* Hover de fila */
-.tabla-sistema tbody tr:hover {
-  background: #E8EBF0;
-}
-/* Última fila sin borde inferior */
-.tabla-sistema tbody tr:last-child td {
-  border-bottom: none;
-}
-/* Utilidad: truncar texto */
-.tabla-sistema .texto-corto {
-  max-width: 170px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Variante compacta (dashboards y tablas densas) */
-.tabla-sistema-compact {
-  font-size: 0.72rem;
-}
-.tabla-sistema-compact thead th,
-  .tabla-sistema-compact tbody td {
-  padding: 8px 8px;
-}
-/* Variante centrada (listados del admin y del mecánico) */
-.tabla-sistema-center thead th,
-  .tabla-sistema-center tbody td {
-  text-align: center;
-}
-.tabla-sistema-center thead th:first-child,
-  .tabla-sistema-center tbody td:first-child {
-  text-align: left;
-}
-/* Panel compartido: tarjeta, encabezado, cuerpo, scroll y pie. */
-.panel-tabla {
-  background: var(--color1);
-  border-radius: 14px;
-  box-shadow: var(--sombra-card);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  transition: box-shadow var(--transicion-media);
-}
-.panel-tabla:hover {
-  box-shadow: var(--sombra-card-hover);
-}
-.panel-tabla-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-/* Encabezado del listado: mantiene el contador junto al título. */
-#ordenes > .panel-tabla > .panel-tabla-header,
-#cotizaciones > .panel-tabla > .panel-tabla-header,
-#citas > .panel-tabla > .panel-tabla-header,
-#clientes > .panel-tabla > .panel-tabla-header {
-  flex-wrap: nowrap;
-}
-.vista-registros-mecanico > .panel-tabla > .panel-tabla-header > .badge {
-  flex: 0 0 auto;
-  margin-left: auto;
-}
-.panel-tabla-titulo {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: var(--texto-principal);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.panel-tabla-titulo i {
-  font-size: 1.05rem;
-  color: #284473;
-  flex-shrink: 0;
-}
-.panel-tabla-acciones {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  flex-wrap: wrap;
-  min-width: 0;
-}
-.panel-tabla-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-.panel-tabla-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: #284473 transparent;
-}
-/* Tablas de registros: dimensiones y desplazamiento contenidos en cada tabla. */
-
-.vista-registros-mecanico > .panel-tabla {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-.vista-registros-mecanico .panel-tabla-body {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-}
-.vista-registros-mecanico .panel-tabla-body > .table-responsive,
-.vista-registros-mecanico .panel-tabla-body > .panel-tabla-scroll {
-  display: block;
-  flex: 1 1 auto;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #284473 transparent;
-}
-.vista-registros-mecanico .panel-tabla-body > .table-responsive thead th,
-.vista-registros-mecanico .panel-tabla-body > .panel-tabla-scroll thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-}
-.vista-registros-mecanico .panel-tabla-body > .table-responsive > .tabla-sistema,
-.vista-registros-mecanico .panel-tabla-body > .panel-tabla-scroll > .tabla-sistema {
-  width: 100%;
-  margin-bottom: 0;
-}
-#ordenes .panel-tabla-body > .table-responsive > .tabla-sistema,
-#cotizaciones .panel-tabla-body > .table-responsive > .tabla-sistema,
-#citas .panel-tabla-body > .panel-tabla-scroll > .tabla-sistema,
-#clientes .panel-tabla-body > .panel-tabla-scroll > .tabla-sistema {
-  min-width: 720px;
-}
-.panel-tabla-scroll::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.panel-tabla-scroll::-webkit-scrollbar-thumb {
-  background: #284473;
-  border-radius: 6px;
-}
-.panel-tabla-scroll::-webkit-scrollbar-thumb:hover {
-  background: #131F33;
-}
-.panel-tabla-footer {
-  flex-shrink: 0;
-  padding-top: 12px;
-  margin-top: 12px;
-  border-top: 1px solid var(--borde-suave);
-}
-/* Panel compacto: se ajusta al contenido, salvo las variantes expansivas. */
-.panel-tabla-compact {
-  padding: 14px;
-  border-radius: 12px;
-  flex: 0 1 auto;
-}
-.panel-tabla-compact .panel-tabla-header {
-  margin-bottom: 10px;
-}
-.panel-tabla-compact .panel-tabla-titulo {
-  font-size: 0.85rem;
-}
-/* Variantes de panel compacto que llenan su columna. */
-.panel-tabla-compact.h-100,
-.panel-tabla-compact.flex-grow-1 {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-/* ============================================================
-   BOTONES DE SERVICIOS Y PRODUCTOS
-   ============================================================ */
-.item-disponible-servicio,
-.item-disponible-producto {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 0.65rem !important;
-  border: 0 !important;
-  border-bottom: 1px solid #F0F2F5 !important;
-  border-radius: 6px;
-  background: #FFFFFF;
-  color: var(--texto-principal);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-.item-disponible-servicio:hover,
-.item-disponible-producto:hover {
-  background: #F0F2F5;
-}
-.item-disponible-servicio .nombre-servicio,
-.item-disponible-producto .nombre-producto {
-  min-width: 0;
-  margin-bottom: 1px;
-  overflow: hidden;
-  font-size: 0.72rem !important;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.item-disponible-servicio .precio-servicio,
-.item-disponible-producto .precio-producto,
-.item-disponible-precio {
-  flex: 0 0 auto;
-  margin-left: auto;
-  color: #284473 !important;
-  font-size: 0.68rem !important;
-  font-weight: 600;
-  line-height: 1.1;
-  text-align: right;
-  white-space: nowrap;
-}
-
-/* Acciones por icono: tamaño, foco y variantes de color reutilizables. */
-.btn-accion-icono {
-  --color-accion: #284473;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--color-accion);
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: var(--color-accion);
-  line-height: 1;
-  transition: all 0.2s ease;
-}
-.btn-accion-icono:hover {
-  transform: translateY(-1px);
-  border-color: var(--color-accion);
-  background: var(--color-accion);
-  color: #FFFFFF;
-  box-shadow: 0 3px 8px rgba(19, 31, 51, 0.18);
-}
-.btn-accion-icono:focus-visible {
-  outline: 3px solid rgba(40, 68, 115, 0.2);
-  outline-offset: 2px;
-}
-.btn-accion-icono-primario {
-  --color-accion: #284473;
-}
-.btn-accion-icono-exito {
-  --color-accion: #16803C;
-}
-.btn-accion-icono-aviso {
-  --color-accion: #A65E00;
-}
-.btn-accion-icono-peligro {
-  --color-accion: #CC0000;
-}
-/* Modal de formulario: espaciado común, campos, secciones y etiquetas. */
-.modal-formulario-mecanico .modal-header {
-  padding: 1.25rem 1.5rem 0.75rem;
-}
-.modal-formulario-mecanico .modal-body {
-  padding: 1rem 1.5rem;
-}
-.modal-formulario-mecanico .modal-footer {
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem 1.25rem;
-}
-.modal-formulario-mecanico .row.g-3 {
-  --bs-gutter-x: 1rem;
-  --bs-gutter-y: 0.9rem;
-}
-.modal-formulario-mecanico .form-label {
-  margin-bottom: 0.4rem;
-  color: #405065;
-  font-size: 0.78rem;
-  font-weight: 500;
-}
-.modal-formulario-mecanico .modal-body strong {
-  font-weight: 400;
-}
-.modal-formulario-mecanico .input-style {
-  min-width: 0;
-}
-.modal-formulario-mecanico .input-style select {
-  box-sizing: border-box;
-  width: 100%;
-  height: 40px;
-  padding: 16px 34px 4px 12px;
-  color: #16202E;
-  background-color: #f7f8fa;
-  border: 1.5px solid rgba(22, 32, 46, 0.2);
-  border-radius: 10px;
-  font: inherit;
-  font-size: 0.82rem;
-  transition: all 0.25s ease;
-}
-.modal-formulario-mecanico .input-style select:focus {
-  background-color: #FFFFFF;
-  border-color: #003263;
-  box-shadow: 0 0 0 3px rgba(0, 75, 204, 0.08);
-  outline: none;
-}
-.modal-formulario-mecanico .input-style select:focus ~ label,
-  .modal-formulario-mecanico .input-style select:valid ~ label {
-  transform: translateY(-50%) translateY(-8px) scale(0.75);
-  color: #003263;
-  font-weight: 500;
-}
-.modal-formulario-mecanico .modal-seccion-titulo {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0 0 0.9rem;
-  padding-bottom: 0.55rem;
-  border-bottom: 1px solid var(--borde-suave);
-  color: #284473;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-}
-.modal-formulario-mecanico .modal-seccion-titulo i {
-  font-size: 0.9rem;
-}
-.modal-detalle-mecanico .modal-body > .row.g-3.mb-3 {
-  margin-right: 0;
-  margin-left: 0;
-  padding: 0.85rem;
-  border: 1px solid var(--borde-suave);
-  border-radius: 10px;
-  background: #f7f8fa;
-}
-.modal-detalle-mecanico .modal-seccion-titulo {
-  display: flex;
-  align-items: center;
-  gap: 0.45rem;
-  margin: 0 0 0.75rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--borde-suave);
-  color: #284473;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.045em;
-  text-transform: uppercase;
-}
-.modal-detalle-mecanico .modal-seccion-titulo-compact {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-.modal-detalle-mecanico .modal-body strong {
-  font-weight: 400;
-}
-.datos-modal-mecanico-fila {
-  display: grid;
-  grid-template-columns: minmax(105px, 34%) minmax(0, 1fr);
-  align-items: start;
-  gap: 0.65rem;
-  min-width: 0;
-  padding: 0.4rem 0;
-  line-height: 1.4;
-}
-.datos-modal-mecanico-fila > span:first-child {
-  color: #203658;
-  font-size: 0.78rem;
-  font-weight: 600;
-}
-.datos-modal-mecanico-fila > span:last-child {
-  min-width: 0;
-  color: #64748b;
-  font-size: 0.86rem;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-.datos-modal-mecanico-fila > span.badge.bg-warning { color: #ffffff !important; background: #d49f00 !important; }
-.datos-modal-mecanico-fila > span.badge.bg-primary { color: #ffffff !important; background: #1D5FA0 !important; }
-.datos-modal-mecanico-fila > span.badge.bg-info { color: #ffffff !important; background: #F57C00 !important; }
-.datos-modal-mecanico-fila > span.badge.bg-success { color: #ffffff !important; background: #11A900 !important; }
-.datos-modal-mecanico-fila > span.badge.bg-danger { color: #ffffff !important; background: #D11400 !important; }
-.datos-modal-mecanico-fila > span.badge.bg-secondary { color: #435166 !important; background: #DCE2EA !important; }
-.datos-modal-mecanico-fila > .badge:not(.badge-estado) {
-  justify-self: start;
-  color: #fff;
-}
-
-.modal-registros-mecanico .modal-body {
-  overflow-x: hidden;
-}
-.modal-registros-mecanico .vista-row-altura {
-  flex: 0 0 auto;
-  height: auto;
-}
-.modal-registros-mecanico .vista-row-altura > [class*="col-"] {
-  height: auto;
-}
-.modal-registros-mecanico .panel-tabla,
-  .modal-registros-mecanico .panel-tabla-body,
-  .modal-registros-mecanico .panel-tabla-scroll,
-  .modal-registros-mecanico .ordenes-panel-scroll {
-  height: auto;
-  max-height: none;
-  overflow: visible;
-}
-.modal-registros-mecanico .modal-ordenes-mecanico-contenido .seccion-cabecera-titulo,
-  .modal-registros-mecanico .modal-cotizaciones-mecanico-contenido .seccion-cabecera-titulo,
-  .modal-registros-mecanico .modal-ordenes-mecanico-contenido .seccion-cabecera .btn-group,
-  .modal-registros-mecanico .modal-cotizaciones-mecanico-contenido .seccion-cabecera .btn-group {
-  display: none;
-}
-.modal-registros-mecanico .modal-ordenes-mecanico-contenido .seccion-cabecera-acciones,
-  .modal-registros-mecanico .modal-cotizaciones-mecanico-contenido .seccion-cabecera-acciones {
-  width: 100%;
-  justify-content: flex-start;
-}
-/* Cabeceras y controles de los listados del portal mecánico. */
-.vista-registros-mecanico > .seccion-cabecera {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem;
-}
-.vista-registros-mecanico .seccion-cabecera-titulo {
-  min-width: 0;
-}
-.vista-registros-mecanico .seccion-cabecera-acciones {
-  min-width: 0;
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-.vista-registros-mecanico .seccion-cabecera-buscar {
-  flex: 0 1 280px;
-  width: 280px;
-  min-width: 180px;
-  max-width: 320px;
-}
-.vista-registros-mecanico .seccion-cabecera-acciones > .btn {
-  flex: 0 0 auto;
-  min-height: 38px;
-  white-space: nowrap;
-}
-.vista-registros-mecanico .seccion-cabecera-acciones-filtros > .btn-group {
-  flex: 0 0 auto;
-  white-space: nowrap;
-}
-/* Estado persistente y hover compartido por los filtros de OT y cotizaciones. */
-.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado,
-  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado {
-  border: 1px solid #C9D5E5;
-  background: #FFFFFF;
-  color: #284473;
-  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
-}
-.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado:hover:not(.active),
-  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado:hover:not(.active) {
-  border-color: #9FB2CC;
-  background: #EAF0F8;
-  color: #203658;
-}
-.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado.active,
-  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado.active:hover,
-  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado.active,
-  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado.active:hover {
-  border-color: #284473;
-  background: #284473;
-  color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(40, 68, 115, 0.18);
-}
-.vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-orden-listado:focus-visible,
-  .vista-registros-mecanico .seccion-cabecera-acciones-filtros .filtro-cotizacion-listado:focus-visible {
-  position: relative;
-  z-index: 2;
-  outline: 3px solid rgba(40, 68, 115, 0.2);
-  outline-offset: 2px;
-}
-
-/* Paneles de listado: mismo crecimiento y mínimos en las vistas de registro. */
-#cotizaciones > .panel-tabla,
-#citas > .panel-tabla,
-#agenda > .panel-tabla,
-#clientes > .panel-tabla {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-}
-
-/* Búsqueda: lupa integrada y entrada alineada en todas las vistas de registro. */
-#ordenes .seccion-cabecera-buscar.campo-busqueda-mecanico,
-#cotizaciones .seccion-cabecera-buscar.campo-busqueda-mecanico,
-#citas .seccion-cabecera-buscar.campo-busqueda-mecanico,
-#clientes .seccion-cabecera-buscar.campo-busqueda-mecanico {
-  position: relative;
-  min-width: 0;
-}
-#ordenes .seccion-cabecera-buscar .campo-busqueda-mecanico-icono,
-#cotizaciones .seccion-cabecera-buscar .campo-busqueda-mecanico-icono,
-#citas .seccion-cabecera-buscar .campo-busqueda-mecanico-icono,
-#clientes .seccion-cabecera-buscar .campo-busqueda-mecanico-icono {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 0.75rem;
-  transform: translateY(-50%);
-  color: #758195;
-  pointer-events: none;
-}
-#ordenes .seccion-cabecera-buscar .form-control,
-#cotizaciones .seccion-cabecera-buscar .form-control,
-#citas .seccion-cabecera-buscar .form-control,
-#clientes .seccion-cabecera-buscar .form-control {
-  width: 100%;
-  min-width: 0;
-  padding-left: 2.15rem;
-  border-radius: 10px;
-}
-
-/* ================= PORTAL CLIENTE: REGLAS EXISTENTES ================= */
-/* Estas reglas son propias del rol Cliente y se mantienen separadas del bloque Mecánico. */
-#bodyAdministrador.portal-cliente .seccion-cabecera {
-  align-items: center;
-  padding: 0.9rem 1.1rem;
-}
-#bodyAdministrador.portal-cliente .seccion-cabecera-titulo h5,
-  #bodyAdministrador.portal-cliente .seccion-cabecera-subtitulo {
-  white-space: normal;
-}
-#bodyAdministrador.portal-cliente .seccion-cabecera-acciones {
-  justify-content: flex-end;
-}
-/* Dashboard del portal Cliente: accesos y tarjetas informativas. */
-#bodyAdministrador.portal-cliente #dashboard > .seccion-cabecera {
-  flex: 0 0 auto;
-}
-#bodyAdministrador.portal-cliente #dashboard .dashboard-client-layout > aside > article .panel-tabla-body {
-  overflow: visible;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-compact {
-  min-width: 0;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-header {
-  gap: 0.75rem;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-header > .btn {
-  flex-shrink: 0;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light {
-  min-width: 0;
-  border: 1px solid var(--borde-suave);
-  background: #F7F9FC !important;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light strong,
-  #bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light span {
-  overflow-wrap: anywhere;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body > .bg-light .badge {
-  color: #40516B;
-  border: 1px solid var(--borde-suave);
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body.text-center {
-  padding: 1.25rem;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body.text-center > p,
-  #bodyAdministrador.portal-cliente #dashboard article .panel-tabla-body p {
-  max-width: 34ch;
-  margin-right: auto;
-  margin-left: auto;
-  line-height: 1.5;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body.text-center > .btn,
-  #bodyAdministrador.portal-cliente #dashboard article .panel-tabla-body .btn {
-  white-space: normal;
-}
-#bodyAdministrador.portal-cliente #dashboard .panel-tabla-body .display-5 {
-  line-height: 1.1;
-}
-/* Tablas: el scroll lateral queda únicamente dentro del contenedor de tabla. */
-#bodyAdministrador.portal-cliente .panel-tabla-scroll {
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-}
-#bodyAdministrador.portal-cliente .panel-tabla-scroll > .tabla-sistema {
-  display: table;
-  width: 100%;
-  margin-bottom: 0;
-  white-space: normal;
-}
-#bodyAdministrador.portal-cliente .tabla-sistema thead th {
-  padding: 0.7rem 0.8rem;
-}
-#bodyAdministrador.portal-cliente .tabla-sistema tbody td {
-  padding: 0.7rem 0.8rem;
-  overflow-wrap: anywhere;
-}
-/* Filtros y búsqueda en cabeceras de listados. */
-#bodyAdministrador.portal-cliente .panel-tabla-acciones .form-select {
-  min-width: 150px;
-  max-width: 100%;
-  border-color: var(--borde-suave);
-  color: var(--texto-principal);
-  font-size: 0.78rem;
-}
-#bodyAdministrador.portal-cliente .seccion-cabecera-buscar {
-  flex: 0 1 300px;
-  min-width: 220px;
-}
-/* Perfil: tarjeta de identidad y formulario con espacios consistentes. */
-#bodyAdministrador.portal-cliente #perfilCliente > .vista-row-altura {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 0;
-  height: auto;
-  margin-top: 0;
-}
-#bodyAdministrador.portal-cliente #perfilCliente > .vista-row-altura > [class*="col-"] {
-  min-width: 0;
-}
-#bodyAdministrador.portal-cliente #perfilCliente .panel-tabla-body.card-scroll {
-  padding: 1.1rem;
-}
-#bodyAdministrador.portal-cliente #perfilCliente #formPerfilCliente .input-style {
-  min-width: 0;
-}
-#bodyAdministrador.portal-cliente #perfilCliente #formPerfilCliente .input-style input {
-  box-sizing: border-box;
-  width: 100%;
-}
-#bodyAdministrador.portal-cliente .ordenes-cliente-layout > .panel-tabla {
-  min-width: 0;
-}
-
 /* Modales de gestión, historial, comprobante y confirmación. */
 #modalTicketPDF .btn-group .filtro-ticket-finalizacion,
   #modalTicketPDF .btn-group .filtro-formato-ticket {
@@ -3351,57 +4102,6 @@ main#dashboard #tablaOrdenesPendientes td {
 
   .seccion-cabecera-buscar {
     max-width: none;
-  }
-}
-
-/* Responsividad existente de Portal Cliente, conservada sin cambios. */
-@media (max-width: 575.98px) {
-  /* Regla de Cliente conservada sin cambios; no pertenece a OT. */
-  #bodyAdministrador.portal-cliente #ordenesCliente {
-    gap: 0.75rem;
-    padding: 0.65rem;
-  }
-
-  /* Portal Cliente: controles adaptados al ancho móvil. */
-  #bodyAdministrador.portal-cliente .seccion-cabecera {
-    align-items: stretch;
-    padding: 0.8rem;
-  }
-
-  #bodyAdministrador.portal-cliente .seccion-cabecera-titulo h5 {
-    font-size: 0.95rem;
-  }
-
-  #bodyAdministrador.portal-cliente .seccion-cabecera-acciones {
-    justify-content: stretch;
-  }
-
-  #bodyAdministrador.portal-cliente .seccion-cabecera-acciones > .btn {
-    width: 100%;
-  }
-
-  #bodyAdministrador.portal-cliente .seccion-cabecera-buscar {
-    flex-basis: 100%;
-    min-width: 0;
-    max-width: none;
-  }
-
-  #bodyAdministrador.portal-cliente .panel-tabla-header {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  #bodyAdministrador.portal-cliente .panel-tabla-acciones,
-  #bodyAdministrador.portal-cliente .panel-tabla-acciones .form-select {
-    width: 100%;
-  }
-
-  #bodyAdministrador.portal-cliente #dashboard .panel-tabla-header > .btn {
-    width: auto;
-  }
-
-  #bodyAdministrador.portal-cliente #perfilCliente .panel-tabla-body.card-scroll {
-    padding: 0.85rem;
   }
 }
 
@@ -4533,21 +5233,6 @@ main#dashboard #tablaOrdenesPendientes td {
   grid-column: 1 / -1;
   grid-template-columns: max-content minmax(0, 1fr);
 }
-#modalVerCliente #formularioVehiculoCliente {
-  min-width: 0;
-  margin-top: 1rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid #E8EDF3;
-}
-#modalVerCliente .vehiculo-formulario-acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.6rem;
-  margin-top: 1rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid #E8EDF3;
-}
 #modalVerCliente .table-responsive {
   width: 100%;
   min-width: 0;
@@ -4899,5 +5584,45 @@ main#dashboard #tablaOrdenesPendientes td {
   #modalGestionCotizaciones .modal-footer > .btn {
     flex: 1 1 100%;
     width: 100%;
+  }
+}
+
+/* Estilos del modal de cierre de sesión siguiendo la composición de la muestra. */
+.modal-cierre-sesion .modal-content {
+  width: 100%;
+  border-radius: 15px;
+}
+.modal-cierre-sesion .modal-dialog {
+  width: calc(100% - 2rem);
+  max-width: 400px;
+}
+.modal-cierre-sesion .modal-body {
+  padding: 24px !important;
+}
+.modal-cierre-sesion .modal-body > .mb-3 {
+  margin-bottom: 0.6rem !important;
+}
+.modal-cierre-sesion .modal-body > .mb-4 {
+  margin-bottom: 1.1rem !important;
+}
+.modal-cierre-sesion .modal-body > .d-flex {
+  justify-content: center !important;
+  gap: 0.75rem !important;
+}
+.icono-cerrar-sesion {
+  font-size: 42px;
+}
+.modal-cierre-sesion .modal-body > .d-flex .btn,
+.modal-cierre-sesion .modal-body > .d-flex .btn-cancelar {
+  min-width: 118px;
+  padding: 10px 18px;
+}
+@media (max-width: 420px) {
+  .modal-cierre-sesion .modal-dialog {
+    width: calc(100% - 1.5rem);
+    margin: 0.75rem auto;
+  }
+  .modal-cierre-sesion .modal-body {
+    padding: 20px !important;
   }
 }

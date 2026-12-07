@@ -75,11 +75,17 @@ function main(){
 
     let boton = document.querySelector("#menuBtn");
     let menu = document.querySelector("#sideMenu");
+    let contenedorExpandible = document.body;
 
-    boton.addEventListener('click', e=>{
-        menu.classList.toggle("menu-expandido");
-        menu.classList.toggle("menu-colapsado");
+    if (boton && menu) {
+        boton.addEventListener('click', function () {
+            const menuExpandido = menu.classList.toggle("menu-expandido");
 
-        document.querySelector('body').classList.toggle('body-expandido');
-    });
+            menu.classList.toggle("menu-colapsado", !menuExpandido);
+            contenedorExpandible.classList.toggle('body-expandido', menuExpandido);
+
+            boton.setAttribute('aria-expanded', String(menuExpandido));
+            boton.setAttribute('aria-label', menuExpandido ? 'Cerrar menú' : 'Abrir menú');
+        });
+    }
 }

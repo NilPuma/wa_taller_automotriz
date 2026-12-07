@@ -20,62 +20,60 @@
             <div class="item">
                 <a href="#" id="btnMenuInicio" role="button" aria-label="Ir al panel">
                     <div class="icono"><i class="bi bi-house-door-fill" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Inicio</span></div>
+                    <div class="titulo"><span>INICIO</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuOrdenes" role="button" aria-label="Ir a órdenes">
                     <div class="icono"><i class="bi bi-clipboard-check-fill" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Órdenes</span></div>
+                    <div class="titulo"><span>ÓRDENES</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuAvance" role="button" aria-label="Ir a mi avance">
                     <div class="icono"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Mi avance</span></div>
+                    <div class="titulo"><span>MI AVANCE</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuAgenda" role="button" aria-label="Ir a agenda">
                     <div class="icono"><i class="bi bi-calendar-week-fill" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Agenda</span></div>
+                    <div class="titulo"><span>AGENDA</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuCotizaciones" role="button" aria-label="Ir a cotizaciones">
                     <div class="icono"><i class="bi bi-cash-coin" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Cotizaciones</span></div>
+                    <div class="titulo"><span>COTIZACIONES</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuCitas" role="button" aria-label="Ir a citas">
                     <div class="icono"><i class="bi bi-calendar-check-fill" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Citas</span></div>
+                    <div class="titulo"><span>CITAS</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuClientes" role="button" aria-label="Ir a clientes">
                     <div class="icono"><i class="bi bi-people-fill" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Clientes</span></div>
+                    <div class="titulo"><span>CLIENTES</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuCerrarSesion" role="button" aria-label="Cerrar sesión">
                     <div class="icono"><i class="bi bi-power" aria-hidden="true"></i></div>
-                    <div class="titulo"><span>Cerrar sesión</span></div>
+                    <div class="titulo"><span>CERRAR SESIÓN</span></div>
                 </a>
             </div>
         </nav>
     </div>
-
-    <button id="menuBackdrop" class="menu-fondo" type="button" aria-label="Cerrar menú"></button>
 
     {{!-- CONTENEDOR BASE --}}
     <section id="contenedorPrincipal">
@@ -253,7 +251,7 @@
                             <input type="search" class="form-control form-control-sm" id="inputBuscarOrdenListado" placeholder="Buscar por placa..." aria-label="Buscar órdenes por placa">
                         </div>
                         <button type="button" class="btn btn-primario" id="btnNuevaOrdenListado">
-                            <i class="bi bi-plus-lg me-1"></i>Nueva OT
+                            Nueva OT
                         </button>
                     </div>
                 </div>
@@ -334,7 +332,7 @@
                                                     </div>
                                                     <div class="panel-tabla-acciones d-none" id="contenedorAccionCrearOrdenDirecta">
                                                         <button type="button" class="btn btn-sm btn-primario" id="btnCrearOrdenDesdeVehiculo">
-                                                            <i class="bi bi-clipboard-plus"></i> Crear OT
+                                                            Crear OT
                                                         </button>
                                                     </div>
                                                 </div>
@@ -453,7 +451,7 @@
                                                 </div>
                                                 <div class="panel-tabla-acciones d-none" id="contenedorAccionesOrden">
                                                     <button type="button" class="btn btn-sm btn-primario cambiar-estado-orden d-none" data-estado="EN PROCESO" title="Iniciar trabajo">
-                                                        <i class="bi bi-play-fill"></i> Iniciar
+                                                        Iniciar
                                                     </button>
                                                 </div>
                                             </div>
@@ -581,7 +579,7 @@
                                                     </h6>
                                                     <button type="button" class="btn btn-primario btn-sm" id="btnSubirEvidencias"
                                                     title="Subir evidencias">
-                                                    <i class="bi bi-cloud-arrow-up"></i> Subir
+                                                    Subir
                                                 </button>
                                                 <input type="file" id="inputEvidencias" accept="image/*" class="d-none" accept="image/*" multiple>
                                             </div>
@@ -611,7 +609,7 @@
 
                                             <div id="contenedorFooterEvidencias" class="d-none mt-3">
                                                 <button type="button" class="btn btn-primario w-100" id="btnGuardarEvidencias">
-                                                    <i class="bi bi-save"></i> GUARDAR EVIDENCIAS
+                                                    GUARDAR EVIDENCIAS
                                                 </button>
                                             </div>
 
@@ -660,7 +658,7 @@
                                         </div>
                                         <div id="contenedorFooterConsumo" class="d-none mt-3 flex-shrink-0">
                                             <button type="button" class="btn btn-primario w-100 cambiar-estado-orden d-none" data-estado="FINALIZADA" id="btnFinalizarOrden" title="Finalizar orden">
-                                                <i class="bi bi-check-lg"></i> FINALIZAR ORDEN
+                                                FINALIZAR ORDEN
                                             </button>
                                             <small class="d-none text-center mt-1" id="mensajeConsumo" aria-live="polite"></small>
                                         </div>
@@ -836,7 +834,7 @@
                     <input type="search" class="form-control form-control-sm" id="inputBuscarCotizacionListado" placeholder="Buscar por código, cliente o placa..." aria-label="Buscar cotizaciones por código, cliente o placa">
                 </div>
                 <button type="button" class="btn btn-primario" id="btnNuevaCotizacionListado">
-                    <i class="bi bi-plus-lg me-1"></i>Nueva cotización
+                    Nueva cotización
                 </button>
             </div>
         </div>
@@ -996,8 +994,8 @@
                                             <div class="mb-3"><div class="input-style"><input type="date" class="form-control" id="inputFechaCotizacion" placeholder=" " readonly aria-readonly="true"><label for="inputFechaCotizacion"><i class="bi bi-calendar3"></i> Fecha de emisión</label></div></div>
                                             <div class="mb-3"><div class="input-style"><textarea class="form-control" id="textareaObservacionesCotizacion" rows="4" placeholder=" "></textarea><label for="textareaObservacionesCotizacion"><i class="bi bi-pencil-square"></i> Observaciones / Detalles</label></div></div>
                                             <div class="mt-auto acciones-resumen-cotizacion">
-                                                <button type="button" class="btn btn-primario w-100 mb-2" id="btnGenerarCotizacion"><i class="bi bi-file-earmark-pdf"></i> GENERAR COTIZACIÓN</button>
-                                                <button type="button" class="btn btn-cancelar w-100" id="btnLimpiarCotizacion"><i class="bi bi-eraser"></i> Limpiar Todo</button>
+                                                <button type="button" class="btn btn-primario w-100 mb-2" id="btnGenerarCotizacion">GENERAR COTIZACIÓN</button>
+                                                <button type="button" class="btn btn-cancelar w-100" id="btnLimpiarCotizacion">Limpiar Todo</button>
                                             </div>
                                         </div></div>
                                     </section>
@@ -1064,7 +1062,7 @@
                                 <p id="detalleObservacionCotizacion" class="mb-0">Sin observaciones.</p>
                             </div>
                             <div class="modal-footer border-0 pt-0 flex-wrap">
-                                <button type="button" class="btn btn-secundario-cotizacion" id="btnAgendarCitaCotizacion"><i class="bi bi-calendar-plus me-1"></i>Agendar cita</button>
+                                <button type="button" class="btn btn-secundario-cotizacion" id="btnAgendarCitaCotizacion">Agendar cita</button>
                                 <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cerrar</button>
                             </div>
                         </div>
@@ -1088,7 +1086,7 @@
                         </div>
 
                         <button type="button" class="btn btn-primario" id="btnNuevaCita">
-                            <i class="bi bi-plus-lg me-1"></i>Nueva cita
+                            Nueva cita
                         </button>
                     </div>
                 </div>
@@ -1176,7 +1174,7 @@
                         </div>
 
                         <button type="button" class="btn btn-primario btn-sm" id="btnNuevoCliente">
-                            <i class="bi bi-person-plus"></i> Nuevo cliente
+                            Nuevo cliente
                         </button>
                     </div>
                 </div>
@@ -1358,7 +1356,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-primario" id="btnCrearCotizacionDesdeCita"><i class="bi bi-file-earmark-plus"></i> Crear cotización con estos datos</button>
+                    <button type="button" class="btn btn-primario" id="btnCrearCotizacionDesdeCita">Crear cotización con estos datos</button>
                     <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
@@ -1392,8 +1390,11 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
-                                    <input type="text" class="form-control" id="inputDocumentoCliente" placeholder=" " inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
+                                    <input type="text" class="form-control input-con-boton" id="inputDocumentoCliente" placeholder=" " inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
                                     <label for="inputDocumentoCliente" id="labelDocumentoCliente"><i class="bi bi-card-text"></i> DNI (8 dígitos)</label>
+                                    <button type="button" class="btn btn-primario btn-consulta-input" id="btnConsultarDocumentoCliente" title="Consultar DNI" aria-label="Consultar DNI">
+                                        <i class="bi bi-search" aria-hidden="true"></i>
+                                    </button>
                                 </div>
                             </div>
                             <div class="col-12" id="camposClienteNatural">
@@ -1437,7 +1438,7 @@
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" form="formNuevoCliente" class="btn btn-primario" id="btnGuardarCliente">
-                        <i class="bi bi-check-circle"></i> Guardar
+                        Guardar
                     </button>
                 </div>
             </div>
@@ -1466,7 +1467,7 @@
                     </div>
                 </form>
             </div>
-            <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button><button type="button" form="formEditarCliente" class="btn btn-primario" id="btnActualizarCliente"><i class="bi bi-check-circle"></i> Guardar cambios</button></div>
+            <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button><button type="button" form="formEditarCliente" class="btn btn-primario" id="btnActualizarCliente">Guardar cambios</button></div>
         </div></div>
     </div>
     {{!-- ===== MODAL VER CLIENTE ===== --}}
@@ -1490,78 +1491,6 @@
                             <div class="datos-modal-mecanico-fila datos-modal-mecanico-fila-direccion"><span>Dirección:</span><span id="verClienteDireccion">--</span></div>
                         </div>
 
-                        <section id="formularioVehiculoCliente" class="d-none">
-                            <h6 class="modal-seccion-titulo"><i class="bi bi-car-front"></i> <span id="tituloFormularioVehiculoCliente">NUEVO VEHÍCULO</span></h6>
-                            <form id="formNuevoVehiculo" novalidate>
-                                <input type="hidden" id="inputIdClienteVehiculo">
-                                <input type="hidden" id="inputModoVehiculo" value="crear">
-                                <input type="hidden" id="inputIdVehiculoEditar" value="">
-
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control text-uppercase" id="inputPlacaVehiculo" placeholder=" " required>
-                                            <label for="inputPlacaVehiculo"><i class="bi bi-card-text"></i> Placa</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputMarcaVehiculo" placeholder=" " required>
-                                            <label for="inputMarcaVehiculo"><i class="bi bi-tag"></i> Marca</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputModeloVehiculo" placeholder=" " required>
-                                            <label for="inputModeloVehiculo"><i class="bi bi-tag-fill"></i> Modelo</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="number" class="form-control" id="inputAnioVehiculo" placeholder=" " min="1900" max="2100" required>
-                                            <label for="inputAnioVehiculo"><i class="bi bi-calendar3"></i> Año</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputColorVehiculo" placeholder=" " required>
-                                            <label for="inputColorVehiculo"><i class="bi bi-palette"></i> Color</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputVinVehiculo" placeholder=" " required>
-                                            <label for="inputVinVehiculo"><i class="bi bi-upc-scan"></i> VIN</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputNumeroMotorVehiculo" placeholder=" " required>
-                                            <label for="inputNumeroMotorVehiculo"><i class="bi bi-gear"></i> N° Motor</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputNumeroChasisVehiculo" placeholder=" " required>
-                                            <label for="inputNumeroChasisVehiculo"><i class="bi bi-hdd-stack"></i> N° Chasis</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-12">
-                                        <div class="input-style">
-                                            <textarea class="form-control" id="inputObservacionesVehiculo" rows="2" placeholder=" "></textarea>
-                                            <label for="inputObservacionesVehiculo"><i class="bi bi-pencil-square"></i> Observaciones</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="vehiculo-formulario-acciones">
-                                    <button type="button" class="btn btn-cancelar" id="btnCancelarFormularioVehiculo">Cancelar</button>
-                                    <button type="button" class="btn btn-primario" id="btnGuardarVehiculo">
-                                        <i class="bi bi-check-circle"></i> Guardar vehículo
-                                    </button>
-                                </div>
-                            </form>
-                        </section>
-
                         <hr>
 
                         <div class="d-flex align-items-center justify-content-between mb-2">
@@ -1570,7 +1499,7 @@
                                 <span class="badge bg-secondary ms-1" id="contadorVehiculosCliente">0</span>
                             </h6>
                             <button type="button" class="btn btn-primario btn-sm" id="btnAgregarVehiculoCliente">
-                                <i class="bi bi-plus-circle"></i> Agregar vehículo
+                                Agregar vehículo
                             </button>
                         </div>
 
@@ -1603,7 +1532,92 @@
         </div>
     </div>
 
-    
+    {{!-- ===== MODAL NUEVO / EDITAR VEHÍCULO ===== --}}
+    <div class="modal fade modal-personalizado modal-formulario-mecanico" id="modalFormularioVehiculoCliente" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="tituloFormularioVehiculoCliente" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="tituloFormularioVehiculoCliente">NUEVO VEHÍCULO</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formVehiculoCliente" novalidate>
+                        <input type="hidden" id="inputIdClienteVehiculo">
+                        <input type="hidden" id="inputModoVehiculo" value="crear">
+                        <input type="hidden" id="inputIdVehiculoEditar" value="">
+
+                        <h6 class="modal-seccion-titulo"><i class="bi bi-car-front"></i> DATOS DEL VEHÍCULO</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control text-uppercase input-con-boton" id="inputPlacaVehiculo" placeholder=" " required>
+                                    <label for="inputPlacaVehiculo"><i class="bi bi-card-text"></i> Placa</label>
+                                    <button type="button" class="btn btn-primario btn-consulta-input" id="btnConsultarPlacaVehiculo" title="Consultar placa" aria-label="Consultar placa">
+                                        <i class="bi bi-search" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="inputMarcaVehiculo" placeholder=" " required>
+                                    <label for="inputMarcaVehiculo"><i class="bi bi-tag"></i> Marca</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="inputModeloVehiculo" placeholder=" " required>
+                                    <label for="inputModeloVehiculo"><i class="bi bi-tag-fill"></i> Modelo</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="number" class="form-control" id="inputAnioVehiculo" placeholder=" " min="1900" max="2100" required>
+                                    <label for="inputAnioVehiculo"><i class="bi bi-calendar3"></i> Año</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="inputColorVehiculo" placeholder=" " required>
+                                    <label for="inputColorVehiculo"><i class="bi bi-palette"></i> Color</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="inputVinVehiculo" placeholder=" " required>
+                                    <label for="inputVinVehiculo"><i class="bi bi-upc-scan"></i> VIN</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="inputNumeroMotorVehiculo" placeholder=" " required>
+                                    <label for="inputNumeroMotorVehiculo"><i class="bi bi-gear"></i> N° Motor</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="input-style">
+                                    <input type="text" class="form-control" id="inputNumeroChasisVehiculo" placeholder=" " required>
+                                    <label for="inputNumeroChasisVehiculo"><i class="bi bi-hdd-stack"></i> N° Chasis</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="input-style">
+                                    <textarea class="form-control" id="inputObservacionesVehiculo" rows="2" placeholder=" "></textarea>
+                                    <label for="inputObservacionesVehiculo"><i class="bi bi-pencil-square"></i> Observaciones</label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primario" id="btnGuardarVehiculo">
+                        Guardar vehículo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
         {{!-- Modales compartidos necesarios para el flujo de OT. --}}
 <div class="modal fade modal-personalizado modal-detalle-mecanico" id="modalVerHistorial" tabindex="-1" aria-labelledby="modalVerHistorialLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
@@ -1666,7 +1680,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0 flex-wrap">
-                    <button type="button" class="btn btn-primario" id="btnImprimirTicketHistorial" disabled><i class="bi bi-printer me-1"></i> Vista previa / imprimir</button>
+                    <button type="button" class="btn btn-primario" id="btnImprimirTicketHistorial" disabled>Vista previa / imprimir</button>
                     <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
@@ -1683,8 +1697,8 @@
                 <div class="modal-body">
                     <div class="alert alert-warning small mb-3"><i class="bi bi-info-circle me-1"></i>Vista exclusivamente visual. No emite, registra ni guarda una boleta o factura.</div>
                     <div class="comprobante-visual-selector" role="group" aria-label="Tipo de comprobante de ejemplo">
-                        <button type="button" class="btn btn-tipo-comprobante-visual active" data-tipo-comprobante-visual="BOLETA" aria-pressed="true"><i class="bi bi-receipt"></i> Boleta</button>
-                        <button type="button" class="btn btn-tipo-comprobante-visual" data-tipo-comprobante-visual="FACTURA" aria-pressed="false"><i class="bi bi-file-earmark-text"></i> Factura</button>
+                        <button type="button" class="btn btn-tipo-comprobante-visual active" data-tipo-comprobante-visual="BOLETA" aria-pressed="true">Boleta</button>
+                        <button type="button" class="btn btn-tipo-comprobante-visual" data-tipo-comprobante-visual="FACTURA" aria-pressed="false">Factura</button>
                     </div>
                     <div id="campoRucFacturaVisual" class="mb-3 d-none">
                         <label for="inputRucFacturaVisual" class="form-label">RUC del cliente</label>
@@ -1726,7 +1740,7 @@
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-primario" id="btnGenerarComprobanteVisual" disabled title="Disponible en una siguiente etapa"><i class="bi bi-file-earmark-check me-1"></i> Generar comprobante</button>
+                    <button type="button" class="btn btn-primario" id="btnGenerarComprobanteVisual" disabled title="Disponible en una siguiente etapa">Generar comprobante</button>
                     <button type="button" class="btn btn-cancelar" data-bs-dismiss="modal">Cerrar</button>
                 </div>
             </div>
@@ -1789,7 +1803,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn-primario" id="btnDescargarTicketPDF" disabled>
-                        <i class="bi bi-download me-1"></i> Descargar PDF
+                        Descargar PDF
                     </button>
                     <button type="button" class="btn-cancelar" data-bs-dismiss="modal">Cerrar</button>
                 </div>
@@ -1798,16 +1812,20 @@
     </div>
 
         {{!-- Confirmación de cierre de sesión y notificaciones del shell. --}}
-        <div class="modal fade" id="modalCerrarSesion" tabindex="-1" aria-labelledby="modalCerrarSesionLabel" aria-hidden="true">
+        <div class="modal fade modal-personalizado modal-cierre-sesion" id="modalCerrarSesion" tabindex="-1" aria-labelledby="modalCerrarSesionLabel" aria-hidden="true">
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow">
                     <div class="modal-body text-center p-4">
-                        <i class="bi bi-box-arrow-right fs-1 text-danger mb-3"></i>
-                        <h2 class="h6 fw-bold mb-1" id="modalCerrarSesionLabel">Cerrar sesión</h2>
-                        <p class="text-secondary mb-4">¿Desea salir del sistema?</p>
-                        <div class="d-flex justify-content-center gap-2">
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                            <button type="button" class="btn btn-primary" id="btnConfirmarCerrarSesion">Salir</button>
+                        <div class="mb-3">
+                            <i class="bi bi-question-octagon-fill icono-cerrar-sesion" aria-hidden="true"></i>
+                        </div>
+                        <div class="mb-4">
+                            <h4 class="fw-bold mb-1" id="modalCerrarSesionLabel">Cerrar Sesión</h4>
+                            <span class="modal-subtitulo-cerrar">¿Desea salir del sistema?</span>
+                        </div>
+                        <div class="d-flex justify-content-around gap-2">
+                            <button id="btnCancelarCerrarSesion" type="button" class="btn-cancelar text-decoration-none btn-cancelar-modal" data-bs-dismiss="modal">Cancelar</button>
+                            <button id="btnConfirmarCerrarSesion" type="button" class="btn btn-primario">Cerrar Sesión</button>
                         </div>
                     </div>
                 </div>
@@ -1848,13 +1866,13 @@
             <td class="text-center"><span class="estado-orden badge badge-estado"></span></td>
             <td class="text-center">
                 <div class="acciones-orden-listado d-flex justify-content-center gap-1">
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-abrir-orden-listado" title="Continuar orden" aria-label="Continuar orden">
+                    <button type="button" class="btn btn-sm text-primary btn-abrir-orden-listado" title="Continuar orden" aria-label="Continuar orden">
                         <i class="bi bi-play-fill" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-ver-historial d-none" title="Ver detalle de la orden" aria-label="Ver detalle de la orden">
+                    <button type="button" class="btn btn-sm text-primary btn-ver-historial d-none" title="Ver detalle de la orden" aria-label="Ver detalle de la orden">
                         <i class="bi bi-eye"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-vista-comprobante-historial d-none" title="Ejemplo de boleta o factura" aria-label="Abrir ejemplo de boleta o factura">
+                    <button type="button" class="btn btn-sm text-primary btn-vista-comprobante-historial d-none" title="Ejemplo de boleta o factura" aria-label="Abrir ejemplo de boleta o factura">
                         <i class="bi bi-receipt-cutoff"></i>
                     </button>
                 </div>
@@ -1869,7 +1887,7 @@
             <td class="precio-producto text-end small"></td>
             <td class="subtotal-producto text-end small"></td>
             <td class="acciones-producto text-center">
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-peligro btn-quitar-consumo" title="Quitar" aria-label="Quitar producto del consumo">
+                <button type="button" class="btn btn-sm text-danger btn-quitar-consumo" title="Quitar" aria-label="Quitar producto del consumo">
                     <i class="bi bi-trash"></i>
                 </button>
             </td>
@@ -1904,10 +1922,10 @@
         </div>
         <div class="acciones-cotizacion d-flex gap-1 mt-2">
             <button type="button" class="btn btn-sm btn-success btn-aprobar-cotizacion flex-fill" title="Aprobar cotización">
-                <i class="bi bi-check-lg"></i> Aprobar
+                Aprobar
             </button>
             <button type="button" class="btn btn-sm btn-danger btn-rechazar-cotizacion flex-fill" title="Rechazar cotización">
-                <i class="bi bi-x-lg"></i> Rechazar
+                Rechazar
             </button>
             <button type="button" class="btn btn-sm btn-secondary btn-pendiente-cotizacion" title="Marcar como pendiente">
                 <i class="bi bi-arrow-counterclockwise"></i>
@@ -1926,19 +1944,19 @@
         <td class="text-center"><span class="estado-cotizacion badge badge-estado"></span></td>
         <td class="text-center">
             <div class="d-inline-flex flex-wrap justify-content-center gap-1">
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-primario item-cotizacion" title="Ver cotización" aria-label="Ver cotización">
+                <button type="button" class="btn btn-sm text-primary item-cotizacion" title="Ver cotización" aria-label="Ver cotización">
                     <i class="bi bi-eye"></i>
                 </button>
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-aviso btn-editar-cotizacion d-none" title="Editar cotización pendiente" aria-label="Editar cotización pendiente">
-                    <i class="bi bi-pencil-square"></i>
+                <button type="button" class="btn btn-sm text-secondary btn-editar-cotizacion d-none" title="Editar cotización pendiente" aria-label="Editar cotización pendiente">
+                    <i class="bi bi-pen-fill"></i>
                 </button>
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-exito btn-aprobar-cotizacion" title="Aprobar cotización" aria-label="Aprobar cotización">
+                <button type="button" class="btn btn-sm text-success btn-aprobar-cotizacion" title="Aprobar cotización" aria-label="Aprobar cotización">
                     <i class="bi bi-check-lg"></i>
                 </button>
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-peligro btn-rechazar-cotizacion" title="Rechazar cotización" aria-label="Rechazar cotización">
+                <button type="button" class="btn btn-sm text-danger btn-rechazar-cotizacion" title="Rechazar cotización" aria-label="Rechazar cotización">
                     <i class="bi bi-x-lg"></i>
                 </button>
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-aviso btn-pendiente-cotizacion" title="Marcar como pendiente" aria-label="Marcar como pendiente">
+                <button type="button" class="btn btn-sm text-secondary btn-pendiente-cotizacion" title="Marcar como pendiente" aria-label="Marcar como pendiente">
                     <i class="bi bi-arrow-counterclockwise"></i>
                 </button>
             </div>
@@ -1957,16 +1975,16 @@
             <td class="text-center"><span class="estado-cita badge badge-estado"></span></td>
             <td class="acciones-cita text-center">
                 <div class="d-inline-flex flex-wrap justify-content-center gap-1">
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-ver-cita" title="Ver cita" aria-label="Ver cita">
+                    <button type="button" class="btn btn-sm text-primary btn-ver-cita" title="Ver cita" aria-label="Ver cita">
                         <i class="bi bi-eye"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-exito btn-tomar-cita" title="Tomar cita y crear orden" aria-label="Tomar cita y crear orden">
+                    <button type="button" class="btn btn-sm text-success btn-tomar-cita" title="Tomar cita y crear orden" aria-label="Tomar cita y crear orden">
                         <i class="bi bi-hand-index-thumb"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-aviso btn-cancelar-cita" title="Cancelar cita" aria-label="Cancelar cita">
+                    <button type="button" class="btn btn-sm text-danger btn-cancelar-cita" title="Cancelar cita" aria-label="Cancelar cita">
                         <i class="bi bi-x-circle"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-peligro btn-eliminar-cita" title="Eliminar cita" aria-label="Eliminar cita">
+                    <button type="button" class="btn btn-sm text-danger btn-eliminar-cita" title="Eliminar cita" aria-label="Eliminar cita">
                         <i class="bi bi-trash"></i>
                     </button>
                 </div>
@@ -1983,10 +2001,10 @@
             <td class="correo-cliente"></td>
             <td class="acciones-cliente text-center">
                 <div class="d-inline-flex justify-content-center gap-1">
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-ver-cliente" title="Ver cliente y vehículos" aria-label="Ver cliente y vehículos">
-                        <i class="bi bi-eye"></i>
+                    <button type="button" class="btn btn-sm text-primary btn-ver-cliente" title="Ver cliente y vehículos" aria-label="Ver cliente y vehículos">
+                        <i class="bi bi-car-front-fill"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-aviso btn-editar-cliente" title="Editar cliente" aria-label="Editar cliente"><i class="bi bi-pencil"></i></button>
+                    <button type="button" class="btn btn-sm text-secondary btn-editar-cliente" title="Editar cliente" aria-label="Editar cliente"><i class="bi bi-pen-fill"></i></button>
                 </div>
             </td>
         </tr>
@@ -2000,11 +2018,11 @@
             <td class="color-vehiculo small"></td>
             <td class="acciones-vehiculo text-center">
                 <div class="d-inline-flex justify-content-center gap-1">
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-primario btn-editar-vehiculo" title="Editar vehículo" aria-label="Editar vehículo">
-                        <i class="bi bi-pencil"></i>
+                    <button type="button" class="btn btn-sm text-secondary btn-editar-vehiculo" title="Editar vehículo" aria-label="Editar vehículo">
+                        <i class="bi bi-pencil-fill"></i>
                     </button>
-                    <button type="button" class="btn btn-accion-icono btn-accion-icono-peligro btn-eliminar-vehiculo" title="Eliminar vehículo" aria-label="Eliminar vehículo">
-                        <i class="bi bi-trash"></i>
+                    <button type="button" class="btn btn-sm text-danger btn-eliminar-vehiculo" title="Eliminar vehículo" aria-label="Eliminar vehículo">
+                        <i class="bi bi-trash-fill"></i>
                     </button>
                 </div>
             </td>
@@ -2029,7 +2047,7 @@
             <td class="precio-item text-end small"></td>
             <td class="subtotal-item text-end small"></td>
             <td class="acciones-item text-center">
-                <button type="button" class="btn btn-accion-icono btn-accion-icono-peligro btn-quitar-item" title="Quitar" aria-label="Quitar concepto">
+                <button type="button" class="btn btn-sm text-danger btn-quitar-item" title="Quitar" aria-label="Quitar concepto">
                     <i class="bi bi-trash"></i>
                 </button>
             </td>
