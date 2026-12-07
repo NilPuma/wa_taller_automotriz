@@ -50,7 +50,7 @@ router.put('/api/editarPersona/:idPersona', controladorPersona.actualizarPersona
 router.delete('/api/eliminarPersona/:idPersona', controladorPersona.eliminarPersona);
 
 router.get('/api/vehiculosPersona/:idPersona', verificarToken,verificarRol('ADMINISTRADOR', 'MECANICO'),controladorVehiculo.listarVehiculosPorPersona);
-router.post('/api/consultarPlaca',verificarToken,verificarRol('ADMINISTRADOR'),controladorVehiculo.consultarPlaca);
+router.post('/api/consultarPlaca',verificarToken,verificarRol('ADMINISTRADOR', 'MECANICO'),controladorVehiculo.consultarPlaca);
 router.post('/api/registrarVehiculo', verificarToken, verificarRol('ADMINISTRADOR', 'MECANICO'),controladorVehiculo.registrarVehiculo);
 router.put('/api/editarVehiculo/:idVehiculo', verificarToken, verificarRol('ADMINISTRADOR', 'MECANICO'), controladorVehiculo.actualizarVehiculo);
 router.delete('/api/eliminarVehiculo/:idVehiculo', verificarToken, verificarRol('ADMINISTRADOR', 'MECANICO'), controladorVehiculo.eliminarVehiculo);

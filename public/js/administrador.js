@@ -29,6 +29,7 @@ const templateVehiculos = document.querySelector('#templateVehiculos').content;
 /* const templateAlbum = document.querySelector('#templateAlbum').content;
 const templateNotificacion = document.querySelector('#templateNotificacion').content;
 const templateConfiguracion = document.querySelector('#templateConfiguracion').content; */
+const templateContenedorCerrar = document.querySelector('#templateContenedorCerrar').content;
 
 
 /* Variables globales */
@@ -197,7 +198,7 @@ document.addEventListener('click', function(event) {
         }
     }
 
-    let correo = documento + '@innova.com';
+    let correo = documento + '@gmail.com';
     let password = 'innova123';
     let tipo_persona = tipoDocumento === 'RUC' ? 'JURIDICA' : 'NATURAL';
     let tipo_documento = tipoDocumento;
@@ -558,9 +559,7 @@ document.querySelector('#btnConsultarPlaca').addEventListener('click', async () 
     boton.textContent = 'Consultando...';
 
     try {
-        const res = await axios.post('/api/consultarPlaca', {
-            placa
-        });
+        const res = await axios.post('/api/consultarPlaca', {placa});
 
         if (!res.data.ok) {
             mostrarToast('advertencia', 'Aviso', res.data.mensaje);
@@ -601,6 +600,61 @@ document.querySelector('#btnConsultarPlaca').addEventListener('click', async () 
 
 
 
+//Cerrar Sesion
+btnMenuCerrar.addEventListener('click', function() {
+
+    contenedorReactivo.innerHTML = '';
+    const clone = templateContenedorCerrar.cloneNode(true);
+    fragmento.appendChild(clone);
+    contenedorReactivo.appendChild(fragmento);
+
+    const modalElement = document.querySelector('#modalCerrarSesion');
+
+    if (!modalElement) {
+        console.error('No se encontró el modal de cerrar sesión');
+        return;
+    }
+
+    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+    modal.show();
+
+});
+/* BTN Cancelar cerrar Sesion */
+document.addEventListener('click', async function(event) {
+
+    const boton = event.target.closest('#btnCancelarCerrarSesion');
+    if (!boton) return;
+
+    mostrarDashboard()
+});
+
+/* BTN Confirmar cerrar Sesion */
+document.addEventListener('click', async function(event) {
+
+    const boton = event.target.closest('#btnConfirmarCerrarSesion');
+    if (!boton) return;
+
+    try {
+        const res = await axios.post('/api/logout');
+        if (res.data.ok) {
+
+            console.log(res.data.mensaje);
+            window.location.href = '/';
+        }
+
+    } catch (error) {
+        console.error('Error cerrando sesión:',error);
+
+        if (error.response) {
+
+            mostrarToast( 'error', 'Error', error.response.data.mensaje);
+        } else {
+
+            mostrarToast('error', 'Error', 'No se pudo cerrar sesión');
+        }
+    }
+
+});
 
 
 // ============================================================

@@ -58,7 +58,7 @@ const consultarPlaca = async (req, res) => {
                     Authorization: `Bearer ${process.env.API_EXTERNAL_PLACA}`,
                     'Content-Type': 'application/json'
                 },
-                timeout: 5000
+                timeout: 1000
             }
         );
 

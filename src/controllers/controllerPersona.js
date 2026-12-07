@@ -77,14 +77,14 @@ const registrarPersona = async (req, res) => {
       direccion, 
       telefono, 
       correo,
-      estado: 'activo',
+      estado: 'ACTIVO',
       fecha : new Date(),
     }
     let usuario = {
       rol : 4,
       correo,
       passwordHash,
-      estado : 'activo',
+      estado : 'ACTIVO',
       fecha: new Date()
     }
 

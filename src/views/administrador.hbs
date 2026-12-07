@@ -390,9 +390,9 @@
                                                 {{!-- <td id="contenedorEstadoListar" class="text-center"></td> --}}
                                                 <td>
                                                     <div class="d-flex justify-content-center">
-                                                        <span id="verVehiculo" class="bi bi-car-front-fill text-primary"title="Ver Vehiculos del cliente"></span>
-                                                        <span id="editarPersona" class="bi bi-pen-fill me-3 ms-3 text-secondary" data-bs-toggle="modal" data-bs-target="#modalEditarPersona"></span>
-                                                        <span id="eliminarPersona" class="bi bi-trash3-fill text-danger"></span>
+                                                        <span id="verVehiculo" class="bi bi-car-front-fill text-primary btn-icono" title="Ver Vehiculos del cliente"></span>
+                                                        <span id="editarPersona" class="bi bi-pen-fill me-3 ms-3 text-secondary btn-icono" data-bs-toggle="modal" data-bs-target="#modalEditarPersona"></span>
+                                                        <span id="eliminarPersona" class="bi bi-trash3-fill text-danger btn-icono"></span>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -435,6 +435,10 @@
                     <div class="">
                         <span class="Vehiculos"></span>
                     </div>
+                </template>
+                {{!-- Template para cerrar sesion --}}
+                <template id="templateContenedorCerrar">
+                    
                 </template>
             </div>
         </div>
@@ -765,6 +769,43 @@
 
         </div>
 
+    </div>
+
+
+
+
+
+
+    
+    {{!-- ==================== MODAL: CERRAR SESIÓN  ==================== --}}
+    <div class="modal fade modal-personalizado" id="modalCerrarSesion" tabindex="-1" aria-labelledby="modalCerrarSesionLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered ">
+            <div class="modal-content border-0 shadow">
+                {{!-- Cuerpo del modal --}}
+                <div class="modal-body text-center p-4">
+                    {{!-- Icono --}}
+                    <div class="mb-3">
+                        <i class="bi bi-question-octagon-fill icono-cerrar-sesion"></i>
+                    </div>
+
+                    <div class="mb-4">
+                        <h4 class="fw-bold mb-1" id="modalCerrarSesionLabel">Cerrar Sesión</h4>
+                        <span class="modal-subtitulo-cerrar">¿Desea salir del sistema?</span>
+                    </div>
+                    <br>
+                    
+                    {{!-- Botones --}}
+                    <div class="d-flex justify-content-around gap-2">
+                        <button id="btnCancelarCerrarSesion" type="button" class="btn-cancelar  text-decoration-none btn-cancelar-modal" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                        <button id="btnConfirmarCerrarSesion" type="button" class="btn btn-primario">
+                            Cerrar Sesion
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Toast de notificaciones -->
