@@ -19,56 +19,56 @@
         <nav id="menuItems" aria-label="Navegación principal">
             <div class="item">
                 <a href="#" id="btnMenuInicio" role="button" aria-label="Ir al panel">
-                    <div class="icono"><i class="bi bi-house-door-fill" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-house-gear" aria-hidden="true"></i></div>
                     <div class="titulo"><span>INICIO</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuOrdenes" role="button" aria-label="Ir a órdenes">
-                    <div class="icono"><i class="bi bi-clipboard-check-fill" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-calendar2-check" aria-hidden="true"></i></div>
                     <div class="titulo"><span>ÓRDENES</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuAvance" role="button" aria-label="Ir a mi avance">
-                    <div class="icono"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-clipboard2-data" aria-hidden="true"></i></div>
                     <div class="titulo"><span>MI AVANCE</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuAgenda" role="button" aria-label="Ir a agenda">
-                    <div class="icono"><i class="bi bi-calendar-week-fill" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-calendar2-check" aria-hidden="true"></i></div>
                     <div class="titulo"><span>AGENDA</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuCotizaciones" role="button" aria-label="Ir a cotizaciones">
-                    <div class="icono"><i class="bi bi-cash-coin" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-cart-plus" aria-hidden="true"></i></div>
                     <div class="titulo"><span>COTIZACIONES</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuCitas" role="button" aria-label="Ir a citas">
-                    <div class="icono"><i class="bi bi-calendar-check-fill" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-calendar2-check" aria-hidden="true"></i></div>
                     <div class="titulo"><span>CITAS</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuClientes" role="button" aria-label="Ir a clientes">
-                    <div class="icono"><i class="bi bi-people-fill" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-person-badge" aria-hidden="true"></i></div>
                     <div class="titulo"><span>CLIENTES</span></div>
                 </a>
             </div>
             <div class="item-separator"></div>
             <div class="item">
                 <a href="#" id="btnMenuCerrarSesion" role="button" aria-label="Cerrar sesión">
-                    <div class="icono"><i class="bi bi-power" aria-hidden="true"></i></div>
+                    <div class="icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></div>
                     <div class="titulo"><span>CERRAR SESIÓN</span></div>
                 </a>
             </div>
@@ -94,12 +94,12 @@
                     <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2 py-3">
                         <div>
                             <h1 class="h5 mb-1 fw-bold">
-                                <i class="bi bi-speedometer2 me-2 text-primary"></i>Panel del Mecánico
+                                Panel del Mecánico
                             </h1>
                             <small class="text-secondary" id="dashboardFecha">--</small>
                         </div>
                         <span class="badge rounded-pill bg-light text-dark border fw-normal px-3 py-2">
-                            <i class="bi bi-geo-alt me-1"></i>
+                            
                             <span id="dashboardSucursal">Taller Central</span>
                         </span>
                     </div>
@@ -206,7 +206,7 @@
 
                 <section class="panel-tabla tarjeta-ordenes-inicio">
                     <div class="panel-tabla-header">
-                        <h5 class="panel-tabla-titulo"><i class="bi bi-list-task"></i> Órdenes pendientes</h5>
+                        <h5 class="panel-tabla-titulo"> Órdenes pendientes</h5>
                         <span class="badge bg-secondary" id="contadorOrdenesPendientes">0</span>
                     </div>
                     <div class="panel-tabla-body contenido-ordenes-inicio">
@@ -236,7 +236,7 @@
             <div id="ordenes" class="vista-scroll text-start vista-registros-mecanico">
                 <div class="seccion-cabecera">
                     <div class="seccion-cabecera-titulo">
-                        <h5><i class="bi bi-clipboard-check"></i> Órdenes de Trabajo</h5>
+                        <h5> Órdenes de Trabajo</h5>
                         <small class="seccion-cabecera-subtitulo">Consulta órdenes pendientes, en proceso y finalizadas desde un solo listado.</small>
                     </div>
                     <div class="seccion-cabecera-acciones seccion-cabecera-acciones-filtros">
@@ -257,7 +257,7 @@
                 </div>
                 <div class="panel-tabla">
                     <div class="panel-tabla-header">
-                        <h5 class="panel-tabla-titulo"><i class="bi bi-list-ul"></i> Órdenes registradas</h5>
+                        <h5 class="panel-tabla-titulo"> Órdenes registradas</h5>
                         <span class="badge bg-secondary" id="contadorOrdenesListado">0</span>
                     </div>
                     <div class="panel-tabla-body">
@@ -288,7 +288,7 @@
                                 </ul>
                             </nav>
                             <div class="selector-por-pagina-wrap">
-                                <span class="input-group-text bg-white" title="Registros por página"><i class="bi bi-list-ol"></i></span>
+                                
                                 <select class="form-select form-select-sm selector-por-pagina" id="porPaginaOrdenesListado" data-vista="ordenes" aria-label="Registros por página">
                                     <option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option>
                                 </select>
@@ -304,7 +304,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title" id="modalNuevaOrdenOTLabel">
-                                    <i class="bi bi-clipboard-plus me-2"></i>Nueva Orden de Trabajo
+                                    Nueva Orden de Trabajo
                                 </h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                             </div>
@@ -326,7 +326,7 @@
                                                 <div class="panel-tabla-header">
                                                     <div class="panel-tabla-titulo-grupo">
                                                         <h5 class="panel-tabla-titulo">
-                                                            <i class="bi bi-info-circle"></i> Detalle de Orden
+                                                             Detalle de Orden
                                                         </h5>
                                                         <span class="badge badge-estado badge-estado-pendiente badge-estado-compacto">Por crear</span>
                                                     </div>
@@ -339,7 +339,7 @@
                                                 <div class="panel-tabla-body">
                                                     <div class="panel-tabla-scroll ordenes-panel-scroll p-2">
                                                         <div id="contenedorInicioNuevaOT" class="text-center text-muted d-flex align-items-center justify-content-center gap-2 px-2 py-2">
-                                                            <i class="bi bi-clipboard fs-5"></i>
+                                                            
                                                             <small>Busca una placa para cargar los datos del cliente y vehículo</small>
                                                         </div>
 
@@ -360,7 +360,7 @@
                                                         </div>
 
                                                         <div id="avisoOrdenActivaOT" class="alert alert-warning py-2 px-3 mb-3 small d-none" role="status" aria-live="polite">
-                                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                                            
                                                             <span></span>
                                                         </div>
 
@@ -368,11 +368,11 @@
                                                             <strong class="panel-origen-ot-titulo">Origen de la orden</strong>
                                                             <div id="listaOrigenesVehiculoOT" class="panel-origen-ot-opciones"></div>
                                                             <div id="avisoCotizacionPendienteOT" class="alert alert-warning py-2 px-3 mb-0 small d-none" role="status" aria-live="polite">
-                                                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                                                
                                                                 <span id="textoCotizacionPendienteOT"></span>
                                                             </div>
                                                             <div id="mensajeSinOrigenVehiculoOT" class="panel-origen-ot-vacio d-none">
-                                                                <i class="bi bi-info-circle"></i>
+                                                                
                                                                 <span>Sin cita ni cotización disponible. Se registrará una cita de ingreso al crear la OT.</span>
                                                             </div>
                                                         </div>
@@ -384,7 +384,7 @@
                                             <div class="panel-tabla panel-tabla-compact resumen-sticky flex-grow-1">
                                                 <div class="panel-tabla-header">
                                                     <h5 class="panel-tabla-titulo">
-                                                        <i class="bi bi-clipboard-check"></i> Resumen
+                                                         Resumen
                                                     </h5>
                                                 </div>
                                                 <div class="panel-tabla-body">
@@ -408,7 +408,7 @@
                                                         <div id="contenedorObservacionOrdenDirecta" class="mb-3 flex-shrink-0 d-none">
                                                             <div class="input-style">
                                                                 <textarea class="form-control" id="textareaObservacionOrdenDirecta" rows="4" placeholder=" "></textarea>
-                                                                <label for="textareaObservacionOrdenDirecta"><i class="bi bi-pencil-square"></i> Observaciones / Detalles</label>
+                                                                <label for="textareaObservacionOrdenDirecta">Observaciones / Detalles</label>
                                                             </div>
                                                         </div>
                                                     </div>
@@ -427,13 +427,13 @@
                     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title" id="modalGestionOrdenesLabel"><i class="bi bi-pencil-square me-2"></i>Gestión de Orden de Trabajo</h5>
+                                <h5 class="modal-title" id="modalGestionOrdenesLabel">Gestión de Orden de Trabajo</h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                             </div>
                             <div class="modal-body"><div class="modal-ordenes-mecanico-contenido">
                     <div class="seccion-cabecera">
                                         <div class="seccion-cabecera-titulo">
-                                            <h5><i class="bi bi-clipboard-check"></i> Órdenes de Trabajo</h5>
+                                            <h5> Órdenes de Trabajo</h5>
                                             <small class="seccion-cabecera-subtitulo">
                                                 Inicia, registra consumo y finaliza las órdenes asignadas.
                                             </small>
@@ -445,7 +445,7 @@
                                             <div class="panel-tabla-header">
                                                 <div class="panel-tabla-titulo-grupo">
                                                     <h5 class="panel-tabla-titulo">
-                                                        <i class="bi bi-info-circle"></i> Detalle de Orden
+                                                         Detalle de Orden
                                                     </h5>
                                                     <span id="consumoOrdenEstado" class="badge badge-estado badge-estado-sin-definir badge-estado-compacto">--</span>
                                                 </div>
@@ -473,7 +473,7 @@
                                                                 <span id="contenedorKilometrajeOrden" class="kilometraje-editor d-none">
                                                                     <span class="input-group input-group-sm kilometraje-input-group">
                                                                         <input type="number" class="form-control" id="inputKilometrajeOrden" min="0" max="4294967295" step="1" inputmode="numeric" aria-label="Kilometraje registrado en la orden">
-                                                                        <button type="button" class="btn kilometraje-guardar-btn" id="btnGuardarKilometrajeOrden" aria-label="Guardar kilometraje de la orden" title="Guardar kilometraje"><i class="bi bi-check-lg"></i></button>
+                                                                         <button type="button" class="btn kilometraje-guardar-btn" id="btnGuardarKilometrajeOrden" aria-label="Guardar kilometraje de la orden" title="Guardar kilometraje">Guardar</button>
                                                                     </span>
                                                                     <small id="estadoKilometrajeOrden" class="kilometraje-editor-estado" aria-live="polite"></small>
                                                                 </span>
@@ -485,7 +485,7 @@
 
 
                                                     <div id="contenedorVacioOrden" class="text-center text-muted d-flex align-items-center justify-content-center gap-2 px-2 py-2">
-                                                        <i class="bi bi-clipboard fs-5"></i>
+                                                        
                                                         <small>Seleccione una orden para ver su detalle y registrar los repuestos utilizados</small>
                                                     </div>
 
@@ -493,12 +493,12 @@
                                                     <section class="ordenes-bloque-consumo">
                                                         <div class="panel-tabla-header">
                                                             <h5 class="panel-tabla-titulo">
-                                                                <i class="bi bi-cart"></i> Consumo
+                                                                 Consumo
                                                             </h5>
                                                         </div>
 
 <div id="contenedorVacioConsumo" class="text-center text-muted d-flex align-items-center justify-content-center gap-2 px-2 py-2">
-                                                            <i class="bi bi-box fs-5"></i>
+                                                            
                                                             <small>Seleccione una orden para registrar productos y servicios utilizados</small>
                                                         </div>
 
@@ -509,7 +509,7 @@
                                                                 <div class="row g-2 mb-2 flex-shrink-0">
 
                                                                     <div class="col-6">
-                                                                        <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-tools"></i> SERVICIOS</h6>
+                                                                        <h6 class="fw-bold small text-primary mb-2"> SERVICIOS</h6>
                                                                         <div class="input-group input-group-sm mb-2 campo-busqueda-mecanico">
                                                                             <i class="bi bi-search campo-busqueda-mecanico-icono" aria-hidden="true"></i>
                                                                             <input type="text" class="form-control form-control-sm" id="inputBuscarServicioOT"
@@ -526,7 +526,7 @@
                                                                 </div>
 
                                                                 <div class="col-6">
-                                                                    <h6 class="fw-bold small text-success mb-2"><i class="bi bi-box-seam"></i> PRODUCTOS</h6>
+                                                                    <h6 class="fw-bold small text-success mb-2"> PRODUCTOS</h6>
                                                                     <div class="input-group input-group-sm mb-2 campo-busqueda-mecanico">
                                                                         <i class="bi bi-search campo-busqueda-mecanico-icono" aria-hidden="true"></i>
                                                                         <input type="text" class="form-control form-control-sm" id="inputBuscarProductoOT"
@@ -547,7 +547,7 @@
                                                     </div>
 
                                                     <div id="contenedorVacioItemsConsumo" class="text-center text-muted py-3 flex-shrink-0">
-                                                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+                                                        
                                                         <small>No hay items agregados</small>
                                                     </div>
 
@@ -574,7 +574,7 @@
 
                                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                                     <h6 class="fw-bold mb-0">
-                                                        <i class="bi bi-images"></i> Evidencias
+                                                         Evidencias
                                                         <span class="badge bg-secondary ms-1" id="contadorEvidencias">0</span>
                                                     </h6>
                                                     <button type="button" class="btn btn-primario btn-sm" id="btnSubirEvidencias"
@@ -588,19 +588,19 @@
                                                 <div class="col-12">
                                                     <div class="input-style">
                                                         <input type="text" class="form-control" id="inputTituloEvidencia" placeholder=" ">
-                                                        <label for="inputTituloEvidencia"><i class="bi bi-card-heading"></i> Título</label>
+                                                        <label for="inputTituloEvidencia">Título</label>
                                                     </div>
                                                 </div>
                                                 <div class="col-12">
                                                     <div class="input-style">
                                                         <textarea class="form-control" id="textareaDescripcionEvidencia" rows="2" placeholder=" "></textarea>
-                                                        <label for="textareaDescripcionEvidencia"><i class="bi bi-pencil-square"></i> Descripción</label>
+                                                        <label for="textareaDescripcionEvidencia">Descripción</label>
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div id="contenedorVacioEvidencias" class="text-center text-muted py-3">
-                                                <i class="bi bi-image fs-3 d-block mb-1"></i>
+                                                
                                                 <small>Aún no hay evidencias registradas para esta orden</small>
                                             </div>
 
@@ -622,7 +622,7 @@
                                             <div class="panel-tabla panel-tabla-compact resumen-sticky flex-grow-1">
                                             <div class="panel-tabla-header">
                                                 <h5 class="panel-tabla-titulo">
-                                                    <i class="bi bi-clipboard-check"></i> Resumen
+                                                     Resumen
                                                 </h5>
                                             </div>
                                             <div class="panel-tabla-body">
@@ -648,7 +648,7 @@
                                                     <div id="contenedorObservacionOrdenActual" class="mb-3 flex-shrink-0 d-none">
                                                         <div class="input-style">
                                                             <textarea class="form-control" id="consumoOrdenDescripcion" rows="4" placeholder=" " readonly></textarea>
-                                                            <label for="consumoOrdenDescripcion"><i class="bi bi-pencil-square"></i> Observaciones / Detalles</label>
+                                                            <label for="consumoOrdenDescripcion">Observaciones / Detalles</label>
                                                         </div>
                                                     </div>
 
@@ -676,7 +676,7 @@
             <div id="miAvance" class="vista-scroll text-start vista-registros-mecanico">
                 <div class="seccion-cabecera">
                     <div class="seccion-cabecera-titulo">
-                        <h5><i class="bi bi-graph-up-arrow"></i> Mi avance</h5>
+                        <h5> Mi avance</h5>
                         <small class="seccion-cabecera-subtitulo">
                             Seguimiento de las órdenes asignadas a tu perfil.
                         </small>
@@ -687,7 +687,7 @@
                 <section class="panel-tabla">
                     <div class="panel-tabla-header">
                         <div>
-                            <h5 class="panel-tabla-titulo"><i class="bi bi-clipboard-data"></i> Resumen de órdenes</h5>
+                            <h5 class="panel-tabla-titulo"> Resumen de órdenes</h5>
                             <small class="text-muted">El listado se limita a las órdenes asignadas a tu perfil.</small>
                         </div>
                     </div>
@@ -695,7 +695,7 @@
                         <div class="row g-3">
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <article class="avance-indicador">
-                                    <div class="avance-indicador-icono avance-icono-azul"><i class="bi bi-car-front-fill" aria-hidden="true"></i></div>
+                                    
                                     <div>
                                         <small class="avance-indicador-etiqueta">Vehículos finalizados hoy</small>
                                         <strong class="avance-indicador-valor" id="avanceVehiculosHoy">—</strong>
@@ -704,7 +704,7 @@
                             </div>
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <article class="avance-indicador">
-                                    <div class="avance-indicador-icono avance-icono-naranja"><i class="bi bi-hourglass-split" aria-hidden="true"></i></div>
+                                    
                                     <div>
                                         <small class="avance-indicador-etiqueta">Pendientes</small>
                                         <strong class="avance-indicador-valor" id="avanceOrdenesPendientes">0</strong>
@@ -713,7 +713,7 @@
                             </div>
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <article class="avance-indicador">
-                                    <div class="avance-indicador-icono avance-icono-azul"><i class="bi bi-tools" aria-hidden="true"></i></div>
+                                    
                                     <div>
                                         <small class="avance-indicador-etiqueta">En proceso</small>
                                         <strong class="avance-indicador-valor" id="avanceOrdenesProceso">0</strong>
@@ -722,7 +722,7 @@
                             </div>
                             <div class="col-12 col-sm-6 col-xl-3">
                                 <article class="avance-indicador">
-                                    <div class="avance-indicador-icono avance-icono-verde"><i class="bi bi-clipboard-check" aria-hidden="true"></i></div>
+                                    
                                     <div>
                                         <small class="avance-indicador-etiqueta">Finalizadas</small>
                                         <strong class="avance-indicador-valor" id="avanceOrdenesFinalizadas">0</strong>
@@ -757,7 +757,7 @@
 
                 <section class="panel-tabla">
                     <div class="panel-tabla-header">
-                        <h5 class="panel-tabla-titulo"><i class="bi bi-list-check"></i> Actividad reciente</h5>
+                        <h5 class="panel-tabla-titulo"> Actividad reciente</h5>
                         <span class="text-muted small">Últimas órdenes registradas <span class="badge bg-secondary ms-1" id="contadorActividadAvance">0</span></span>
                     </div>
                     <div class="panel-tabla-body">
@@ -781,7 +781,7 @@
                         </div>
                     </div>
                     <div class="avance-aclaracion">
-                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        
                         <span>Los indicadores se calculan con las órdenes disponibles para tu perfil. Los vehículos se cuentan una sola vez entre las órdenes finalizadas hoy.</span>
                     </div>
                 </section>
@@ -792,7 +792,7 @@
             <div id="agenda" class="vista-scroll text-start vista-registros-mecanico">
                 <div class="seccion-cabecera">
                     <div class="seccion-cabecera-titulo">
-                        <h5><i class="bi bi-calendar-week"></i> Agenda</h5>
+                        <h5> Agenda</h5>
                         <small class="seccion-cabecera-subtitulo">
                             Vista general de las citas programadas en el taller.
                         </small>
@@ -802,12 +802,12 @@
                 <section class="panel-tabla panel-agenda">
                     <div class="panel-tabla-header">
                         <h5 class="panel-tabla-titulo">
-                            <i class="bi bi-calendar-check"></i> Agenda de citas
+                             Agenda de citas
                         </h5>
                     </div>
                     <div class="panel-tabla-body">
                         <div class="agenda-vacia">
-                            <i class="bi bi-calendar2-event" aria-hidden="true"></i>
+                            
                             <p class="mb-0 fw-semibold">La agenda se mostrará aquí</p>
                             <small>Esta vista es únicamente visual por ahora.</small>
                         </div>
@@ -819,7 +819,7 @@
     <div id="cotizaciones" class="vista-scroll text-start vista-registros-mecanico">
         <div class="seccion-cabecera">
             <div class="seccion-cabecera-titulo">
-                <h5><i class="bi bi-file-earmark-text"></i> Cotizaciones</h5>
+                <h5> Cotizaciones</h5>
                 <small class="seccion-cabecera-subtitulo">Consulta y administra las cotizaciones registradas.</small>
             </div>
             <div class="seccion-cabecera-acciones seccion-cabecera-acciones-filtros">
@@ -840,7 +840,7 @@
         </div>
         <div class="panel-tabla">
             <div class="panel-tabla-header">
-                <h5 class="panel-tabla-titulo"><i class="bi bi-list-ul"></i> Cotizaciones registradas</h5>
+                <h5 class="panel-tabla-titulo"> Cotizaciones registradas</h5>
                 <span class="badge bg-secondary" id="contadorCotizacionesListado">0</span>
             </div>
             <div class="panel-tabla-body">
@@ -871,7 +871,7 @@
                         </ul>
                     </nav>
                     <div class="selector-por-pagina-wrap">
-                        <span class="input-group-text bg-white" title="Registros por página"><i class="bi bi-list-ol"></i></span>
+                        
                         <select class="form-select form-select-sm selector-por-pagina" id="porPaginaCotizacionesListado" data-vista="cotizaciones" aria-label="Registros por página">
                             <option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option>
                         </select>
@@ -885,7 +885,7 @@
             <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
-                        <h5 class="modal-title" id="modalNuevaCotizacionLabel"><i class="bi bi-file-earmark-plus me-2"></i>Nueva Cotización</h5>
+                        <h5 class="modal-title" id="modalNuevaCotizacionLabel">Nueva Cotización</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                     </div>
                     <div class="modal-body">
@@ -904,11 +904,11 @@
                                     <div class="d-flex flex-column h-100 gap-3">
                                         <section class="panel-tabla panel-tabla-compact flex-shrink-0" aria-label="Datos de cliente y vehículo">
                                             <div class="panel-tabla-header">
-                                                <h5 class="panel-tabla-titulo"><i class="bi bi-person-fill"></i> Cliente y vehículo</h5>
+                                                <h5 class="panel-tabla-titulo"> Cliente y vehículo</h5>
                                             </div>
                                             <div class="panel-tabla-body">
                                                 <div id="contenedorVacioCliente" class="text-center text-muted py-3">
-                                                    <i class="bi bi-search fs-4 d-block mb-1"></i>
+                                                    
                                                     <small>Busque una placa para mostrar los datos del cliente y del vehículo</small>
                                                 </div>
                                                 <div id="contenedorInfoClienteCotizacion" class="datos-modal-mecanico datos-modal-mecanico-tarjeta row g-2 d-none">
@@ -938,13 +938,13 @@
 
                                         <section class="panel-tabla panel-tabla-compact flex-grow-1">
                                             <div class="panel-tabla-header">
-                                                <h5 class="panel-tabla-titulo"><i class="bi bi-cart"></i> Servicios y productos</h5>
+                                                <h5 class="panel-tabla-titulo"> Servicios y productos</h5>
                                                 <span class="pill-contador" id="pillTotalCotizacion">S/ 0.00</span>
                                             </div>
                                             <div class="panel-tabla-body d-flex flex-column">
                                                 <div class="row g-3 mb-2 flex-shrink-0">
                                                     <div class="col-md-6">
-                                                        <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-tools"></i> SERVICIOS</h6>
+                                                        <h6 class="fw-bold small text-primary mb-2"> SERVICIOS</h6>
                                                         <div class="input-group input-group-sm mb-2">
                                                             <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
                                                             <input type="text" class="form-control" id="inputBuscarServicioCotizacion" placeholder="Buscar servicio..." aria-label="Buscar servicios">
@@ -955,7 +955,7 @@
                                                         </div>
                                                     </div>
                                                     <div class="col-md-6">
-                                                        <h6 class="fw-bold small text-success mb-2"><i class="bi bi-box-seam"></i> PRODUCTOS</h6>
+                                                        <h6 class="fw-bold small text-success mb-2"> PRODUCTOS</h6>
                                                         <div class="input-group input-group-sm mb-2">
                                                             <span class="input-group-text bg-white"><i class="bi bi-search" aria-hidden="true"></i></span>
                                                             <input type="text" class="form-control" id="inputBuscarProductoCotizacion" placeholder="Buscar producto..." aria-label="Buscar productos">
@@ -968,7 +968,7 @@
                                                 </div>
                                                 <hr class="my-2 flex-shrink-0">
                                                 <div id="contenedorVacioItemsCotizacion" class="text-center text-muted py-3 d-none flex-shrink-0">
-                                                    <i class="bi bi-inbox fs-3 d-block mb-2"></i><small>No hay items agregados</small>
+                                                    <small>No hay items agregados</small>
                                                 </div>
                                                 <div id="contenedorTablaItemsCotizacion" class="tabla-items-container card-scroll card-scroll-flex border rounded flex-grow-1 d-none">
                                                     <table class="table tabla-sistema tabla-sistema-compact border-0 mb-0" id="tablaItemsCotizacion">
@@ -984,15 +984,15 @@
 
                                 <div class="col-lg-3">
                                     <section class="panel-tabla panel-tabla-compact resumen-sticky h-100">
-                                        <div class="panel-tabla-header"><h5 class="panel-tabla-titulo"><i class="bi bi-clipboard-check"></i> Resumen</h5></div>
+                                        <div class="panel-tabla-header"><h5 class="panel-tabla-titulo"> Resumen</h5></div>
                                         <div class="panel-tabla-body"><div class="card-scroll">
                                             <div class="resumen-totales mb-3">
                                                 <div class="d-flex justify-content-between align-items-center mb-2"><span class="small campo-mecanico-etiqueta">Subtotal:</span><span id="contenedorResumenSubtotal" class="small campo-mecanico-valor">S/ 0.00</span></div>
                                                 <div class="d-flex justify-content-between align-items-center mb-2"><span id="etiquetaIGVCotizacion" class="small campo-mecanico-etiqueta">IGV:</span><span id="contenedorResumenIGV" class="small campo-mecanico-valor">S/ 0.00</span></div>
                                             </div>
                                             <div class="bg-success-subtle p-3 rounded mb-3"><div class="d-flex justify-content-between align-items-center resumen-total-cotizacion"><span class="fw-bold">TOTAL</span><span id="contenedorTotalFinalCotizacion" class="fw-normal fs-5 text-success monto-total-resumen">S/ 0.00</span></div></div>
-                                            <div class="mb-3"><div class="input-style"><input type="date" class="form-control" id="inputFechaCotizacion" placeholder=" " readonly aria-readonly="true"><label for="inputFechaCotizacion"><i class="bi bi-calendar3"></i> Fecha de emisión</label></div></div>
-                                            <div class="mb-3"><div class="input-style"><textarea class="form-control" id="textareaObservacionesCotizacion" rows="4" placeholder=" "></textarea><label for="textareaObservacionesCotizacion"><i class="bi bi-pencil-square"></i> Observaciones / Detalles</label></div></div>
+                                            <div class="mb-3"><div class="input-style"><input type="date" class="form-control" id="inputFechaCotizacion" placeholder=" " readonly aria-readonly="true"><label for="inputFechaCotizacion">Fecha de emisión</label></div></div>
+                                            <div class="mb-3"><div class="input-style"><textarea class="form-control" id="textareaObservacionesCotizacion" rows="4" placeholder=" "></textarea><label for="textareaObservacionesCotizacion">Observaciones / Detalles</label></div></div>
                                             <div class="mt-auto acciones-resumen-cotizacion">
                                                 <button type="button" class="btn btn-primario w-100 mb-2" id="btnGenerarCotizacion">GENERAR COTIZACIÓN</button>
                                                 <button type="button" class="btn btn-cancelar w-100" id="btnLimpiarCotizacion">Limpiar Todo</button>
@@ -1030,7 +1030,7 @@
                                         <span class="kilometraje-editor-cotizacion">
                                             <span class="input-group input-group-sm kilometraje-input-group">
                                                 <input type="number" class="form-control" id="inputKilometrajeDetalleCotizacion" min="0" max="4294967295" step="1" inputmode="numeric" aria-label="Kilometraje de la cotización">
-                                                <button type="button" class="btn kilometraje-guardar-btn" id="btnGuardarKilometrajeCotizacion" aria-label="Guardar kilometraje de la cotización" title="Guardar kilometraje"><i class="bi bi-check-lg"></i></button>
+                                                <button type="button" class="btn kilometraje-guardar-btn" id="btnGuardarKilometrajeCotizacion" aria-label="Guardar kilometraje de la cotización" title="Guardar kilometraje">Guardar</button>
                                             </span>
                                             <small id="estadoKilometrajeCotizacion" class="kilometraje-editor-estado" aria-live="polite"></small>
                                         </span>
@@ -1043,13 +1043,13 @@
 
                                 <hr>
 
-                                <h6 class="modal-seccion-titulo"><i class="bi bi-receipt"></i> DETALLE DE LA COTIZACIÓN</h6>
+                                <h6 class="modal-seccion-titulo">DETALLE DE LA COTIZACIÓN</h6>
                                 <div class="table-responsive">
                                     <table class="table tabla-sistema tabla-sistema-compact border-0 mb-0" id="tablaDetalleCotizacion">
                                         <thead><tr><th class="small">Concepto</th><th class="small text-center">Cant.</th><th class="small text-end">P. unit.</th><th class="small text-end">Subtotal</th></tr></thead>
                                         <tbody id="detalleItemsCotizacion"></tbody>
                                     </table>
-                                    <div id="detalleSinItemsCotizacion" class="text-center text-muted py-4 d-none"><i class="bi bi-inbox fs-3 d-block mb-2"></i><small>No hay conceptos registrados</small></div>
+                                    <div id="detalleSinItemsCotizacion" class="text-center text-muted py-4 d-none"><small>No hay conceptos registrados</small></div>
                                 </div>
                                 <div class="comprobante-visual-totales">
                                     <div><span>Subtotal</span><span id="detalleSubtotalCotizacion">S/ 0.00</span></div>
@@ -1058,7 +1058,7 @@
                                 </div>
 
                                 <hr>
-                                <h6 class="modal-seccion-titulo"><i class="bi bi-chat-left-text"></i> OBSERVACIONES</h6>
+                                <h6 class="modal-seccion-titulo">OBSERVACIONES</h6>
                                 <p id="detalleObservacionCotizacion" class="mb-0">Sin observaciones.</p>
                             </div>
                             <div class="modal-footer border-0 pt-0 flex-wrap">
@@ -1073,7 +1073,7 @@
 
                 <div class="seccion-cabecera">
                     <div class="seccion-cabecera-titulo">
-                        <h5><i class="bi bi-calendar-check"></i> Citas</h5>
+                        <h5>Citas</h5>
                         <small class="seccion-cabecera-subtitulo">
                             Registra, confirma o cancela las citas de los clientes.
                         </small>
@@ -1094,7 +1094,6 @@
                 <div class="panel-tabla vista-row-altura">
                     <div class="panel-tabla-header">
                         <h5 class="panel-tabla-titulo">
-                            <i class="bi bi-calendar-check"></i>
                             Listado de Citas
                         </h5>
                         <span class="badge bg-secondary" id="contadorCitas">0</span>
@@ -1137,9 +1136,7 @@
                             </nav>
 
                             <div class="selector-por-pagina-wrap">
-                                <span class="input-group-text bg-white" title="Registros por página">
-                                    <i class="bi bi-list-ol"></i>
-                                </span>
+                                
                                 <select class="form-select form-select-sm selector-por-pagina"
                                         data-vista="citas"
                                         aria-label="Registros por página">
@@ -1161,7 +1158,7 @@
 
                 <div class="seccion-cabecera">
                     <div class="seccion-cabecera-titulo">
-                        <h5><i class="bi bi-people"></i> Clientes y Vehículos</h5>
+                        <h5> Clientes y Vehículos</h5>
                         <small class="seccion-cabecera-subtitulo">
                             Administra los clientes registrados y sus vehículos.
                         </small>
@@ -1182,7 +1179,7 @@
                 <div class="panel-tabla vista-row-altura">
                     <div class="panel-tabla-header">
                         <h5 class="panel-tabla-titulo">
-                            <i class="bi bi-people"></i>
+                            
                             Listado de Clientes
                         </h5>
                         <span class="badge bg-secondary" id="contadorClientes">0</span>
@@ -1223,9 +1220,7 @@
                             </nav>
 
                             <div class="selector-por-pagina-wrap">
-                                <span class="input-group-text bg-white" title="Registros por página">
-                                    <i class="bi bi-list-ol"></i>
-                                </span>
+                                
                                 <select class="form-select form-select-sm selector-por-pagina"
                                         data-vista="clientes"
                                         aria-label="Registros por página">
@@ -1258,7 +1253,7 @@
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="search" class="form-control buscador-cita-input" id="inputBuscarPersonaCita" placeholder=" " autocomplete="off" aria-label="Buscar cliente por nombre o documento" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="resultadosPersonaCita">
-                                    <label for="inputBuscarPersonaCita"><i class="bi bi-search"></i> Cliente</label>
+                                    <label for="inputBuscarPersonaCita">Cliente</label>
                                     <div id="resultadosPersonaCita" class="buscador-cita-resultados d-none" role="listbox"></div>
                                     <small id="mensajeBuscarPersonaCita" class="buscador-cita-mensaje"></small>
                                     <select class="form-select select-cita-oculto" id="selectPersonaCita" required tabindex="-1" aria-hidden="true">
@@ -1269,7 +1264,7 @@
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="search" class="form-control buscador-cita-input" id="inputBuscarVehiculoCita" placeholder=" " autocomplete="off" aria-label="Buscar vehículo por placa, marca o modelo" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="resultadosVehiculoCita" disabled>
-                                    <label for="inputBuscarVehiculoCita"><i class="bi bi-search"></i> Vehículo</label>
+                                    <label for="inputBuscarVehiculoCita">Vehículo</label>
                                     <div id="resultadosVehiculoCita" class="buscador-cita-resultados d-none" role="listbox"></div>
                                     <small id="mensajeBuscarVehiculoCita" class="buscador-cita-mensaje"></small>
                                     <select class="form-select select-cita-oculto" id="selectVehiculoCita" required tabindex="-1" aria-hidden="true">
@@ -1280,19 +1275,19 @@
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="date" class="form-control" id="inputFechaCita" name="fecha" placeholder=" " required>
-                                    <label for="inputFechaCita"><i class="bi bi-calendar3"></i> Fecha</label>
+                                    <label for="inputFechaCita">Fecha</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="time" class="form-control" id="inputHoraCita" name="hora" placeholder=" " required>
-                                    <label for="inputHoraCita"><i class="bi bi-clock"></i> Hora</label>
+                                    <label for="inputHoraCita">Hora</label>
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputMotivoCita" name="motivo" placeholder=" ">
-                                    <label for="inputMotivoCita"><i class="bi bi-chat-left-text"></i> Motivo</label>
+                                    <label for="inputMotivoCita">Motivo</label>
                                 </div>
                             </div>
                         </div>
@@ -1327,7 +1322,7 @@
 
                     <hr>
 
-                    <h6 class="modal-seccion-titulo"><i class="bi bi-person"></i> DATOS DEL CLIENTE</h6>
+                    <h6 class="modal-seccion-titulo">DATOS DEL CLIENTE</h6>
                     <div class="datos-modal-mecanico mb-3">
                         <div class="datos-modal-mecanico-fila"><span>Documento:</span><span id="verCitaClienteDocumento">--</span></div>
                         <div class="datos-modal-mecanico-fila"><span>Nombre:</span><span id="verCitaClienteNombre">--</span></div>
@@ -1338,7 +1333,7 @@
 
                     <hr>
 
-                    <h6 class="modal-seccion-titulo"><i class="bi bi-car-front"></i> DATOS DEL VEHÍCULO</h6>
+                    <h6 class="modal-seccion-titulo">DATOS DEL VEHÍCULO</h6>
                     <div class="datos-modal-mecanico mb-3">
                         <div class="datos-modal-mecanico-fila"><span>Placa:</span><span id="verCitaVehiculoPlaca" class="text-uppercase">--</span></div>
                         <div class="datos-modal-mecanico-fila"><span>Marca / modelo:</span><span id="verCitaVehiculoMarcaModelo">--</span></div>
@@ -1350,7 +1345,7 @@
 
                     <hr>
 
-                    <h6 class="modal-seccion-titulo"><i class="bi bi-chat-left-text"></i> MOTIVO</h6>
+                    <h6 class="modal-seccion-titulo">MOTIVO</h6>
                     <div class="datos-modal-mecanico mb-3">
                         <div class="datos-modal-mecanico-fila datos-modal-mecanico-fila-motivo"><span>Motivo:</span><span id="verCitaMotivo">--</span></div>
                     </div>
@@ -1374,7 +1369,7 @@
                 </div>
                 <div class="modal-body">
                     <form id="formNuevoCliente" novalidate>
-                        <h6 class="modal-seccion-titulo"><i class="bi bi-person"></i> DATOS DEL CLIENTE</h6>
+                        <h6 class="modal-seccion-titulo">DATOS DEL CLIENTE</h6>
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <div class="input-style">
@@ -1385,50 +1380,29 @@
                                         <option value="PASAPORTE">Pasaporte</option>
                                         <option value="OTRO">Otro documento</option>
                                     </select>
-                                    <label for="selectTipoDocumentoCliente"><i class="bi bi-card-list"></i> Tipo de documento</label>
+                                    <label for="selectTipoDocumentoCliente">Tipo de documento</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control input-con-boton" id="inputDocumentoCliente" placeholder=" " inputmode="numeric" pattern="[0-9]*" maxlength="8" required>
-                                    <label for="inputDocumentoCliente" id="labelDocumentoCliente"><i class="bi bi-card-text"></i> DNI (8 dígitos)</label>
+                                    <label for="inputDocumentoCliente" id="labelDocumentoCliente">DNI (8 dígitos)</label>
                                     <button type="button" class="btn btn-primario btn-consulta-input" id="btnConsultarDocumentoCliente" title="Consultar DNI" aria-label="Consultar DNI">
                                         <i class="bi bi-search" aria-hidden="true"></i>
                                     </button>
                                 </div>
                             </div>
-                            <div class="col-12" id="camposClienteNatural">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputNombresCliente" placeholder=" " required>
-                                            <label for="inputNombresCliente"><i class="bi bi-person"></i> Nombres</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="input-style">
-                                            <input type="text" class="form-control" id="inputApellidosCliente" placeholder=" " required>
-                                            <label for="inputApellidosCliente"><i class="bi bi-person"></i> Apellidos</label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12 d-none" id="camposClienteJuridica">
-                                <div class="input-style">
-                                    <input type="text" class="form-control" id="inputRazonSocialCliente" placeholder=" ">
-                                    <label for="inputRazonSocialCliente"><i class="bi bi-building"></i> Razón social</label>
-                                </div>
-                            </div>
+                            <div class="col-12" id="contenedorCamposTipoCliente"></div>
                             <div class="col-12">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputTelefonoCliente" placeholder=" " inputmode="tel" autocomplete="tel">
-                                    <label for="inputTelefonoCliente"><i class="bi bi-telephone"></i> Teléfono</label>
+                                    <label for="inputTelefonoCliente">Teléfono</label>
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputDireccionCliente" placeholder=" ">
-                                    <label for="inputDireccionCliente"><i class="bi bi-geo-alt"></i> Dirección</label>
+                                    <label for="inputDireccionCliente">Dirección</label>
                                 </div>
                             </div>
                         </div>
@@ -1452,18 +1426,18 @@
             <div class="modal-body">
                 <form id="formEditarCliente" novalidate>
                     <input type="hidden" id="inputIdClienteEditar">
-                    <h6 class="modal-seccion-titulo"><i class="bi bi-person"></i> DATOS DEL CLIENTE</h6>
+                    <h6 class="modal-seccion-titulo">DATOS DEL CLIENTE</h6>
                     <div class="row g-3 mb-3">
-                        <div class="col-md-6"><div class="input-style"><select id="selectTipoDocumentoEditarCliente" aria-label="Tipo de documento" required><option value="DNI">DNI</option><option value="RUC">RUC</option><option value="CE">Carnet de extranjería</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro documento</option></select><label for="selectTipoDocumentoEditarCliente"><i class="bi bi-card-list"></i> Tipo de documento</label></div></div>
-                        <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputDocumentoEditarCliente" placeholder=" " required><label for="inputDocumentoEditarCliente"><i class="bi bi-card-text"></i> Documento</label></div></div>
+                        <div class="col-md-6"><div class="input-style"><select id="selectTipoDocumentoEditarCliente" aria-label="Tipo de documento" required><option value="DNI">DNI</option><option value="RUC">RUC</option><option value="CE">Carnet de extranjería</option><option value="PASAPORTE">Pasaporte</option><option value="OTRO">Otro documento</option></select><label for="selectTipoDocumentoEditarCliente">Tipo de documento</label></div></div>
+                        <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputDocumentoEditarCliente" placeholder=" " required><label for="inputDocumentoEditarCliente">Documento</label></div></div>
                         <div class="col-12" id="editarCamposClienteNatural"><div class="row g-3">
-                            <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputNombresEditarCliente" placeholder=" " required><label for="inputNombresEditarCliente"><i class="bi bi-person"></i> Nombres</label></div></div>
-                            <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputApellidosEditarCliente" placeholder=" " required><label for="inputApellidosEditarCliente"><i class="bi bi-person"></i> Apellidos</label></div></div>
+                            <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputNombresEditarCliente" placeholder=" " required><label for="inputNombresEditarCliente">Nombres</label></div></div>
+                            <div class="col-md-6"><div class="input-style"><input type="text" class="form-control" id="inputApellidosEditarCliente" placeholder=" " required><label for="inputApellidosEditarCliente">Apellidos</label></div></div>
                         </div></div>
-                        <div class="col-12 d-none" id="editarCamposClienteJuridica"><div class="input-style"><input type="text" class="form-control" id="inputRazonSocialEditarCliente" placeholder=" "><label for="inputRazonSocialEditarCliente"><i class="bi bi-building"></i> Razón social</label></div></div>
-                        <div class="col-12"><div class="input-style"><input type="email" class="form-control" id="inputCorreoEditarCliente" placeholder=" "><label for="inputCorreoEditarCliente"><i class="bi bi-envelope"></i> Correo electrónico</label></div></div>
-                        <div class="col-12"><div class="input-style"><input type="text" class="form-control" id="inputTelefonoEditarCliente" placeholder=" " inputmode="tel" autocomplete="tel"><label for="inputTelefonoEditarCliente"><i class="bi bi-telephone"></i> Teléfono</label></div></div>
-                        <div class="col-12"><div class="input-style"><input type="text" class="form-control" id="inputDireccionEditarCliente" placeholder=" "><label for="inputDireccionEditarCliente"><i class="bi bi-geo-alt"></i> Dirección</label></div></div>
+                        <div class="col-12 d-none" id="editarCamposClienteJuridica"><div class="input-style"><input type="text" class="form-control" id="inputRazonSocialEditarCliente" placeholder=" "><label for="inputRazonSocialEditarCliente">Razón social</label></div></div>
+                        <div class="col-12"><div class="input-style"><input type="email" class="form-control" id="inputCorreoEditarCliente" placeholder=" "><label for="inputCorreoEditarCliente">Correo electrónico</label></div></div>
+                        <div class="col-12"><div class="input-style"><input type="text" class="form-control" id="inputTelefonoEditarCliente" placeholder=" " inputmode="tel" autocomplete="tel"><label for="inputTelefonoEditarCliente">Teléfono</label></div></div>
+                        <div class="col-12"><div class="input-style"><input type="text" class="form-control" id="inputDireccionEditarCliente" placeholder=" "><label for="inputDireccionEditarCliente">Dirección</label></div></div>
                     </div>
                 </form>
             </div>
@@ -1482,7 +1456,7 @@
                     <input type="hidden" id="inputIdClienteVer">
 
                     <div id="contenidoDetalleCliente">
-                        <h6 class="fw-bold small text-primary mb-2"><i class="bi bi-person"></i> DATOS DEL CLIENTE</h6>
+                        <h6 class="fw-bold small text-primary mb-2"> DATOS DEL CLIENTE</h6>
                         <div class="datos-modal-mecanico mb-3" id="datosClienteModal">
                             <div class="datos-modal-mecanico-fila"><span>Documento:</span><span id="verClienteDocumento">--</span></div>
                             <div class="datos-modal-mecanico-fila"><span>Nombre:</span><span id="verClienteNombre">--</span></div>
@@ -1495,7 +1469,7 @@
 
                         <div class="d-flex align-items-center justify-content-between mb-2">
                             <h6 class="fw-bold small text-success mb-0">
-                                <i class="bi bi-car-front"></i> VEHÍCULOS
+                                 VEHÍCULOS
                                 <span class="badge bg-secondary ms-1" id="contadorVehiculosCliente">0</span>
                             </h6>
                             <button type="button" class="btn btn-primario btn-sm" id="btnAgregarVehiculoCliente">
@@ -1504,7 +1478,7 @@
                         </div>
 
                         <div id="contenedorVacioVehiculosCliente" class="text-center text-muted py-3 d-none">
-                            <i class="bi bi-car-front fs-3 d-block mb-1"></i>
+                            
                             <small>Este cliente no tiene vehículos registrados</small>
                         </div>
 
@@ -1546,12 +1520,12 @@
                         <input type="hidden" id="inputModoVehiculo" value="crear">
                         <input type="hidden" id="inputIdVehiculoEditar" value="">
 
-                        <h6 class="modal-seccion-titulo"><i class="bi bi-car-front"></i> DATOS DEL VEHÍCULO</h6>
+                        <h6 class="modal-seccion-titulo">DATOS DEL VEHÍCULO</h6>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control text-uppercase input-con-boton" id="inputPlacaVehiculo" placeholder=" " required>
-                                    <label for="inputPlacaVehiculo"><i class="bi bi-card-text"></i> Placa</label>
+                                    <label for="inputPlacaVehiculo">Placa</label>
                                     <button type="button" class="btn btn-primario btn-consulta-input" id="btnConsultarPlacaVehiculo" title="Consultar placa" aria-label="Consultar placa">
                                         <i class="bi bi-search" aria-hidden="true"></i>
                                     </button>
@@ -1560,49 +1534,49 @@
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputMarcaVehiculo" placeholder=" " required>
-                                    <label for="inputMarcaVehiculo"><i class="bi bi-tag"></i> Marca</label>
+                                    <label for="inputMarcaVehiculo">Marca</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputModeloVehiculo" placeholder=" " required>
-                                    <label for="inputModeloVehiculo"><i class="bi bi-tag-fill"></i> Modelo</label>
+                                    <label for="inputModeloVehiculo">Modelo</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="number" class="form-control" id="inputAnioVehiculo" placeholder=" " min="1900" max="2100" required>
-                                    <label for="inputAnioVehiculo"><i class="bi bi-calendar3"></i> Año</label>
+                                    <label for="inputAnioVehiculo">Año</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputColorVehiculo" placeholder=" " required>
-                                    <label for="inputColorVehiculo"><i class="bi bi-palette"></i> Color</label>
+                                    <label for="inputColorVehiculo">Color</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputVinVehiculo" placeholder=" " required>
-                                    <label for="inputVinVehiculo"><i class="bi bi-upc-scan"></i> VIN</label>
+                                    <label for="inputVinVehiculo">VIN</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputNumeroMotorVehiculo" placeholder=" " required>
-                                    <label for="inputNumeroMotorVehiculo"><i class="bi bi-gear"></i> N° Motor</label>
+                                    <label for="inputNumeroMotorVehiculo">N° Motor</label>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="input-style">
                                     <input type="text" class="form-control" id="inputNumeroChasisVehiculo" placeholder=" " required>
-                                    <label for="inputNumeroChasisVehiculo"><i class="bi bi-hdd-stack"></i> N° Chasis</label>
+                                    <label for="inputNumeroChasisVehiculo">N° Chasis</label>
                                 </div>
                             </div>
                             <div class="col-12">
                                 <div class="input-style">
                                     <textarea class="form-control" id="inputObservacionesVehiculo" rows="2" placeholder=" "></textarea>
-                                    <label for="inputObservacionesVehiculo"><i class="bi bi-pencil-square"></i> Observaciones</label>
+                                    <label for="inputObservacionesVehiculo">Observaciones</label>
                                 </div>
                             </div>
                         </div>
@@ -1638,7 +1612,7 @@
                     <hr>
 
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h6 class="modal-seccion-titulo modal-seccion-titulo-compact mb-0" id="tituloConsumoHistorial"><i class="bi bi-receipt"></i> Detalle del consumo</h6>
+                        <h6 class="modal-seccion-titulo modal-seccion-titulo-compact mb-0" id="tituloConsumoHistorial">Detalle del consumo</h6>
                         <div class="btn-group btn-group-sm" role="group" aria-label="Filtrar conceptos del ticket">
                             <button type="button" class="btn filtro-ticket-historial active" data-filtro-ticket="general">General</button>
                             <button type="button" class="btn filtro-ticket-historial" data-filtro-ticket="servicios">Servicios</button>
@@ -1675,7 +1649,7 @@
 
                     <hr>
                     <div id="contenedorEvidenciasHistorial" class="d-none">
-                        <h6 class="modal-seccion-titulo"><i class="bi bi-images"></i> Evidencias</h6>
+                        <h6 class="modal-seccion-titulo">Evidencias</h6>
                         <div id="albumEvidenciasHistorial" class="album-evidencias"></div>
                     </div>
                 </div>
@@ -1691,11 +1665,11 @@
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title fw-bold" id="modalVistaPreviaComprobanteLabel"><i class="bi bi-receipt me-2"></i>Ejemplo de comprobante</h5>
+                    <h5 class="modal-title fw-bold" id="modalVistaPreviaComprobanteLabel">Ejemplo de comprobante</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-warning small mb-3"><i class="bi bi-info-circle me-1"></i>Vista exclusivamente visual. No emite, registra ni guarda una boleta o factura.</div>
+                    <div class="alert alert-warning small mb-3">Vista exclusivamente visual. No emite, registra ni guarda una boleta o factura.</div>
                     <div class="comprobante-visual-selector" role="group" aria-label="Tipo de comprobante de ejemplo">
                         <button type="button" class="btn btn-tipo-comprobante-visual active" data-tipo-comprobante-visual="BOLETA" aria-pressed="true">Boleta</button>
                         <button type="button" class="btn btn-tipo-comprobante-visual" data-tipo-comprobante-visual="FACTURA" aria-pressed="false">Factura</button>
@@ -1751,9 +1725,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow">
                 <div class="modal-body text-center p-4">
-                    <div class="mb-3">
-                        <i id="confirmarAccionIcono" class="bi bi-question-circle fs-1 text-primary"></i>
-                    </div>
+                    
                     <h6 class="fw-bold mb-1" id="modalConfirmarAccionLabel">Confirmar acción</h6>
                     <p class="mb-4 modal-subtitulo-cerrar" id="confirmarAccionMensaje">¿Desea continuar?</p>
                     <div class="d-flex justify-content-center gap-2">
@@ -1774,7 +1746,7 @@
             <div class="modal-content modal-ticket-pdf-contenido">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modalTicketPDFLabel">
-                        <i class="bi bi-file-earmark-pdf me-2"></i>Ticket de servicio
+                        Ticket de servicio
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
@@ -1816,9 +1788,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content border-0 shadow">
                     <div class="modal-body text-center p-4">
-                        <div class="mb-3">
-                            <i class="bi bi-question-octagon-fill icono-cerrar-sesion" aria-hidden="true"></i>
-                        </div>
+                        
                         <div class="mb-4">
                             <h4 class="fw-bold mb-1" id="modalCerrarSesionLabel">Cerrar Sesión</h4>
                             <span class="modal-subtitulo-cerrar">¿Desea salir del sistema?</span>
@@ -1834,14 +1804,12 @@
 
         <div id="toastContainer" class="toast-container-custom" aria-live="polite" aria-atomic="true">
             <div id="toastCertificado" class="toast-personalizado" role="alert">
-                <i id="toastIcono" class="bi toast-icono"></i>
+                
                 <div class="toast-contenido">
                     <p id="toastTitulo" class="toast-titulo mb-0"></p>
                     <p id="toastMensaje" class="toast-mensaje mb-0"></p>
                 </div>
-                <button type="button" id="toastCerrar" class="toast-cerrar" aria-label="Cerrar notificación">
-                    <i class="bi bi-x-lg"></i>
-                </button>
+                <button type="button" id="toastCerrar" class="toast-cerrar" aria-label="Cerrar notificación">Cerrar</button>
             </div>
         </div>
     </section>
@@ -1909,7 +1877,7 @@
             <span class="codigo-cotizacion fw-semibold small"></span>
             <div class="d-flex gap-1">
                 <span class="badge bg-secondary ocupada-cotizacion d-none" title="Ya usada en una orden de trabajo">
-                    <i class="bi bi-lock-fill"></i> Ocupada
+                     Ocupada
                 </span>
                 <span class="estado-cotizacion badge badge-estado"></span>
             </div>
@@ -2075,9 +2043,7 @@
 <template id="templateEvidenciaGuardada">
         <div class="evidencia-card">
             <img src="" alt="" class="evidencia-card-img" loading="lazy">
-            <button type="button" class="evidencia-card-quitar btn btn-danger btn-sm" title="Eliminar evidencia">
-                <i class="bi bi-trash"></i>
-            </button>
+            <button type="button" class="evidencia-card-quitar btn btn-danger btn-sm" title="Eliminar evidencia">Quitar</button>
             <div class="evidencia-card-overlay">
                 <small class="evidencia-card-desc d-block text-truncate"></small>
                 <small class="evidencia-card-fecha d-block"></small>
@@ -2089,15 +2055,13 @@
         <div class="evidencia-card evidencia-card-pendiente">
             <img src="" alt="" class="evidencia-card-img">
             <span class="evidencia-card-badge badge bg-warning text-dark">Pendiente</span>
-            <button type="button" class="evidencia-card-quitar btn btn-danger btn-sm" title="Quitar">
-                <i class="bi bi-x-lg"></i>
-            </button>
+            <button type="button" class="evidencia-card-quitar btn btn-danger btn-sm" title="Quitar">Quitar</button>
         </div>
     </template>
 
 <template id="templateEstadoVacio">
         <div class="text-center text-muted py-4">
-            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+            
             <small class="mensaje-vacio"></small>
         </div>
     </template>

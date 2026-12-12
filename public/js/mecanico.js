@@ -27,9 +27,9 @@ const templateContenedorClientes = document.querySelector('#templateContenedorCl
 const templateFilaOrdenesDashboard = document.querySelector('#templateFilaOrdenesDashboard').content;
 const templateFilaOrdenListado = document.querySelector('#templateFilaOrdenListado').content;
 const templateFilaCotizacionListado = document.querySelector('#templateFilaCotizacionListado').content;
+const templateFilaCita = document.querySelector('#templateFilaCita').content;
 const templateFilaCliente = document.querySelector('#templateFilaCliente').content;
 const templateFilaVehiculoCliente = document.querySelector('#templateFilaVehiculoCliente').content;
-const templateFilaCita = document.querySelector('#templateFilaCita').content;
 const templateFilaItemCotizacion = document.querySelector('#templateFilaItemCotizacion').content;
 const templateItemServicioDisponible = document.querySelector('#templateItemServicioDisponible').content;
 const templateItemProductoDisponible = document.querySelector('#templateItemProductoDisponible').content;
@@ -66,10 +66,10 @@ let busquedaOrdenListadoActual = '';
 let filtroCotizacionActual = 'todas';
 let busquedaCotizacionListadoActual = '';
 let busquedaCitasListadoActual = '';
+let busquedaClientesListadoActual = '';
 let enviandoCita = false;
 let citaDetalleActual = null;
 let cerrandoSesion = false;
-let busquedaClientesListadoActual = '';
 let busquedaServicioOT = '';
 let busquedaProductoOT = '';
 // Estado del consumo y kilometraje de la OT activa.
@@ -300,10 +300,9 @@ function confirmarAccionModal(opciones = {}) {
     const modal = document.querySelector('#modalConfirmarAccion');
     const titulo = document.querySelector('#modalConfirmarAccionLabel');
     const mensaje = document.querySelector('#confirmarAccionMensaje');
-    const icono = document.querySelector('#confirmarAccionIcono');
     const botonConfirmar = document.querySelector('#btnConfirmarAccion');
 
-    if (!modal || !titulo || !mensaje || !icono || !botonConfirmar) {
+    if (!modal || !titulo || !mensaje || !botonConfirmar) {
         return Promise.resolve(false);
     }
 
@@ -333,10 +332,6 @@ function confirmarAccionModal(opciones = {}) {
     botonConfirmar.textContent = opciones.textoConfirmar || 'Confirmar';
     botonConfirmar.classList.toggle('btn-accion-peligro', opciones.peligro === true);
     botonConfirmar.classList.toggle('btn-primario', opciones.peligro !== true);
-    icono.classList.toggle('text-danger', opciones.peligro === true);
-    icono.classList.toggle('text-primary', opciones.peligro !== true);
-    icono.classList.toggle('bi-exclamation-triangle', opciones.peligro === true);
-    icono.classList.toggle('bi-question-circle', opciones.peligro !== true);
 
     return new Promise(function (resolve) {
         resolverConfirmacionModal = resolve;
@@ -347,33 +342,17 @@ function confirmarAccionModal(opciones = {}) {
 // Mostrar un mensaje temporal en el toast definido en mecanico.hbs.
 function mostrarToast(tipo, titulo, mensaje) {
     const toast = document.querySelector('#toastCertificado');
-    const icono = document.querySelector('#toastIcono');
     const elementoTitulo = document.querySelector('#toastTitulo');
     const elementoMensaje = document.querySelector('#toastMensaje');
 
-    if (!toast || !icono || !elementoTitulo || !elementoMensaje) return;
-
-    const iconosPorTipo = {
-        exito: 'bi-check-circle-fill',
-        error: 'bi-x-circle-fill',
-        info: 'bi-info-circle-fill',
-        advertencia: 'bi-exclamation-triangle-fill'
-    };
+    if (!toast || !elementoTitulo || !elementoMensaje) return;
     const clasesTipo = ['toast-exito', 'toast-error', 'toast-info', 'toast-advertencia'];
-    const clasesIcono = [
-        'bi-check-circle-fill',
-        'bi-x-circle-fill',
-        'bi-info-circle-fill',
-        'bi-exclamation-triangle-fill'
-    ];
-    const tipoToast = iconosPorTipo[tipo] ? tipo : 'info';
+    const tipoToast = clasesTipo.includes(`toast-${tipo}`) ? tipo : 'info';
 
     elementoTitulo.textContent = titulo;
     elementoMensaje.textContent = mensaje;
     toast.classList.remove(...clasesTipo);
-    icono.classList.remove(...clasesIcono);
     toast.classList.add('toast-' + tipoToast);
-    icono.classList.add(iconosPorTipo[tipoToast]);
     toast.classList.add('is-visible');
 
     if (toastTimeoutId) clearTimeout(toastTimeoutId);
@@ -766,11 +745,6 @@ async function cargarCotizaciones() {
     }
 }
 
-// Recargar personas para mantener actualizado el listado de clientes.
-async function cargarClientes() {
-    await cargarPersonas();
-}
-
 // MÓDULO DE ÓRDENES
 /* ==========================================
    LISTAR ÓRDENES DEL MECÁNICO
@@ -1087,8 +1061,6 @@ function crearGrupoOrigenNuevaOrdenOT(titulo, tipo, registros, obtenerDetalle, o
         radio.addEventListener('change', function () {
             seleccionarOrigenNuevaOrdenOT(tipo, registro);
         });
-        const icono = document.createElement('i');
-        icono.className = `bi ${tipo === 'cita' ? 'bi-calendar-check' : 'bi-file-earmark-check'} opcion-origen-ot-icono`;
         const texto = document.createElement('span');
         texto.className = 'opcion-origen-ot-texto';
         const codigo = document.createElement('strong');
@@ -1096,7 +1068,7 @@ function crearGrupoOrigenNuevaOrdenOT(titulo, tipo, registros, obtenerDetalle, o
         const detalle = document.createElement('small');
         detalle.textContent = obtenerDetalle(registro);
         texto.append(codigo, detalle);
-        etiqueta.append(radio, icono, texto);
+        etiqueta.append(radio, texto);
         lista.appendChild(etiqueta);
     });
 
@@ -3851,7 +3823,7 @@ function limpiarFormularioCotizacion() {
     const titulo = document.querySelector('#modalNuevaCotizacionLabel');
     const botonGuardar = document.querySelector('#btnGenerarCotizacion');
     const botonLimpiar = document.querySelector('#btnLimpiarCotizacion');
-    if (titulo) titulo.innerHTML = '<i class="bi bi-file-earmark-plus me-2"></i>Nueva Cotización';
+    if (titulo) titulo.textContent = 'Nueva Cotización';
     if (botonGuardar) botonGuardar.textContent = 'GENERAR COTIZACIÓN';
     if (botonLimpiar) botonLimpiar.classList.remove('d-none');
 
@@ -4124,7 +4096,7 @@ async function abrirEdicionCotizacion(cotizacion) {
             await cargarCatalogosOrden(detalle.id_sucursal);
         }
 
-        document.querySelector('#modalNuevaCotizacionLabel').innerHTML = '<i class="bi bi-pencil-square me-2"></i>Editar Cotización';
+        document.querySelector('#modalNuevaCotizacionLabel').textContent = 'Editar Cotización';
         document.querySelector('#btnGenerarCotizacion').textContent = 'GUARDAR CAMBIOS';
         document.querySelector('#btnLimpiarCotizacion')?.classList.add('d-none');
         document.querySelector('#inputPlacaCotizacion').value = detalle.placa || '';
@@ -4680,113 +4652,89 @@ document.addEventListener('hidden.bs.modal', function (event) {
     if (event.target.dataset.modalTemporal === 'true') event.target.remove();
 });
 
+// ============================================================
 // MÓDULO DE CLIENTES
-// Administra el listado y los datos de clientes; el detalle también permite gestionar sus vehículos.
-const REGEX_CORREO_CLIENTE = /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i;
-const REGEX_NOMBRE_CLIENTE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'-]+$/;
-
-btnMenuClientes.addEventListener('click', async function (event) {
+// ============================================================
+// Este módulo lista clientes desde el arreglo compartido y administra sus formularios.
+// Montar la vista y dibujar los datos que cargarPersonas() ya guardó al iniciar el sistema.
+btnMenuClientes.addEventListener('click', function (event) {
     event.preventDefault();
-    contenedorReactivo.innerHTML = '';
+    contenedorReactivo.replaceChildren();
+
     const clone = templateContenedorClientes.cloneNode(true);
     fragmento.appendChild(clone);
     contenedorReactivo.appendChild(fragmento);
+
     paginaClientesListado = 1;
-    sincronizarSelectorPorPagina('clientes', porPaginaClientesListado);
     busquedaClientesListadoActual = '';
+    porPaginaClientesListado = leerPreferenciaPaginacion('clientes');
+    sincronizarSelectorPorPagina('clientes', porPaginaClientesListado);
+
     enlazarFiltrosClientes();
-    await cargarClientes();
     listarClientes();
     cerrarMenuEnMovil();
 });
 
-/* ==========================================
-   LISTAR Y BUSCAR CLIENTES
-========================================== */
-
+// Aplicar el texto de búsqueda sobre los clientes almacenados en memoria.
 function obtenerClientesFiltrados() {
     const busqueda = busquedaClientesListadoActual.trim().toLowerCase();
 
     return listadoGeneralPersonas.filter(cliente => {
-        const datosCliente = [
-            cliente.documento,
-            cliente.nombres,
-            cliente.apellidos,
-            cliente.telefono,
-            cliente.correo
-        ].join(' ').toLowerCase();
-
-        return datosCliente.includes(busqueda);
+        const nombre = [cliente.nombres, cliente.apellidos].filter(Boolean).join(' ');
+        return [nombre, cliente.documento, cliente.telefono, cliente.correo]
+            .join(' ').toLowerCase().includes(busqueda);
     });
 }
 
-// Asignar texto solo si el elemento existe en la plantilla cargada.
-function establecerTextoCliente(elemento, valor, selector) {
-    if (!elemento) {
-        console.error(`No se encontró el elemento de Clientes: ${selector}`);
-        return;
-    }
-
-    elemento.textContent = valor === null || valor === undefined || valor === ''
-        ? '—'
-        : String(valor);
-}
-
-// Construir la fila de cliente desde su plantilla y asignar sus datos y acciones.
+// Crear una fila de cliente con el template definido en mecanico.hbs.
 function crearFilaClienteListado(cliente) {
     const fila = templateFilaCliente.cloneNode(true);
-    establecerTextoCliente(fila.querySelector('.id-cliente'), cliente.id_persona, '.id-cliente');
-    establecerTextoCliente(fila.querySelector('.documento-cliente'), cliente.documento, '.documento-cliente');
-    establecerTextoCliente(
-        fila.querySelector('.nombre-cliente'),
-        [cliente.nombres, cliente.apellidos].filter(Boolean).join(' '),
-        '.nombre-cliente'
-    );
-    establecerTextoCliente(fila.querySelector('.telefono-cliente'), cliente.telefono, '.telefono-cliente');
-    establecerTextoCliente(fila.querySelector('.correo-cliente'), cliente.correo, '.correo-cliente');
+    const nombre = [cliente.nombres, cliente.apellidos].filter(Boolean).join(' ');
+
+    fila.querySelector('.id-cliente').textContent = cliente.id_persona;
+    fila.querySelector('.documento-cliente').textContent = cliente.documento || '—';
+    fila.querySelector('.nombre-cliente').textContent = nombre || '—';
+    fila.querySelector('.telefono-cliente').textContent = cliente.telefono || '—';
+    fila.querySelector('.correo-cliente').textContent = cliente.correo || '—';
     fila.querySelector('.btn-ver-cliente').dataset.id = cliente.id_persona;
     fila.querySelector('.btn-editar-cliente').dataset.id = cliente.id_persona;
 
     return fila;
 }
 
+// Dibujar la página actual de clientes y actualizar sus controles de paginación.
 function listarClientes() {
-    const tbodyClientes = document.querySelector('#contenedorTablaClientes');
-    if (!tbodyClientes) return;
+    const cuerpoTabla = document.querySelector('#contenedorTablaClientes');
+    if (!cuerpoTabla) return;
 
-    const clientes = obtenerClientesFiltrados();
     const paginacion = renderizarListadoPaginado(
-        clientes,
+        obtenerClientesFiltrados(),
         paginaClientesListado,
         porPaginaClientesListado,
-        tbodyClientes,
+        cuerpoTabla,
         crearFilaClienteListado
     );
     paginaClientesListado = paginacion.pagina;
 
-    establecerTextoCliente(
-        document.querySelector('#contadorClientes'),
-        paginacion.totalRegistros,
-        '#contadorClientes'
-    );
-    actualizarPaginacionListado(paginacion, {
+    const controles = {
         info: document.querySelector('#infoRangoClientes'),
         pagina: document.querySelector('#btnClientesPaginaNumero'),
-        salto: document.querySelector('.input-ir-pagina-listado[data-vista="clientes"]'),
         anterior: document.querySelector('#btnClientesPaginaAnterior'),
-        siguiente: document.querySelector('#btnClientesPaginaSiguiente')
-    });
+        siguiente: document.querySelector('#btnClientesPaginaSiguiente'),
+        salto: document.querySelector('.input-ir-pagina-listado[data-vista="clientes"]')
+    };
+    actualizarPaginacionListado(paginacion, controles);
 
-    if (paginacion.totalRegistros === 0) {
-        const filaVacia = document.createElement('tr');
-        filaVacia.innerHTML = '<td colspan="6" class="text-center py-4">No se encontraron clientes.</td>';
-        tbodyClientes.appendChild(filaVacia);
-    }
+    const contador = document.querySelector('#contadorClientes');
+    if (contador) contador.textContent = paginacion.totalRegistros;
 }
 
+// Conectar búsqueda, tamaño de página y navegación del listado de clientes.
 function enlazarFiltrosClientes() {
     const inputBuscar = document.querySelector('#inputBuscarCliente');
-    const selectorPorPagina = document.querySelector('[data-vista="clientes"]');
+    const selectorPorPagina = document.querySelector('.selector-por-pagina[data-vista="clientes"]');
+    const botonAnterior = document.querySelector('#btnClientesPaginaAnterior');
+    const botonSiguiente = document.querySelector('#btnClientesPaginaSiguiente');
 
     inputBuscar.addEventListener('input', function () {
         busquedaClientesListadoActual = this.value;
@@ -4802,159 +4750,60 @@ function enlazarFiltrosClientes() {
     });
 
     enlazarBotonesPaginacion(
-        document.querySelector('#btnClientesPaginaAnterior'),
-        document.querySelector('#btnClientesPaginaSiguiente'),
+        botonAnterior,
+        botonSiguiente,
         () => paginaClientesListado,
         pagina => { paginaClientesListado = pagina; },
         listarClientes
     );
 }
 
-/* ------------------------------------------
-   MODALES Y FORMULARIOS DE CLIENTE
------------------------------------------- */
-
-// Mostrar un modal de Bootstrap usando su instancia existente si la hay.
+// Abrir o cerrar un modal del módulo manteniendo el manejo de foco accesible.
 function abrirModalCliente(selector) {
     const modal = document.querySelector(selector);
     if (modal) bootstrap.Modal.getOrCreateInstance(modal).show();
 }
 
-// Cerrar un modal de Bootstrap usando su instancia existente si la hay.
 function cerrarModalCliente(selector) {
     const modal = document.querySelector(selector);
     if (!modal) return;
-
     if (modal.contains(document.activeElement)) document.activeElement.blur();
     bootstrap.Modal.getOrCreateInstance(modal).hide();
 }
 
-// Vaciar el formulario de alta y restaurar sus campos iniciales.
-function limpiarFormularioNuevoCliente() {
-    document.querySelector('#formNuevoCliente').reset();
-    document.querySelector('#selectTipoDocumentoCliente').value = 'DNI';
-    actualizarCamposNuevoCliente();
-}
-
-// Generar el correo predeterminado siguiendo el formato del respaldo.
-function generarCorreoCliente(documento) {
-    const usuarioCorreo = String(documento || '')
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9.-]/g, '')
-        .replace(/^[.-]+|[.-]+$/g, '');
-
-    return usuarioCorreo ? `${usuarioCorreo}@innova.com` : '';
-}
-
-// Comprobar los campos y reglas del formulario antes de enviar los datos del cliente a la API.
-function validarCamposCliente(nombre, correo, esRuc, apellidos = '', telefono = '', telefonoObligatorio = false) {
-    const nombreLimpio = String(nombre || '').trim();
-    const apellidosLimpios = String(apellidos || '').trim();
-    const correoLimpio = String(correo || '').trim();
-    const telefonoLimpio = String(telefono || '').trim();
-    const digitosTelefono = telefonoLimpio.replace(/\D/g, '');
-
-    if (nombreLimpio.length < 2 || (!esRuc && !REGEX_NOMBRE_CLIENTE.test(nombreLimpio))) {
-        throw new Error(esRuc
-            ? 'La razón social debe tener al menos 2 caracteres.'
-            : 'Ingrese un nombre válido de al menos 2 caracteres.');
-    }
-    if (!esRuc && (apellidosLimpios.length < 2 || !REGEX_NOMBRE_CLIENTE.test(apellidosLimpios))) {
-        throw new Error('Ingrese apellidos válidos de al menos 2 caracteres.');
-    }
-    if (correoLimpio && !REGEX_CORREO_CLIENTE.test(correoLimpio)) {
-        throw new Error('Ingrese un correo electrónico con formato válido.');
-    }
-    if (telefonoObligatorio && !telefonoLimpio) {
-        throw new Error('Ingrese un teléfono de contacto.');
-    }
-    if (telefonoLimpio && (!/^[+0-9()\s-]+$/.test(telefonoLimpio) || digitosTelefono.length < 7 || digitosTelefono.length > 15)) {
-        throw new Error('El teléfono debe tener entre 7 y 15 dígitos.');
-    }
-}
-
-// Mostrar campos de persona natural o razón social según el documento.
+// Renderizar los campos naturales o jurídicos según el tipo de documento elegido.
 function actualizarCamposNuevoCliente() {
-    const esRuc = document.querySelector('#selectTipoDocumentoCliente').value === 'RUC';
-    document.querySelector('#camposClienteNatural').classList.toggle('d-none', esRuc);
-    document.querySelector('#camposClienteJuridica').classList.toggle('d-none', !esRuc);
-    document.querySelector('#inputNombresCliente').required = !esRuc;
-    document.querySelector('#inputApellidosCliente').required = !esRuc;
-    document.querySelector('#inputRazonSocialCliente').required = esRuc;
-
     const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
-    const documento = document.querySelector('#inputDocumentoCliente');
-    const botonConsulta = document.querySelector('#btnConsultarDocumentoCliente');
-    documento.maxLength = tipoDocumento === 'DNI' ? 8 : tipoDocumento === 'RUC' ? 11 : 20;
-    documento.inputMode = ['DNI', 'RUC'].includes(tipoDocumento) ? 'numeric' : 'text';
-    botonConsulta.classList.toggle('d-none', !['DNI', 'RUC'].includes(tipoDocumento));
-    botonConsulta.title = `Consultar ${tipoDocumento}`;
-    botonConsulta.setAttribute('aria-label', `Consultar ${tipoDocumento}`);
-    document.querySelector('#labelDocumentoCliente').innerHTML = esRuc
-        ? '<i class="bi bi-card-text"></i> RUC (11 dígitos)'
-        : '<i class="bi bi-card-text"></i> Documento';
-}
-
-// Validar campos del cliente y construir el cuerpo esperado por la API.
-function obtenerDatosFormularioNuevoCliente() {
-    const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
+    const contenedor = document.querySelector('#contenedorCamposTipoCliente');
+    const inputDocumento = document.querySelector('#inputDocumentoCliente');
+    const etiquetaDocumento = document.querySelector('#labelDocumentoCliente');
     const esRuc = tipoDocumento === 'RUC';
-    const documento = document.querySelector('#inputDocumentoCliente').value.trim();
-    const nombres = esRuc
-        ? document.querySelector('#inputRazonSocialCliente').value.trim()
-        : document.querySelector('#inputNombresCliente').value.trim();
-    const apellidos = esRuc
-        ? null
-        : document.querySelector('#inputApellidosCliente').value.trim();
-    const telefono = document.querySelector('#inputTelefonoCliente').value.trim();
-    const correo = generarCorreoCliente(documento);
 
-    if (!documento || !nombres || !telefono || (!esRuc && !apellidos)) {
-        throw new Error(esRuc
-            ? 'Complete el RUC y la razón social.'
-            : 'Complete el documento, nombres y apellidos.');
-    }
+    inputDocumento.maxLength = tipoDocumento === 'DNI' ? 8 : tipoDocumento === 'RUC' ? 11 : 20;
+    inputDocumento.pattern = ['DNI', 'RUC'].includes(tipoDocumento) ? '[0-9]*' : '[A-Za-z0-9-]*';
+    inputDocumento.inputMode = ['DNI', 'RUC'].includes(tipoDocumento) ? 'numeric' : 'text';
+    etiquetaDocumento.textContent = tipoDocumento === 'DNI'
+        ? 'DNI (8 dígitos)'
+        : tipoDocumento === 'RUC' ? 'RUC (11 dígitos)' : 'Número de documento';
 
-    if ((tipoDocumento === 'DNI' && !/^\d{8}$/.test(documento)) ||
-        (esRuc && !/^\d{11}$/.test(documento))) {
-        throw new Error(esRuc
-            ? 'El RUC debe contener exactamente 11 dígitos.'
-            : 'El DNI debe contener exactamente 8 dígitos.');
-    }
-    validarCamposCliente(nombres, correo, esRuc, apellidos, telefono, true);
-
-    return {
-        tipo_persona: esRuc ? 'JURIDICA' : 'NATURAL',
-        tipo_documento: tipoDocumento,
-        documento,
-        nombres,
-        apellidos,
-        correo,
-        password: 'innova123',
-        direccion: document.querySelector('#inputDireccionCliente').value.trim() || null,
-        telefono
-    };
+    contenedor.innerHTML = esRuc
+        ? `<div class="input-style">
+                <input type="text" class="form-control" id="inputRazonSocialCliente" placeholder=" " required>
+                <label for="inputRazonSocialCliente">Razón social</label>
+           </div>`
+        : `<div class="row g-3">
+                <div class="col-md-6"><div class="input-style">
+                    <input type="text" class="form-control" id="inputNombresCliente" placeholder=" " required>
+                    <label for="inputNombresCliente">Nombres</label>
+                </div></div>
+                <div class="col-md-6"><div class="input-style">
+                    <input type="text" class="form-control" id="inputApellidosCliente" placeholder=" " required>
+                    <label for="inputApellidosCliente">Apellidos</label>
+                </div></div>
+           </div>`;
 }
 
-// Abrir el formulario de edición con los datos actuales del cliente.
-function abrirEdicionCliente(cliente) {
-    const tipoDocumento = cliente.tipo_documento || 'DNI';
-    document.querySelector('#formEditarCliente').reset();
-    document.querySelector('#inputIdClienteEditar').value = cliente.id_persona;
-    document.querySelector('#selectTipoDocumentoEditarCliente').value = tipoDocumento;
-    document.querySelector('#inputDocumentoEditarCliente').value = cliente.documento || '';
-    document.querySelector('#inputNombresEditarCliente').value = tipoDocumento === 'RUC' ? '' : (cliente.nombres || '');
-    document.querySelector('#inputApellidosEditarCliente').value = tipoDocumento === 'RUC' ? '' : (cliente.apellidos || '');
-    document.querySelector('#inputRazonSocialEditarCliente').value = tipoDocumento === 'RUC' ? (cliente.nombres || '') : '';
-    document.querySelector('#inputCorreoEditarCliente').value = cliente.correo || '';
-    document.querySelector('#inputTelefonoEditarCliente').value = cliente.telefono || '';
-    document.querySelector('#inputDireccionEditarCliente').value = cliente.direccion || '';
-    actualizarCamposEdicionCliente();
-    abrirModalCliente('#modalEditarCliente');
-}
-
-// Alternar campos naturales o jurídicos en el formulario de edición.
+// Ajustar la edición para mostrar razón social o nombres y apellidos.
 function actualizarCamposEdicionCliente() {
     const esRuc = document.querySelector('#selectTipoDocumentoEditarCliente').value === 'RUC';
     document.querySelector('#editarCamposClienteNatural').classList.toggle('d-none', esRuc);
@@ -4962,513 +4811,431 @@ function actualizarCamposEdicionCliente() {
     document.querySelector('#inputNombresEditarCliente').required = !esRuc;
     document.querySelector('#inputApellidosEditarCliente').required = !esRuc;
     document.querySelector('#inputRazonSocialEditarCliente').required = esRuc;
-    const tipoDocumento = document.querySelector('#selectTipoDocumentoEditarCliente').value;
-    document.querySelector('#inputDocumentoEditarCliente').maxLength =
-        tipoDocumento === 'DNI' ? 8 : tipoDocumento === 'RUC' ? 11 : 20;
 }
 
-// Leer y validar la información del formulario de edición.
-function obtenerDatosFormularioEditarCliente() {
-    const tipoDocumento = document.querySelector('#selectTipoDocumentoEditarCliente').value;
-    const esRuc = tipoDocumento === 'RUC';
-    const documento = document.querySelector('#inputDocumentoEditarCliente').value.trim();
-    const nombres = esRuc
-        ? document.querySelector('#inputRazonSocialEditarCliente').value.trim()
-        : document.querySelector('#inputNombresEditarCliente').value.trim();
-    const apellidos = esRuc
-        ? null
-        : document.querySelector('#inputApellidosEditarCliente').value.trim();
-    const correo = document.querySelector('#inputCorreoEditarCliente').value.trim();
-    const telefono = document.querySelector('#inputTelefonoEditarCliente').value.trim();
+// Vaciar el formulario para que cada alta empiece sin datos anteriores.
+function limpiarFormularioNuevoCliente() {
+    document.querySelector('#formNuevoCliente').reset();
+    actualizarCamposNuevoCliente();
+}
 
-    if (!documento || !nombres || (!esRuc && !apellidos)) {
-        throw new Error('Complete los datos obligatorios del cliente.');
-    }
-    if ((tipoDocumento === 'DNI' && !/^\d{8}$/.test(documento)) ||
-        (esRuc && !/^\d{11}$/.test(documento))) {
-        throw new Error(esRuc
-            ? 'El RUC debe contener exactamente 11 dígitos.'
-            : 'El DNI debe contener exactamente 8 dígitos.');
-    }
-    validarCamposCliente(nombres, correo, esRuc, apellidos, telefono);
+// Leer los datos del formulario según corresponda a una persona natural o jurídica.
+function obtenerDatosFormularioCliente() {
+    const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
+    const esRuc = tipoDocumento === 'RUC';
 
     return {
         tipo_persona: esRuc ? 'JURIDICA' : 'NATURAL',
         tipo_documento: tipoDocumento,
-        documento,
-        nombres,
-        apellidos,
-        correo: correo || null,
-        telefono: telefono || null,
-        direccion: document.querySelector('#inputDireccionEditarCliente').value.trim() || null
+        documento: document.querySelector('#inputDocumentoCliente').value.trim(),
+        nombres: esRuc
+            ? document.querySelector('#inputRazonSocialCliente').value.trim()
+            : document.querySelector('#inputNombresCliente').value.trim(),
+        apellidos: esRuc ? '' : document.querySelector('#inputApellidosCliente').value.trim(),
+        telefono: document.querySelector('#inputTelefonoCliente').value.trim(),
+        direccion: document.querySelector('#inputDireccionCliente').value.trim()
     };
 }
 
-/* ------------------------------------------
-   DETALLE Y VEHÍCULOS DEL CLIENTE
------------------------------------------- */
-// Este submódulo consulta la flota del cliente activo y permite crear, editar o quitar vehículos.
-
-// Consultar los vehículos asociados a la persona seleccionada.
-async function cargarVehiculosCliente(idPersona) {
-    const response = await axios.get(`/api/listarVehiculosPorPersona/${idPersona}`);
-    if (!response.data.ok) {
-        throw new Error(response.data.mensaje || 'No se pudieron cargar los vehículos.');
+// Revisar la longitud de DNI y RUC antes de guardar los datos del formulario.
+function validarDocumentoCliente(tipoDocumento, documento) {
+    if (tipoDocumento === 'DNI' && !/^\d{8}$/.test(documento)) {
+        return 'El DNI debe contener exactamente 8 dígitos.';
     }
-    vehiculosClienteActual = response.data.vehiculos || [];
-}
-
-// Renderizar los vehículos de la persona activa en la tabla del modal.
-function listarVehiculosCliente() {
-    const tbodyVehiculosCliente = document.querySelector('#contenedorVehiculosCliente');
-    if (!tbodyVehiculosCliente) return;
-
-    const mensajeVacio = document.querySelector('#contenedorVacioVehiculosCliente');
-    tbodyVehiculosCliente.innerHTML = '';
-    establecerTextoCliente(
-        document.querySelector('#contadorVehiculosCliente'),
-        vehiculosClienteActual.length,
-        '#contadorVehiculosCliente'
-    );
-    if (mensajeVacio) mensajeVacio.classList.toggle('d-none', vehiculosClienteActual.length > 0);
-
-    const filas = document.createDocumentFragment();
-    vehiculosClienteActual.forEach(vehiculo => {
-        const fila = templateFilaVehiculoCliente.cloneNode(true);
-        establecerTextoCliente(fila.querySelector('.placa-vehiculo'), vehiculo.placa, '.placa-vehiculo');
-        establecerTextoCliente(
-            fila.querySelector('.marca-modelo-vehiculo'),
-            [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(' '),
-            '.marca-modelo-vehiculo'
-        );
-        establecerTextoCliente(fila.querySelector('.anio-vehiculo'), vehiculo.anio, '.anio-vehiculo');
-        establecerTextoCliente(fila.querySelector('.color-vehiculo'), vehiculo.color, '.color-vehiculo');
-        fila.querySelector('.btn-editar-vehiculo').dataset.id = vehiculo.id_vehiculo;
-        fila.querySelector('.btn-eliminar-vehiculo').dataset.id = vehiculo.id_vehiculo;
-        filas.appendChild(fila);
-    });
-
-    tbodyVehiculosCliente.appendChild(filas);
-}
-
-// Rellenar los datos personales y abrir el detalle del cliente.
-async function abrirDetalleCliente(cliente) {
-    clienteActual = cliente;
-    document.querySelector('#inputIdClienteVer').value = cliente.id_persona;
-    establecerTextoCliente(document.querySelector('#verClienteDocumento'), cliente.documento, '#verClienteDocumento');
-    establecerTextoCliente(
-        document.querySelector('#verClienteNombre'),
-        [cliente.nombres, cliente.apellidos].filter(Boolean).join(' '),
-        '#verClienteNombre'
-    );
-    establecerTextoCliente(document.querySelector('#verClienteTelefono'), cliente.telefono, '#verClienteTelefono');
-    establecerTextoCliente(document.querySelector('#verClienteCorreo'), cliente.correo, '#verClienteCorreo');
-    establecerTextoCliente(document.querySelector('#verClienteDireccion'), cliente.direccion, '#verClienteDireccion');
-    limpiarFormularioVehiculoCliente();
-
-    await cargarVehiculosCliente(cliente.id_persona);
-    listarVehiculosCliente();
-    abrirModalCliente('#modalVerCliente');
-}
-
-// Limpiar el formulario de vehículo y preparar sus valores iniciales.
-function limpiarFormularioVehiculoCliente() {
-    document.querySelector('#formVehiculoCliente').reset();
-    document.querySelector('#inputIdClienteVehiculo').value = clienteActual?.id_persona || '';
-    document.querySelector('#inputModoVehiculo').value = 'crear';
-    document.querySelector('#inputIdVehiculoEditar').value = '';
-    document.querySelector('#tituloFormularioVehiculoCliente').textContent = 'NUEVO VEHÍCULO';
-    document.querySelector('#btnGuardarVehiculo').textContent = 'Guardar vehículo';
-}
-
-// Abrir el formulario para registrar un vehículo al cliente activo.
-function abrirFormularioVehiculo() {
-    limpiarFormularioVehiculoCliente();
-    document.querySelector('#inputIdClienteVehiculo').value = clienteActual?.id_persona || '';
-    conservandoClienteAlAbrirFormularioVehiculo = true;
-    $('#modalVerCliente').modal('hide');
-    $('#modalFormularioVehiculoCliente').modal('show');
-}
-
-// Armar el objeto que reciben las rutas de vehículos.
-function obtenerDatosFormularioVehiculo() {
-    const formulario = document.querySelector('#formVehiculoCliente');
-    const campoAnio = document.querySelector('#inputAnioVehiculo');
-    campoAnio.max = new Date().getFullYear() + 1;
-
-    if (!formulario.reportValidity()) return null;
-
-    return {
-        id_persona: clienteActual.id_persona,
-        placa: document.querySelector('#inputPlacaVehiculo').value.trim().toUpperCase(),
-        vin: document.querySelector('#inputVinVehiculo').value.trim() || null,
-        marca: document.querySelector('#inputMarcaVehiculo').value.trim() || null,
-        modelo: document.querySelector('#inputModeloVehiculo').value.trim() || null,
-        anio: document.querySelector('#inputAnioVehiculo').value || null,
-        color: document.querySelector('#inputColorVehiculo').value.trim() || null,
-        numero_motor: document.querySelector('#inputNumeroMotorVehiculo').value.trim() || null,
-        numero_chasis: document.querySelector('#inputNumeroChasisVehiculo').value.trim() || null,
-        observaciones: document.querySelector('#inputObservacionesVehiculo').value.trim() || null
-    };
-}
-
-// Validar los datos del vehículo y evitar placas o VIN duplicados.
-async function validarFormularioVehiculo(datos, idVehiculoActual = null) {
-    const camposRequeridos = [
-        ['id_persona', 'Selecciona un cliente para el vehículo.'],
-        ['placa', 'Ingresa la placa del vehículo.'],
-        ['vin', 'Ingresa el VIN del vehículo.'],
-        ['marca', 'Ingresa la marca del vehículo.'],
-        ['modelo', 'Ingresa el modelo del vehículo.'],
-        ['anio', 'Ingresa el año del vehículo.'],
-        ['color', 'Ingresa el color del vehículo.'],
-        ['numero_motor', 'Ingresa el número de motor.'],
-        ['numero_chasis', 'Ingresa el número de chasis.']
-    ];
-
-    for (const [campo, mensaje] of camposRequeridos) {
-        if (!datos[campo]) {
-            mostrarToast('advertencia', 'Datos incompletos', mensaje);
-            return false;
-        }
+    if (tipoDocumento === 'RUC' && !/^\d{11}$/.test(documento)) {
+        return 'El RUC debe contener exactamente 11 dígitos.';
     }
-
-    const anio = Number(datos.anio);
-    const anioMaximo = new Date().getFullYear() + 1;
-    if (!Number.isInteger(anio) || anio < 1900 || anio > anioMaximo) {
-        mostrarToast('advertencia', 'Año no válido', `El año debe estar entre 1900 y ${anioMaximo}.`);
-        return false;
-    }
-
-    if (!/^[A-Z0-9-]{5,10}$/.test(datos.placa)) {
-        mostrarToast('advertencia', 'Placa no válida', 'La placa debe tener entre 5 y 10 caracteres: letras, números o guiones.');
-        return false;
-    }
-
-    const response = await axios.get('/api/listarVehiculos');
-    if (!response.data.ok) {
-        throw new Error(response.data.mensaje || 'No se pudieron validar los datos del vehículo.');
-    }
-
-    const vehiculos = response.data.vehiculos || [];
-    const placaNormalizada = datos.placa.trim().toUpperCase();
-    const vinNormalizado = datos.vin.trim().toUpperCase();
-    const vehiculoDuplicado = vehiculos.find(vehiculo => {
-        if (Number(vehiculo.id_vehiculo) === Number(idVehiculoActual)) return false;
-
-        const placaDuplicada = (vehiculo.placa || '').trim().toUpperCase() === placaNormalizada;
-        const vinDuplicado = (vehiculo.vin || '').trim().toUpperCase() === vinNormalizado;
-        return placaDuplicada || vinDuplicado;
-    });
-
-    if (vehiculoDuplicado) {
-        const placaDuplicada = (vehiculoDuplicado.placa || '').trim().toUpperCase() === placaNormalizada;
-        mostrarToast(
-            'advertencia',
-            'Vehículo duplicado',
-            placaDuplicada ? 'Ya existe un vehículo registrado con esa placa.' : 'Ya existe un vehículo registrado con ese VIN.'
-        );
-        return false;
-    }
-
-    return true;
+    return '';
 }
 
-// Recargar personas y vehículos después de una operación del módulo.
+// Preparar y abrir el formulario de edición para el cliente seleccionado.
+function abrirEdicionCliente(cliente) {
+    document.querySelector('#inputIdClienteEditar').value = cliente.id_persona;
+    document.querySelector('#selectTipoDocumentoEditarCliente').value = cliente.tipo_documento || 'DNI';
+    actualizarCamposEdicionCliente();
+    document.querySelector('#inputDocumentoEditarCliente').value = cliente.documento || '';
+    document.querySelector('#inputNombresEditarCliente').value = cliente.tipo_documento === 'RUC' ? '' : cliente.nombres || '';
+    document.querySelector('#inputApellidosEditarCliente').value = cliente.apellidos || '';
+    document.querySelector('#inputRazonSocialEditarCliente').value = cliente.tipo_documento === 'RUC' ? cliente.nombres || '' : '';
+    document.querySelector('#inputCorreoEditarCliente').value = cliente.correo || '';
+    document.querySelector('#inputTelefonoEditarCliente').value = cliente.telefono || '';
+    document.querySelector('#inputDireccionEditarCliente').value = cliente.direccion || '';
+    abrirModalCliente('#modalEditarCliente');
+}
+
+// Guardar en memoria la persona editada para mantener su detalle actualizado.
 async function actualizarListadoClientes() {
-    await cargarClientes();
+    await cargarPersonas();
     listarClientes();
 
-    if (clienteActual) {
-        clienteActual = listadoGeneralPersonas.find(persona =>
-            Number(persona.id_persona) === Number(clienteActual.id_persona)
-        ) || clienteActual;
-        await cargarVehiculosCliente(clienteActual.id_persona);
-        listarVehiculosCliente();
-    }
+    if (!clienteActual) return;
+    clienteActual = listadoGeneralPersonas.find(persona =>
+        Number(persona.id_persona) === Number(clienteActual.id_persona)
+    ) || clienteActual;
+    await cargarVehiculosCliente(clienteActual.id_persona);
+    listarVehiculosCliente();
 }
 
-/* ------------------------------------------
-   EVENTOS DE CLIENTES Y VEHÍCULOS
------------------------------------------- */
-
-// Abrir el formulario de alta de cliente.
+// EVENTOS DE CLIENTES
+// Enlazar los controles estáticos del formulario y delegar el botón de alta de la vista.
 document.addEventListener('click', function (event) {
     if (!event.target.closest('#btnNuevoCliente')) return;
     limpiarFormularioNuevoCliente();
     abrirModalCliente('#modalNuevoCliente');
 });
-
-// Cambiar la estructura del formulario según el tipo de documento.
-document.addEventListener('change', function (event) {
-    if (event.target.closest('#selectTipoDocumentoCliente')) actualizarCamposNuevoCliente();
-    if (event.target.closest('#selectTipoDocumentoEditarCliente')) actualizarCamposEdicionCliente();
-});
-
-// Consultar DNI o RUC con el botón y rellenar el formulario con los datos encontrados.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnConsultarDocumentoCliente');
-    if (!boton || boton.disabled) return;
-
+document.querySelector('#selectTipoDocumentoCliente').addEventListener('change', actualizarCamposNuevoCliente);
+document.querySelector('#selectTipoDocumentoEditarCliente').addEventListener('change', actualizarCamposEdicionCliente);
+document.querySelector('#btnConsultarDocumentoCliente').addEventListener('click', async () => {
     const tipoDocumento = document.querySelector('#selectTipoDocumentoCliente').value;
     const documento = document.querySelector('#inputDocumentoCliente').value.trim();
-
-    if (!documento) {
-        mostrarToast('advertencia', 'Documento requerido', 'Ingrese el DNI o RUC del cliente.');
-        return;
-    }
+    const boton = document.querySelector('#btnConsultarDocumentoCliente');
 
     if (!['DNI', 'RUC'].includes(tipoDocumento)) {
-        mostrarToast('advertencia', 'Consulta no disponible', 'Seleccione DNI o RUC para realizar la consulta.');
+        mostrarToast('advertencia', 'Documento no compatible', 'La consulta automática está disponible para DNI y RUC.');
+        return;
+    }
+
+    if (!documento) {
+        mostrarToast('advertencia', 'Falta el documento', 'Ingrese el número de DNI o RUC para realizar la consulta.');
+        return;
+    }
+
+    const errorDocumento = validarDocumentoCliente(tipoDocumento, documento);
+    if (errorDocumento) {
+        mostrarToast('advertencia', 'Documento inválido', errorDocumento);
         return;
     }
 
     const contenidoBoton = boton.innerHTML;
     boton.disabled = true;
-    boton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
+    boton.textContent = '...';
 
     try {
-        const respuesta = await axios.post('/api/consultarDocumento', {
-            tipoDocumento,
-            documento
-        });
-
-        if (!respuesta.data.ok) {
-            mostrarToast('advertencia', 'Aviso', respuesta.data.mensaje);
-            return;
-        }
-
-        if (document.querySelector('#inputDocumentoCliente').value.trim() !== documento ||
-            document.querySelector('#selectTipoDocumentoCliente').value !== tipoDocumento) return;
+        const respuesta = await axios.post('/api/consultarDocumento', { tipoDocumento, documento });
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se encontraron datos.');
 
         const datos = respuesta.data.datos;
-
-        if (tipoDocumento === 'DNI') {
-            document.querySelector('#inputNombresCliente').value = datos.nombres;
-            document.querySelector('#inputApellidosCliente').value = datos.apellidos;
+        if (tipoDocumento === 'RUC') {
+            document.querySelector('#inputRazonSocialCliente').value = datos.razon_social || '';
+            document.querySelector('#inputDireccionCliente').value = datos.direccion || '';
         } else {
-            document.querySelector('#inputRazonSocialCliente').value = datos.razon_social;
-            document.querySelector('#inputDireccionCliente').value = datos.direccion;
+            document.querySelector('#inputNombresCliente').value = datos.nombres || '';
+            document.querySelector('#inputApellidosCliente').value = datos.apellidos || '';
         }
-
-        mostrarToast('exito', 'Consulta completada', 'Revisa los datos encontrados antes de guardar el cliente.');
     } catch (error) {
-        mostrarToast(
-            'error',
-            'No se pudo consultar el documento',
-            error.response?.data?.mensaje || 'No se pudo conectar con el servidor.'
-        );
+        mostrarToast('error', 'No se pudo consultar el documento', error.response?.data?.mensaje || error.message);
     } finally {
         boton.disabled = false;
         boton.innerHTML = contenidoBoton;
     }
 });
+actualizarCamposNuevoCliente();
+actualizarCamposEdicionCliente();
 
-// Consultar la placa al pulsar el botón y llenar los campos del vehículo encontrado.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnConsultarPlacaVehiculo');
-    if (!boton || boton.disabled) return;
-
-    if (document.querySelector('#inputModoVehiculo').value !== 'crear') {
-        mostrarToast('advertencia', 'Consulta no disponible', 'La consulta de placa solo está disponible al registrar un vehículo.');
+// Registrar cliente sin crear una cuenta de acceso para él.
+document.querySelector('#btnGuardarCliente').addEventListener('click', async function (event) {
+    event.preventDefault();
+    const formulario = document.querySelector('#formNuevoCliente');
+    if (!formulario.checkValidity()) {
+        formulario.reportValidity();
         return;
     }
 
-    const placaIngresada = document.querySelector('#inputPlacaVehiculo').value.trim();
-    const placa = placaIngresada.toUpperCase().replace(/[\s-]/g, '');
-
-    if (!placaIngresada) {
-        mostrarToast('advertencia', 'Placa requerida', 'Ingrese la placa del vehículo.');
+    const boton = this;
+    const datos = obtenerDatosFormularioCliente();
+    const errorDocumento = validarDocumentoCliente(datos.tipo_documento, datos.documento);
+    if (errorDocumento) {
+        mostrarToast('error', 'Documento inválido', errorDocumento);
         return;
     }
-
-    const contenidoBoton = boton.innerHTML;
+    if (!datos.telefono) {
+        mostrarToast('error', 'Falta el teléfono', 'Ingrese el teléfono del cliente.');
+        return;
+    }
     boton.disabled = true;
-    boton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
 
     try {
-        const respuesta = await axios.post('/api/consultarVehiculoExterno', {
-            placa: placaIngresada
-        });
-
-        if (!respuesta.data.ok) {
-            mostrarToast('advertencia', 'Aviso', respuesta.data.mensaje || 'No se encontraron datos para la placa.');
-            return;
-        }
-
-        const placaActual = document.querySelector('#inputPlacaVehiculo').value
-            .trim()
-            .toUpperCase()
-            .replace(/[\s-]/g, '');
-        if (placaActual !== placa) return;
-
-        const vehiculo = respuesta.data.datos;
-        document.querySelector('#inputPlacaVehiculo').value = vehiculo.placa;
-        document.querySelector('#inputMarcaVehiculo').value = vehiculo.marca;
-        document.querySelector('#inputModeloVehiculo').value = vehiculo.modelo;
-        document.querySelector('#inputAnioVehiculo').value = vehiculo.anio;
-        document.querySelector('#inputColorVehiculo').value = vehiculo.color;
-        document.querySelector('#inputVinVehiculo').value = vehiculo.vin;
-        document.querySelector('#inputNumeroMotorVehiculo').value = vehiculo.numero_motor;
-        document.querySelector('#inputNumeroChasisVehiculo').value = vehiculo.numero_chasis;
-
-        mostrarToast('exito', 'Consulta completada', 'Revisa los datos encontrados antes de guardar el vehículo.');
-    } catch (error) {
-        mostrarToast(
-            'error',
-            'No se pudo consultar la placa',
-            error.response?.data?.mensaje || 'No se pudo conectar con el servidor.'
-        );
-    } finally {
-        boton.disabled = false;
-        boton.innerHTML = contenidoBoton;
-    }
-});
-
-// Crear persona usando la ruta existente del backend.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnGuardarCliente');
-    if (!boton || boton.disabled) return;
-
-    try {
-        const datos = obtenerDatosFormularioNuevoCliente();
-        boton.disabled = true;
-        const response = await axios.post('/api/registrarPersona', datos);
-        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo guardar el cliente.');
+        const respuesta = await axios.post('/api/registrarPersonaSinUsuario', datos);
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo guardar el cliente.');
 
         await actualizarListadoClientes();
+        limpiarFormularioNuevoCliente();
         cerrarModalCliente('#modalNuevoCliente');
-        mostrarToast('exito', 'Cliente registrado', response.data.mensaje || 'El cliente se guardó correctamente.');
+        mostrarToast('exito', 'Cliente guardado', respuesta.data.mensaje || 'El cliente se registró correctamente.');
     } catch (error) {
-        mostrarToast('error', 'No se pudo guardar el cliente', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar los datos.');
+        mostrarToast('error', 'No se pudo guardar el cliente', error.response?.data?.mensaje || error.message);
     } finally {
         boton.disabled = false;
     }
 });
 
-// Abrir la edición del cliente elegido desde la tabla.
+document.querySelector('#modalNuevoCliente').addEventListener('hidden.bs.modal', limpiarFormularioNuevoCliente);
+
+// Abrir edición desde la fila seleccionada.
 document.addEventListener('click', function (event) {
     const boton = event.target.closest('.btn-editar-cliente');
     if (!boton) return;
+
     const cliente = listadoGeneralPersonas.find(persona =>
         Number(persona.id_persona) === Number(boton.dataset.id)
     );
     if (cliente) abrirEdicionCliente(cliente);
 });
 
-// Guardar los cambios del cliente en el backend.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnActualizarCliente');
-    if (!boton || boton.disabled) return;
+// Actualizar los datos del cliente editado.
+document.querySelector('#btnActualizarCliente').addEventListener('click', async function (event) {
+    event.preventDefault();
+    const formulario = document.querySelector('#formEditarCliente');
+    if (!formulario.checkValidity()) {
+        formulario.reportValidity();
+        return;
+    }
+
+    const boton = this;
+    const tipoDocumento = document.querySelector('#selectTipoDocumentoEditarCliente').value;
+    const esRuc = tipoDocumento === 'RUC';
+    const datos = {
+        tipo_persona: esRuc ? 'JURIDICA' : 'NATURAL',
+        tipo_documento: tipoDocumento,
+        documento: document.querySelector('#inputDocumentoEditarCliente').value.trim(),
+        nombres: esRuc
+            ? document.querySelector('#inputRazonSocialEditarCliente').value.trim()
+            : document.querySelector('#inputNombresEditarCliente').value.trim(),
+        apellidos: esRuc ? '' : document.querySelector('#inputApellidosEditarCliente').value.trim(),
+        correo: document.querySelector('#inputCorreoEditarCliente').value.trim(),
+        telefono: document.querySelector('#inputTelefonoEditarCliente').value.trim(),
+        direccion: document.querySelector('#inputDireccionEditarCliente').value.trim()
+    };
+    const errorDocumento = validarDocumentoCliente(tipoDocumento, datos.documento);
+    if (errorDocumento) {
+        mostrarToast('error', 'Documento inválido', errorDocumento);
+        return;
+    }
+    const idCliente = document.querySelector('#inputIdClienteEditar').value;
+    boton.disabled = true;
 
     try {
-        const idCliente = document.querySelector('#inputIdClienteEditar').value;
-        const datos = obtenerDatosFormularioEditarCliente();
-        boton.disabled = true;
-        const response = await axios.put(`/api/editarPersonaCompleta/${idCliente}`, datos);
-        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo actualizar el cliente.');
+        const respuesta = await axios.put(`/api/editarPersonaCompleta/${idCliente}`, datos);
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo actualizar el cliente.');
 
         await actualizarListadoClientes();
         cerrarModalCliente('#modalEditarCliente');
-        mostrarToast('exito', 'Cliente actualizado', response.data.mensaje || 'Los datos se guardaron correctamente.');
+        mostrarToast('exito', 'Cliente actualizado', respuesta.data.mensaje || 'Los datos se actualizaron correctamente.');
     } catch (error) {
-        mostrarToast('error', 'No se pudo actualizar el cliente', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar los cambios.');
+        mostrarToast('error', 'No se pudo actualizar el cliente', error.response?.data?.mensaje || error.message);
     } finally {
         boton.disabled = false;
     }
 });
 
-// Abrir detalle y cargar vehículos del cliente seleccionado.
+// Abrir el detalle y cargar los vehículos asociados al cliente elegido.
 document.addEventListener('click', async function (event) {
     const boton = event.target.closest('.btn-ver-cliente');
     if (!boton) return;
+
     const cliente = listadoGeneralPersonas.find(persona =>
         Number(persona.id_persona) === Number(boton.dataset.id)
     );
     if (!cliente) return;
 
-    try {
-        await abrirDetalleCliente(cliente);
-    } catch (error) {
-        mostrarToast('error', 'No se pudo cargar el cliente', error.response?.data?.mensaje || error.message || 'Ocurrió un error al cargar sus datos.');
-    }
-});
-
-// Abrir el formulario del vehículo asociado al cliente activo.
-document.addEventListener('click', function (event) {
-    if (!event.target.closest('#btnAgregarVehiculoCliente')) return;
-    if (!clienteActual) return;
-    abrirFormularioVehiculo();
-});
-
-// Ocultar el detalle del cliente y abrir el formulario con los datos del vehículo seleccionado.
-document.addEventListener('click', function (event) {
-    const boton = event.target.closest('.btn-editar-vehiculo');
-    if (!boton) return;
-    const vehiculo = vehiculosClienteActual.find(item =>
-        Number(item.id_vehiculo) === Number(boton.dataset.id)
-    );
-    if (!vehiculo) return;
-
-    limpiarFormularioVehiculoCliente();
-    document.querySelector('#inputModoVehiculo').value = 'editar';
-    document.querySelector('#inputIdVehiculoEditar').value = vehiculo.id_vehiculo;
-
-    conservandoClienteAlAbrirFormularioVehiculo = true;
-    $('#modalVerCliente').modal('hide');
-    $('#modalFormularioVehiculoCliente').modal('show');
-
-    document.querySelector('#inputPlacaVehiculo').value = vehiculo.placa || '';
-    document.querySelector('#inputVinVehiculo').value = vehiculo.vin || '';
-    document.querySelector('#inputMarcaVehiculo').value = vehiculo.marca || '';
-    document.querySelector('#inputModeloVehiculo').value = vehiculo.modelo || '';
-    document.querySelector('#inputAnioVehiculo').value = vehiculo.anio || '';
-    document.querySelector('#inputColorVehiculo').value = vehiculo.color || '';
-    document.querySelector('#inputNumeroMotorVehiculo').value = vehiculo.numero_motor || '';
-    document.querySelector('#inputNumeroChasisVehiculo').value = vehiculo.numero_chasis || '';
-    document.querySelector('#inputObservacionesVehiculo').value = vehiculo.observaciones || '';
-    document.querySelector('#tituloFormularioVehiculoCliente').textContent = 'EDITAR VEHÍCULO';
-    document.querySelector('#btnGuardarVehiculo').textContent = 'Guardar cambios';
-});
-
-// Crear o actualizar el vehículo según el modo del formulario.
-document.addEventListener('click', async function (event) {
-    const boton = event.target.closest('#btnGuardarVehiculo');
-    if (!boton || boton.disabled || !clienteActual) return;
-    const datos = obtenerDatosFormularioVehiculo();
-    if (!datos) return;
-
-    const modo = document.querySelector('#inputModoVehiculo').value;
-    const idVehiculo = document.querySelector('#inputIdVehiculoEditar').value;
     boton.disabled = true;
-
     try {
-        const formularioValido = await validarFormularioVehiculo(
-            datos,
-            modo === 'editar' ? idVehiculo : null
-        );
-        if (!formularioValido) return;
-
-        const response = modo === 'editar'
-            ? await axios.put(`/api/editarVehiculo/${idVehiculo}`, datos)
-            : await axios.post('/api/registrarVehiculo', datos);
-        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo guardar el vehículo.');
-
-        await cargarVehiculosCliente(clienteActual.id_persona);
+        clienteActual = cliente;
+        await cargarVehiculosCliente(cliente.id_persona);
+        mostrarDetalleCliente(cliente);
         listarVehiculosCliente();
-        cerrarModalCliente('#modalFormularioVehiculoCliente');
-        mostrarToast('exito', 'Vehículo guardado', response.data.mensaje || 'El vehículo se guardó correctamente.');
+        abrirModalCliente('#modalVerCliente');
     } catch (error) {
-        mostrarToast('error', 'No se pudo guardar el vehículo', error.response?.data?.mensaje || error.message || 'Ocurrió un error al guardar los datos.');
+        mostrarToast('error', 'No se pudieron cargar los vehículos', error.response?.data?.mensaje || error.message);
     } finally {
         boton.disabled = false;
     }
 });
 
-// Eliminar el vehículo seleccionado si el backend permite hacerlo.
+// Mostrar los datos del cliente en el modal de detalle.
+function mostrarDetalleCliente(cliente) {
+    document.querySelector('#verClienteDocumento').textContent = cliente.documento || '—';
+    document.querySelector('#verClienteNombre').textContent = [cliente.nombres, cliente.apellidos].filter(Boolean).join(' ') || '—';
+    document.querySelector('#verClienteTelefono').textContent = cliente.telefono || '—';
+    document.querySelector('#verClienteCorreo').textContent = cliente.correo || '—';
+    document.querySelector('#verClienteDireccion').textContent = cliente.direccion || '—';
+}
+
+// ============================================================
+// MÓDULO DE VEHÍCULOS DEL CLIENTE
+// ============================================================
+// Cargar y conservar los vehículos del cliente que está abierto en el detalle.
+async function cargarVehiculosCliente(idPersona) {
+    const respuesta = await axios.get(`/api/listarVehiculosPorPersona/${idPersona}`);
+    if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudieron cargar los vehículos.');
+    vehiculosClienteActual = [...(respuesta.data.vehiculos || [])];
+}
+
+// Dibujar los vehículos y actualizar el contador del detalle.
+function listarVehiculosCliente() {
+    const contenedor = document.querySelector('#contenedorVehiculosCliente');
+    if (!contenedor) return;
+
+    contenedor.replaceChildren();
+    vehiculosClienteActual.forEach(vehiculo => {
+        const fila = templateFilaVehiculoCliente.cloneNode(true);
+        fila.querySelector('.placa-vehiculo').textContent = vehiculo.placa || '—';
+        fila.querySelector('.marca-modelo-vehiculo').textContent = [vehiculo.marca, vehiculo.modelo].filter(Boolean).join(' / ') || '—';
+        fila.querySelector('.anio-vehiculo').textContent = vehiculo.anio || '—';
+        fila.querySelector('.color-vehiculo').textContent = vehiculo.color || '—';
+        fila.querySelector('.btn-editar-vehiculo').dataset.id = vehiculo.id_vehiculo;
+        fila.querySelector('.btn-eliminar-vehiculo').dataset.id = vehiculo.id_vehiculo;
+        contenedor.appendChild(fila);
+    });
+
+    const contador = document.querySelector('#contadorVehiculosCliente');
+    const mensajeVacio = document.querySelector('#contenedorVacioVehiculosCliente');
+    if (contador) contador.textContent = vehiculosClienteActual.length;
+    if (mensajeVacio) mensajeVacio.classList.toggle('d-none', vehiculosClienteActual.length > 0);
+}
+
+// Limpiar y preparar el modal para crear un vehículo o editar el elegido.
+function limpiarFormularioVehiculoCliente() {
+    document.querySelector('#formVehiculoCliente').reset();
+    document.querySelector('#inputIdVehiculoEditar').value = '';
+    document.querySelector('#inputModoVehiculo').value = 'crear';
+    document.querySelector('#inputIdClienteVehiculo').value = clienteActual?.id_persona || '';
+    document.querySelector('#tituloFormularioVehiculoCliente').textContent = 'NUEVO VEHÍCULO';
+    document.querySelector('#btnGuardarVehiculo').textContent = 'Guardar vehículo';
+}
+
+// Abrir el formulario de vehículo después de ocultar el detalle del cliente.
+function abrirFormularioVehiculo(clienteVehiculo = null) {
+    if (!clienteActual) return;
+
+    limpiarFormularioVehiculoCliente();
+    if (clienteVehiculo) {
+        document.querySelector('#inputModoVehiculo').value = 'editar';
+        document.querySelector('#inputIdVehiculoEditar').value = clienteVehiculo.id_vehiculo;
+        document.querySelector('#tituloFormularioVehiculoCliente').textContent = 'EDITAR VEHÍCULO';
+        document.querySelector('#btnGuardarVehiculo').textContent = 'Guardar cambios';
+        document.querySelector('#inputPlacaVehiculo').value = clienteVehiculo.placa || '';
+        document.querySelector('#inputMarcaVehiculo').value = clienteVehiculo.marca || '';
+        document.querySelector('#inputModeloVehiculo').value = clienteVehiculo.modelo || '';
+        document.querySelector('#inputAnioVehiculo').value = clienteVehiculo.anio || '';
+        document.querySelector('#inputColorVehiculo').value = clienteVehiculo.color || '';
+        document.querySelector('#inputVinVehiculo').value = clienteVehiculo.vin || '';
+        document.querySelector('#inputNumeroMotorVehiculo').value = clienteVehiculo.numero_motor || '';
+        document.querySelector('#inputNumeroChasisVehiculo').value = clienteVehiculo.numero_chasis || '';
+        document.querySelector('#inputObservacionesVehiculo').value = clienteVehiculo.observaciones || '';
+    }
+
+    const modalDetalle = document.querySelector('#modalVerCliente');
+    modalDetalle.addEventListener('hidden.bs.modal', function () {
+        abrirModalCliente('#modalFormularioVehiculoCliente');
+    }, { once: true });
+    conservandoClienteAlAbrirFormularioVehiculo = true;
+    cerrarModalCliente('#modalVerCliente');
+}
+
+// EVENTOS DE VEHÍCULOS
+// Abrir alta de vehículo desde el detalle del cliente.
+document.querySelector('#btnAgregarVehiculoCliente').addEventListener('click', function () {
+    abrirFormularioVehiculo();
+});
+
+// Abrir edición del vehículo indicado por la fila del detalle.
+document.addEventListener('click', function (event) {
+    const boton = event.target.closest('.btn-editar-vehiculo');
+    if (!boton) return;
+
+    const vehiculo = vehiculosClienteActual.find(item =>
+        Number(item.id_vehiculo) === Number(boton.dataset.id)
+    );
+    if (vehiculo) abrirFormularioVehiculo(vehiculo);
+});
+
+// Consultar la placa y colocar los datos disponibles en el formulario.
+document.querySelector('#btnConsultarPlacaVehiculo').addEventListener('click', async () => {
+    const boton = document.querySelector('#btnConsultarPlacaVehiculo');
+    const inputPlaca = document.querySelector('#inputPlacaVehiculo');
+    const placa = inputPlaca.value.trim();
+    if (!placa) {
+        mostrarToast('advertencia', 'Falta la placa', 'Ingrese una placa para realizar la consulta.');
+        return;
+    }
+
+    const contenidoBoton = boton.innerHTML;
+    boton.disabled = true;
+    boton.textContent = '...';
+    try {
+        const respuesta = await axios.post('/api/consultarVehiculoExterno', { placa });
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se encontraron datos.');
+        if (inputPlaca.value.trim() !== placa) return;
+
+        const vehiculo = respuesta.data.datos;
+        inputPlaca.value = vehiculo.placa || placa;
+        document.querySelector('#inputMarcaVehiculo').value = vehiculo.marca || '';
+        document.querySelector('#inputModeloVehiculo').value = vehiculo.modelo || '';
+        document.querySelector('#inputAnioVehiculo').value = vehiculo.anio || '';
+        document.querySelector('#inputColorVehiculo').value = vehiculo.color || '';
+        document.querySelector('#inputVinVehiculo').value = vehiculo.vin || '';
+        document.querySelector('#inputNumeroMotorVehiculo').value = vehiculo.numero_motor || '';
+        document.querySelector('#inputNumeroChasisVehiculo').value = vehiculo.numero_chasis || '';
+    } catch (error) {
+        mostrarToast('error', 'No se pudo consultar la placa', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
+        boton.innerHTML = contenidoBoton;
+    }
+});
+
+// Validar los campos requeridos definidos por el formulario antes de enviarlo.
+function validarFormularioVehiculo() {
+    const formulario = document.querySelector('#formVehiculoCliente');
+    if (formulario.checkValidity()) return true;
+    formulario.reportValidity();
+    return false;
+}
+
+// Crear o actualizar el vehículo según el modo guardado en el formulario.
+document.querySelector('#btnGuardarVehiculo').addEventListener('click', async function (event) {
+    event.preventDefault();
+    if (!clienteActual || !validarFormularioVehiculo()) return;
+
+    const boton = this;
+    const modo = document.querySelector('#inputModoVehiculo').value;
+    const idVehiculo = document.querySelector('#inputIdVehiculoEditar').value;
+    const datos = {
+        id_persona: Number(clienteActual.id_persona),
+        placa: document.querySelector('#inputPlacaVehiculo').value.trim().toUpperCase().replace(/[\s-]/g, ''),
+        marca: document.querySelector('#inputMarcaVehiculo').value.trim(),
+        modelo: document.querySelector('#inputModeloVehiculo').value.trim(),
+        anio: document.querySelector('#inputAnioVehiculo').value.trim(),
+        color: document.querySelector('#inputColorVehiculo').value.trim(),
+        vin: document.querySelector('#inputVinVehiculo').value.trim(),
+        numero_motor: document.querySelector('#inputNumeroMotorVehiculo').value.trim(),
+        numero_chasis: document.querySelector('#inputNumeroChasisVehiculo').value.trim(),
+        observaciones: document.querySelector('#inputObservacionesVehiculo').value.trim()
+    };
+    boton.disabled = true;
+
+    try {
+        const respuesta = modo === 'editar'
+            ? await axios.put(`/api/editarVehiculo/${idVehiculo}`, datos)
+            : await axios.post('/api/registrarVehiculo', datos);
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo guardar el vehículo.');
+
+        await cargarVehiculosCliente(clienteActual.id_persona);
+        listarVehiculosCliente();
+        cerrarModalCliente('#modalFormularioVehiculoCliente');
+        mostrarToast('exito', 'Vehículo guardado', respuesta.data.mensaje || 'Los datos se guardaron correctamente.');
+    } catch (error) {
+        mostrarToast('error', 'No se pudo guardar el vehículo', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
+    }
+});
+
+// Eliminar un vehículo tras confirmar la acción y actualizar el detalle.
 document.addEventListener('click', async function (event) {
     const boton = event.target.closest('.btn-eliminar-vehiculo');
-    if (!boton) return;
+    if (!boton || boton.disabled) return;
 
     const confirmar = await confirmarAccionModal({
         titulo: 'Eliminar vehículo',
@@ -5478,18 +5245,21 @@ document.addEventListener('click', async function (event) {
     });
     if (!confirmar) return;
 
+    boton.disabled = true;
     try {
-        const response = await axios.delete(`/api/eliminarVehiculo/${boton.dataset.id}`);
-        if (!response.data.ok) throw new Error(response.data.mensaje || 'No se pudo eliminar el vehículo.');
+        const respuesta = await axios.delete(`/api/eliminarVehiculo/${boton.dataset.id}`);
+        if (!respuesta.data.ok) throw new Error(respuesta.data.mensaje || 'No se pudo eliminar el vehículo.');
         await cargarVehiculosCliente(clienteActual.id_persona);
         listarVehiculosCliente();
-        mostrarToast('exito', 'Vehículo eliminado', response.data.mensaje || 'El vehículo se eliminó correctamente.');
+        mostrarToast('exito', 'Vehículo eliminado', respuesta.data.mensaje || 'El vehículo se eliminó correctamente.');
     } catch (error) {
-        mostrarToast('error', 'No se pudo eliminar el vehículo', error.response?.data?.mensaje || error.message || 'Ocurrió un error al eliminarlo.');
+        mostrarToast('error', 'No se pudo eliminar el vehículo', error.response?.data?.mensaje || error.message);
+    } finally {
+        boton.disabled = false;
     }
 });
 
-// Limpiar el estado temporal cuando se cierra el detalle del cliente.
+// Limpiar estados temporales y manejar el retorno entre detalle y formulario.
 const modalVerCliente = document.querySelector('#modalVerCliente');
 modalVerCliente.addEventListener('hide.bs.modal', function () {
     if (modalVerCliente.contains(document.activeElement)) document.activeElement.blur();
@@ -5499,13 +5269,10 @@ modalVerCliente.addEventListener('hidden.bs.modal', function () {
         conservandoClienteAlAbrirFormularioVehiculo = false;
         return;
     }
-
-    limpiarFormularioVehiculoCliente();
     clienteActual = null;
     vehiculosClienteActual = [];
 });
 
-// Al cerrar el formulario, regresar al detalle del cliente que se estaba editando.
 const modalFormularioVehiculoCliente = document.querySelector('#modalFormularioVehiculoCliente');
 modalFormularioVehiculoCliente.addEventListener('hide.bs.modal', function () {
     if (modalFormularioVehiculoCliente.contains(document.activeElement)) document.activeElement.blur();
@@ -5515,7 +5282,6 @@ modalFormularioVehiculoCliente.addEventListener('hidden.bs.modal', function () {
     if (clienteActual) abrirModalCliente('#modalVerCliente');
 });
 
-// Retirar el foco antes de ocultar el modal de edición para no dejarlo dentro de aria-hidden.
 const modalEditarCliente = document.querySelector('#modalEditarCliente');
 modalEditarCliente.addEventListener('hide.bs.modal', function () {
     if (modalEditarCliente.contains(document.activeElement)) document.activeElement.blur();

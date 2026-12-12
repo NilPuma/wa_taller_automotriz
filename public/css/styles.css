@@ -2503,7 +2503,7 @@ a:hover {
   padding: 0.3rem 0.65rem;
   border: 0;
   border-radius: 4px;
-  font-size: 0.68rem;
+  font-size: 0.68rem; 
   font-weight: 600;
   line-height: 1;
   white-space: nowrap;
@@ -3094,6 +3094,8 @@ main#dashboard #tablaOrdenesPendientes td {
   top: 0.25rem;
   right: 0.25rem;
   padding: 0.15rem 0.35rem;
+  font-size: 0.65rem;
+  white-space: nowrap;
   line-height: 1;
   opacity: 0;
   transition: opacity 0.15s ease;
@@ -4223,11 +4225,13 @@ main#dashboard #tablaOrdenesPendientes td {
   }
 
   #ordenes #albumEvidencias .evidencia-card-quitar {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
+    display: inline-flex;
+    width: auto;
+    min-width: 0;
+    height: auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0.2rem 0.35rem;
     opacity: 1;
   }
 
@@ -5195,6 +5199,27 @@ main#dashboard #tablaOrdenesPendientes td {
 /* ===================== CLIENTES Y VEHÍCULOS ===================== */
 /* El listado reutiliza el encabezado, panel, tabla y paginador compartidos. */
 /* Formularios y datos de cliente dentro de sus modales. */
+#modalNuevoCliente .input-style input.input-con-boton,
+#modalFormularioVehiculoCliente .input-style input.input-con-boton {
+  box-sizing: border-box;
+  padding-right: 3.25rem;
+}
+#modalNuevoCliente .input-style .btn-consulta-input,
+#modalFormularioVehiculoCliente .input-style .btn-consulta-input {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 7px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
 #modalNuevoCliente .modal-body,
 #modalVerCliente .modal-body {
   min-width: 0;
@@ -5338,17 +5363,18 @@ main#dashboard #tablaOrdenesPendientes td {
 }
 .kilometraje-guardar-btn {
   display: inline-flex;
-  width: 26px;
-  min-width: 26px;
+  width: auto;
+  min-width: 0;
   height: 25px;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 0 0.45rem;
   color: #536985;
   background: #f5f7fa;
   border: 1px solid #cbd5e1;
-  font-size: 0.78rem;
-  line-height: 1;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 .kilometraje-guardar-btn:hover,
 .kilometraje-guardar-btn:focus-visible {
